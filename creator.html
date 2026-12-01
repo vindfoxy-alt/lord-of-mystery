@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Character Creator - Beyond the Fog</title><link rel="stylesheet" href="style.css?v=23"></head><body class="creator">
+<title>Character Creator - Beyond the Fog</title><link rel="stylesheet" href="style.css?v=24"></head><body class="creator">
 <div id="sticky" class="noprint"></div>
 <div class="wrap cw">
 <div class="left">
@@ -12,7 +12,7 @@
 </div>
 <div class="right"><div id="sheetwrap"><div id="sheet"></div></div></div>
 </div>
-<script src="data.js?v=23"></script><script src="app.js?v=23"></script>
+<script src="data.js?v=24"></script><script src="app.js?v=24"></script>
 <script>
 buildNav('Creator'); document.body.classList.add('creator');
 var L=LOTM, AB=['STR','DEX','CON','INT','WIS','CHA'];
@@ -45,7 +45,7 @@ var DUMMY={key:'',name:'Choose a Pathway',pathway:'-',group:'No Pathway yet',col
  feats:Array(15).fill('Choose a Pathway to see this level\'s features.'),gifts:[],techs:{1:[],2:[],3:[],4:[],5:[]}};
 function groupOf(p){ return L.groups.filter(function(g){return g.keys.indexOf(p.key)>=0;})[0] || NOGROUP; }
 function groupBySlug(sl){ return L.groups.filter(function(g){return g.slug===sl;})[0]; }
-var GPG={"lom": 27, "ga": 53, "ed": 94, "cd": 118, "dk": 136, "kl": 154, "go": 164, "fd": 182, "an": 199};
+var GPG={"lom": 24, "ga": 48, "ed": 86, "cd": 108, "dk": 124, "kl": 140, "go": 148, "fd": 163, "an": 179};
 function buffCard(G,col){ var pg=GPG[G.slug]?('Beyond_the_Fog_Players_Handbook.pdf#page='+GPG[G.slug]):'', lk=function(t){ return pg?'<a class="x" target="_blank" href="'+pg+'">'+t+'</a>':t; };
   var tag=esc(G.buff.tag); (G.keys||[]).forEach(function(k){ var q=byKey(k); if(q) tag=tag.replace(new RegExp('\\b'+q.name+'\\b'),'<a class="x" target="_blank" href="pathways.html#'+k+'">'+q.name+'</a>'); });
   return '<div class="card"><b>Group buff: '+lk(esc(G.buff.name))+'</b><br><span class="small">'+tag+'</span><br>'+G.buff.steps.map(function(x){return '<span class="small"><b style="color:'+col+'">'+x.seq+'</b> '+lk(esc(x.n))+'</span>';}).join('<br>')+'<br><b style="color:#e47f7f">Side effect: '+lk(esc(G.side.n))+'</b><br><span class="small">'+esc(G.side.t)+'</span>'+(pg?'<br><a class="x" target="_blank" href="'+pg+'">Read the full Group page in the handbook</a>':'')+'</div>'; }
