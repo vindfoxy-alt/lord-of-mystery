@@ -204,3 +204,9 @@ nav{z-index:6}.wrap,header,section,.cw{position:relative;z-index:2}
 .band{box-shadow:0 0 40px color-mix(in srgb,var(--c) 18%,transparent)}
 
 html{font-size:18px}
+
+.pk{--s:#3a3a46;border:1px solid var(--line);border-left:7px solid var(--s);border-radius:10px;padding:.5rem .8rem;margin-top:.5rem;cursor:pointer;background:linear-gradient(120deg,color-mix(in srgb,var(--s) 10%,#0f0f14),#0f0f14)}
+.pk.on{border-color:var(--s);background:linear-gradient(120deg,color-mix(in srgb,var(--s) 30%,#0f0f14),#0f0f14);box-shadow:0 0 0 1px var(--s)}
+.pk b{font-family:Georgia,serif;font-size:1.15rem;text-decoration:underline;color:color-mix(in srgb,var(--s) 55%,#fff)}
+.pk small{display:block;color:var(--mute)}
+.pk span{display:block;color:#c8c8d2;font-size:.9rem}
