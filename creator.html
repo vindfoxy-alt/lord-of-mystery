@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Character Creator - Beyond the Fog</title><link rel="stylesheet" href="style.css?v=18"></head><body class="creator">
+<title>Character Creator - Beyond the Fog</title><link rel="stylesheet" href="style.css?v=19"></head><body class="creator">
 <div id="sticky" class="noprint"></div>
 <div class="wrap cw">
 <div class="left">
@@ -12,7 +12,7 @@
 </div>
 <div class="right"><div id="sheetwrap"><div id="sheet"></div></div></div>
 </div>
-<script src="data.js?v=18"></script><script src="app.js?v=18"></script>
+<script src="data.js?v=19"></script><script src="app.js?v=19"></script>
 <script>
 buildNav('Creator'); document.body.classList.add('creator');
 var L=LOTM, AB=['STR','DEX','CON','INT','WIS','CHA'];
@@ -26,6 +26,10 @@ var WEAPONS=[
  {id:'axe',n:'Boarding axe',d:'1d10 slashing',p:'Two-handed, heavy',a:'STR',t:'martial'},
  {id:'great',n:'Greatsword or maul',d:'2d6',p:'Two-handed, heavy',a:'STR',t:'martial'},
  {id:'rifle',n:'Hunting rifle',d:'2d6 piercing',p:'Range 120/360, 1 shot, two-handed',a:'DEX',t:'rifle'},
+ {id:'tarot',n:'Tarot card deck',d:'1d4 slashing',p:'Finesse, thrown (20/60)',a:'FIN',t:'simple'},
+ {id:'whip',n:'Whip',d:'1d4 slashing',p:'Finesse, reach 10 ft',a:'FIN',t:'simple'},
+ {id:'chain',n:'Chain',d:'1d6 bludgeoning',p:'Reach 10 ft, can grapple',a:'STR',t:'simple'},
+ {id:'xbow',n:'Crossbow',d:'1d8 piercing',p:'Range 80/320, two-handed, silent',a:'DEX',t:'rifle'},
  {id:'shotgun',n:'Shotgun',d:'2d6 piercing',p:'Range 20/60, 2 shots, two-handed',a:'DEX',t:'rifle'}
 ];
 var REVOLVER={n:'Revolver',d:'1d10 piercing',p:'Range 40/120, 6 shots, reload is an action',a:'DEX'};
