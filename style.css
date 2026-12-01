@@ -230,3 +230,8 @@ html{font-size:18px}
 .boon{margin-top:.5rem;padding:.55rem .7rem;border-left:3px solid var(--gc,#d9ab4a);background:rgba(217,171,74,.08);border-radius:6px}
 
 a.x{color:#f0cf7a;text-decoration:underline dotted;text-underline-offset:3px}
+
+.skg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin:8px 0}
+.sk{display:flex;justify-content:space-between;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.sk small{color:var(--mute);font-size:.8em}.sk b{color:#fff}
+.sk.pr{border-color:var(--d,var(--gc,#d9ab4a));background:color-mix(in srgb,var(--d,var(--gc,#d9ab4a)) 14%,var(--panel2))}

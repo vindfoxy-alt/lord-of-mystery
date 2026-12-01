@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Character Creator - Beyond the Fog</title><link rel="stylesheet" href="style.css?v=24"></head><body class="creator">
+<title>Character Creator - Beyond the Fog</title><link rel="stylesheet" href="style.css?v=25"></head><body class="creator">
 <div id="sticky" class="noprint"></div>
 <div class="wrap cw">
 <div class="left">
@@ -12,7 +12,7 @@
 </div>
 <div class="right"><div id="sheetwrap"><div id="sheet"></div></div></div>
 </div>
-<script src="data.js?v=24"></script><script src="app.js?v=24"></script>
+<script src="data.js?v=25"></script><script src="app.js?v=25"></script>
 <script>
 buildNav('Creator'); document.body.classList.add('creator');
 var L=LOTM, AB=['STR','DEX','CON','INT','WIS','CHA'];
@@ -182,7 +182,7 @@ function sheet(){
    '<p><b>'+esc(p.names[SEQIDX(S.step)])+'</b> &middot; Level '+S.step+(S.step>=3&&curSub()?' &middot; <b style="color:'+curSub().col+'">'+esc(curSub().n)+'</b>':'')+' &middot; Sequence '+SEQ_LABEL(S.step)+' &middot; Group buff: <b style="color:'+br.col+'">'+esc(br.n)+'</b>'+(S.persona?'<br>Persona: '+esc(S.persona):'')+'<br>Background: '+esc(bg.n)+'</p>';
   h+='<div class="stats">'+[['Hit points',hp],['Hit dice',S.step+'d'+p.hd],['Armor Class',10+MOD(sc.DEX)],['Initiative',SIGN(MOD(sc.DEX))],['Speed','30 ft'],['Proficiency',SIGN(pb)],['Insanity Limit',ins],['Technique DC',8+pb+fm],['Technique attack',SIGN(pb+fm)],['Passive Perception',10+MOD(sc.WIS)+(prof.Perception?pb:0)]].map(function(x){return '<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>';}).join('')+'</div>';
   h+='<h2>Abilities and saves</h2><table><tr><th>Ability</th><th>Score</th><th>Mod</th><th>Save</th></tr>'+AB.map(function(a){ var sp=p.saves.indexOf(a)>=0; return '<tr><td><b>'+a+'</b>'+(a===p.focus?' (Focus)':'')+'</td><td>'+sc[a]+'</td><td>'+SIGN(MOD(sc[a]))+'</td><td>'+SIGN(MOD(sc[a])+(sp?pb:0))+(sp?' &#9679;':'')+'</td></tr>'; }).join('')+'</table>';
-  h+='<h2>Skills</h2><table><tr><th>Skill</th><th>Bonus</th></tr>'+SKILLS.map(function(s){ var pr=prof[s[0]]; return '<tr><td>'+(pr?'&#9679; ':'')+s[0]+' <span class="small">'+s[1]+'</span></td><td>'+SIGN(MOD(sc[s[1]])+(pr?pb:0))+'</td></tr>'; }).join('')+'</table><p class="small">&#9679; = proficient</p>';
+  h+='<h2>Skills</h2><div class="skg">'+SKILLS.map(function(s){ var pr=prof[s[0]]; return '<div class="sk'+(pr?' pr':'')+'"><span>'+(pr?'&#9679; ':'')+s[0]+' <small>('+s[1]+')</small></span><b>'+SIGN(MOD(sc[s[1]])+(pr?pb:0))+'</b></div>'; }).join('')+'</div><p class="small">&#9679; = proficient</p>';
   h+='<h2>Spirituality slots</h2><div class="stats">'+sl.map(function(n,i){return '<div class="stat"><b>'+n+'</b><span>Tier '+(i+1)+'</span></div>';}).join('')+'</div>';
   h+='<h2>Play tracker</h2><table><tr><td>Current HP</td><td>______ / '+hp+'</td></tr><tr><td>Insanity</td><td>______ / '+ins+'</td></tr><tr><td>Madness Stage</td><td>0 &#9633; 1 &#9633; 2 &#9633; 3 &#9633; 4 &#9633;</td></tr><tr><td>Scars</td><td></td></tr><tr><td>Acting Mark</td><td>&#9633;</td></tr></table>';
   h+='<h2>Features</h2>'; var bl={1:'9',3:'8',6:'7',9:'6',12:'5'}, bi={1:0,3:1,6:2,9:3,12:4};
