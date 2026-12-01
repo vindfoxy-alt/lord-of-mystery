@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pathways - Beyond the Fog</title><link rel="stylesheet" href="style.css?v=16"></head><body>
+<title>Pathways - Beyond the Fog</title><link rel="stylesheet" href="style.css?v=17"></head><body>
 <div class="wrap" id="app"></div>
-<script src="data.js?v=9"></script><script src="app.js?v=9"></script>
+<script src="data.js?v=17"></script><script src="app.js?v=17"></script>
 <script>
 buildNav('Pathways');
 var L=LOTM, app=document.getElementById('app'), tab='over', groupSel=(new URLSearchParams(location.search).get('g')||'all');
@@ -20,8 +20,8 @@ function list(){
   app.querySelectorAll('.chip').forEach(function(b){ b.onclick=function(){ groupSel=b.dataset.g; list(); }; });
 }
 function prog(p){
-  var rows=''; for(var i=0;i<15;i++){ rows+='<tr><td><b>'+(i+1)+'</b></td><td style="white-space:nowrap"><b style="color:'+p.color+'">'+SEQ_LABEL(i+1)+'</b>'+(i%3===0?'<br>'+esc(p.names[i/3]):'')+'</td><td>'+p.feats[i]+'</td></tr>'; }
-  return '<table><tr><th>Step</th><th>Seq</th><th>Features gained</th></tr>'+rows+'</table>';
+  var rows=''; for(var i=0;i<15;i++){ rows+='<tr><td><b>'+(i+1)+'</b></td><td style="white-space:nowrap"><b style="color:'+p.color+'">'+SEQ_LABEL(i+1)+'</b>'+([0,2,5,8,11].indexOf(i)>=0?'<br>'+esc(p.names[[0,2,5,8,11].indexOf(i)]):'')+'</td><td>'+p.feats[i]+'</td></tr>'; }
+  return '<table><tr><th>Level</th><th>Seq</th><th>Features gained</th></tr>'+rows+'</table>';
 }
 function gifts(p){ return '<p class="small">Gifts are at-will. The number is the Insanity you gain each use.</p>'+p.gifts.map(function(g){return '<div class="tech"><b>'+esc(g.n)+'</b><span class="m">GIFT &middot; INSANITY '+esc(g.c)+'</span><br>'+esc(g.t)+'</div>';}).join(''); }
 function techs(p){
@@ -31,14 +31,14 @@ function techs(p){
 }
 function subs(p){
   var g=L.groups.filter(function(x){return x.keys.indexOf(p.key)>=0;})[0], b=g.buff;
-  return '<p class="small">Every Pathway in '+esc(g.name)+' shares this buff. It grows at steps 1, 4, 7, 10 and 13.</p><div class="sub" style="--sc:'+p.color+'"><h3>'+esc(b.name)+'</h3><div class="small">'+esc(b.tag)+'</div>'+b.steps.map(function(s){return '<div class="sq">SEQ '+s.seq+' &middot; STEP '+s.step+'</div><div><b>'+esc(s.n)+'.</b> '+esc(s.t)+'</div>';}).join('')+'</div><div class="box"><div class="t">Side effect: '+esc(g.side.n)+'</div><p>'+esc(g.side.t)+' <span class="small">'+esc(g.side.note)+'</span></p></div>';
+  return '<p class="small">Every Pathway in '+esc(g.name)+' shares this buff. It grows at levels 1, 3, 6, 9 and 12.</p><div class="sub" style="--sc:'+p.color+'"><h3>'+esc(b.name)+'</h3><div class="small">'+esc(b.tag)+'</div>'+b.steps.map(function(s){return '<div class="sq">SEQ '+s.seq+' &middot; STEP '+s.step+'</div><div><b>'+esc(s.n)+'.</b> '+esc(s.t)+'</div>';}).join('')+'</div><div class="box"><div class="t">Side effect: '+esc(g.side.n)+'</div><p>'+esc(g.side.t)+' <span class="small">'+esc(g.side.note)+'</span></p></div>';
 }
 function over(p){
   var lad=p.names.map(function(n,i){return '<div><b>SEQ '+(9-i)+'</b>'+esc(n)+'</div>';}).join('');
   return '<div class="ladder">'+lad+'</div><div class="box"><div class="t">Acting Principle</div><p>'+esc(p.principle)+'</p></div><p>'+esc(p.play)+'</p>'+
   '<p class="small"><b style="color:'+p.color+'">You will love:</b> '+esc(p.good)+'.<br><b style="color:#e47f7f">You may struggle with:</b> '+esc(p.bad)+'.</p>'+
-  '<div class="card"><b>Group</b> '+esc(p.group)+'<br><b>Role</b> '+esc(p.role)+'<br><b>Hit die</b> d'+p.hd+' per step<br><b>Saves</b> '+esc(p.saves.join(', '))+'<br><b>Focus</b> '+p.focus+' (Technique DC and attack)<br><b>Proficiencies</b> '+esc(p.prof)+'</div>'+
-  '<div class="card"><b>Skills</b> '+esc(p.skills)+'<br><b>Starting kit</b> '+esc(p.gear)+'<br><b>Hit points</b> at step 1: '+p.hd+' + CON modifier</div>'+
+  '<div class="card"><b>Group</b> '+esc(p.group)+'<br><b>Role</b> '+esc(p.role)+'<br><b>Hit die</b> d'+p.hd+' per level<br><b>Saves</b> '+esc(p.saves.join(', '))+'<br><b>Focus</b> '+p.focus+' (Technique DC and attack)<br><b>Proficiencies</b> '+esc(p.prof)+'</div>'+
+  '<div class="card"><b>Skills</b> '+esc(p.skills)+'<br><b>Starting kit</b> '+esc(p.gear)+'<br><b>Hit points</b> at level 1: '+p.hd+' + CON modifier</div>'+
   '<a class="go" style="text-decoration:none;display:inline-block" href="creator.html?p='+p.key+'">Make a '+esc(p.name)+'</a>';
 }
 function detail(k){

@@ -8,7 +8,7 @@ window.buildNav = function(active){
   var h = '<b>BEYOND THE FOG<span class="v">v'+L.version+'</span></b>' + items.map(function(i){ return '<a href="'+i[0]+'"'+(i[2]||i[1]===active?' class="on"':'')+'>'+i[1]+'</a>'; }).join('');
     var n = document.createElement('nav'); n.innerHTML = h; document.body.insertBefore(n, document.body.firstChild);
 };
-window.SEQ_LABEL = function(step){ var i=step-1; return L.SEQ[i] + ['a','b','c'][i%3]; };
+window.SEQ_LABEL = function(step){ return String(L.SEQ[step-1]); };
 window.MOD = function(s){ return Math.floor((s-10)/2); };
 window.SIGN = function(n){ return (n>=0?'+':'')+n; };
 })();
