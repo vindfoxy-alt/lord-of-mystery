@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Character Creator - Beyond the Fog</title><link rel="stylesheet" href="style.css?v=15"></head><body class="creator">
+<title>Character Creator - Beyond the Fog</title><link rel="stylesheet" href="style.css?v=16"></head><body class="creator">
 <div id="sticky" class="noprint"></div>
 <div class="wrap cw">
 <div class="left">
@@ -78,7 +78,7 @@ function form(){
   var p=P(), h='';
   h+='<div class="step panel"><h2>1. Who are you?</h2><label for="nm">Character name</label><input type="text" id="nm" value="'+esc(S.name)+'" placeholder="Your name for them">'+
    '<label for="pers">Persona</label><input type="text" id="pers" value="'+esc(S.persona)+'" placeholder="The normal-life identity you act in front of others">'+
-   '<label for="stp">Step</label>'+sel('stp',Array.from({length:15},function(_,i){return [i+1,(i+1)+' (Sequence '+SEQ_LABEL(i+1)+')'];}),S.step)+'<label style="display:none"></label>'+
+   '<label for="stp">Step</label>'+sel('stp',Array.from({length:15},function(_,i){return [i+1,String(i+1)];}),S.step)+'<label style="display:none"></label>'+
    '<p class="small">New games usually start at step 1 (Sequence 9a). Ask your GM if you are joining later.</p></div>';
   // pathway
   var gs=curGroup();
