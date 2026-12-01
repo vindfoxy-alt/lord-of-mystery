@@ -93,7 +93,7 @@ nav .v{color:#fff;font-size:.65rem;font-weight:700;margin-left:.5rem;font-family
 /* ---------- home page, in the style of the Spirit Pressure site ---------- */
 .home .wrap{max-width:64rem}
 .hero2{position:relative;overflow:hidden;padding:3.2rem 0 2.4rem;border-bottom:1px solid var(--line)}
-.hero2 svg.rings{position:absolute;right:-9rem;top:-5rem;width:34rem;height:34rem;opacity:.9;z-index:0}
+.hero2 svg.rings{position:absolute;left:50%;top:15.5rem;transform:translate(-50%,-50%);width:min(44rem,130vw);height:min(44rem,130vw);opacity:.7;z-index:0}
 .hero2 .in{position:relative;z-index:1}
 .hero2 .kick{letter-spacing:.3em;color:var(--mute);font-size:.8rem}
 .hero2 h1{font-size:clamp(2.8rem,13vw,5.6rem);letter-spacing:.02em;margin:.1em 0 .2em;color:#fff}
@@ -121,3 +121,11 @@ nav .v{color:#fff;font-size:.65rem;font-weight:700;margin-left:.5rem;font-family
 .gp a{display:block;text-decoration:none;color:var(--text);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:8px;padding:.6rem .8rem;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 14%,#13131a),#13131a 70%)}
 .gp a b{display:block;font-family:Georgia,serif;font-size:1.1rem;color:#fff}
 .gp a span{font-size:.75rem;color:var(--c);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+
+.hero2 .in{text-align:center}
+.hero2 p.tag{margin-left:auto;margin-right:auto}
+.grow,.chips2{justify-content:center}
+details.more{display:inline-block;vertical-align:top}
+details.more summary{list-style:none;cursor:pointer}
+details.more summary::-webkit-details-marker{display:none}
+details.more>div{margin-top:1rem}
