@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pathways - Beyond the Fog</title><link rel="stylesheet" href="style.css?v=6"></head><body>
+<title>Pathways - Beyond the Fog</title><link rel="stylesheet" href="style.css?v=7"></head><body>
 <div class="wrap" id="app"></div>
-<script src="data.js?v=2"></script><script src="app.js?v=6"></script>
+<script src="data.js?v=7"></script><script src="app.js?v=7"></script>
 <script>
 buildNav('Pathways');
 var L=LOTM, app=document.getElementById('app'), tab='over', groupSel=(new URLSearchParams(location.search).get('g')||'all');
@@ -30,9 +30,8 @@ function techs(p){
   return o;
 }
 function subs(p){
-  var labs=['Seq 9a','Seq 8a','Seq 7a','Seq 6a','Seq 5a'];
-  return '<p class="small">You choose one Branch at creation. Its features arrive at steps 1, 4, 7, 10 and 13.</p>'+p.subs.map(function(s){
-    return '<div class="sub" style="--sc:'+s.col+'"><h3>'+esc(s.n)+'</h3><div class="small">'+esc(s.i)+'</div>'+s.f.map(function(f,i){return '<div class="sq">'+labs[i]+'</div><div>'+f+'</div>';}).join('')+'</div>';}).join('');
+  var g=L.groups.filter(function(x){return x.keys.indexOf(p.key)>=0;})[0], b=g.buff;
+  return '<p class="small">Every Pathway in '+esc(g.name)+' shares this buff. It grows at steps 1, 4, 7, 10 and 13.</p><div class="sub" style="--sc:'+p.color+'"><h3>'+esc(b.name)+'</h3><div class="small">'+esc(b.tag)+'</div>'+b.steps.map(function(s){return '<div class="sq">SEQ '+s.seq+' &middot; STEP '+s.step+'</div><div><b>'+esc(s.n)+'.</b> '+esc(s.t)+'</div>';}).join('')+'</div>';
 }
 function over(p){
   var lad=p.names.map(function(n,i){return '<div><b>SEQ '+(9-i)+'</b>'+esc(n)+'</div>';}).join('');
@@ -44,7 +43,7 @@ function over(p){
 }
 function detail(k){
   var p=byKey(k); if(!p){ list(); return; }
-  var tabs=[['over','Overview'],['prog','Progression'],['gifts','Gifts'],['techs','Techniques'],['subs','Branches']];
+  var tabs=[['over','Overview'],['prog','Progression'],['gifts','Gifts'],['techs','Techniques'],['subs','Group buff']];
   var body={over:over,prog:prog,gifts:gifts,techs:techs,subs:subs}[tab](p);
   app.style.setProperty('--c',p.color);
   app.innerHTML='<p><a href="#">&larr; All Pathways</a></p><div class="band">'+p.svg.replace('width="64" height="64"','width="70" height="70"')+'<div><div class="small" style="letter-spacing:.2em">THE '+esc(p.pathway).toUpperCase()+' PATHWAY &middot; '+esc(p.group).toUpperCase()+'</div><h1>'+esc(p.name)+'</h1><div>'+esc(p.tag)+'</div></div></div>'+
