@@ -1,9 +1,10 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pathways - Beyond the Fog</title><link rel="stylesheet" href="style.css?v=17"></head><body>
+<title>Pathways - Beyond the Fog</title><link rel="stylesheet" href="style.css?v=18"></head><body>
 <div class="wrap" id="app"></div>
-<script src="data.js?v=17"></script><script src="app.js?v=17"></script>
+<script src="data.js?v=18"></script><script src="app.js?v=18"></script>
 <script>
+var WN={knife:'Knives and daggers',club:'Clubs and truncheons',cane:'Canes and sword canes',cutlass:'Cutlasses and sabers',axe:'Boarding axes',great:'Greatswords and mauls',rifle:'Hunting rifles',shotgun:'Shotguns'};
 buildNav('Pathways');
 var L=LOTM, app=document.getElementById('app'), tab='over', groupSel=(new URLSearchParams(location.search).get('g')||'all');
 function list(){
@@ -31,7 +32,7 @@ function techs(p){
 }
 function subs(p){
   var g=L.groups.filter(function(x){return x.keys.indexOf(p.key)>=0;})[0], b=g.buff;
-  return '<p class="small">Every Pathway in '+esc(g.name)+' shares this buff. It grows at levels 1, 3, 6, 9 and 12.</p><div class="sub" style="--sc:'+p.color+'"><h3>'+esc(b.name)+'</h3><div class="small">'+esc(b.tag)+'</div>'+b.steps.map(function(s){return '<div class="sq">SEQ '+s.seq+' &middot; STEP '+s.step+'</div><div><b>'+esc(s.n)+'.</b> '+esc(s.t)+'</div>';}).join('')+'</div><div class="box"><div class="t">Side effect: '+esc(g.side.n)+'</div><p>'+esc(g.side.t)+' <span class="small">'+esc(g.side.note)+'</span></p></div>';
+  return '<p class="small">Every Pathway in '+esc(g.name)+' shares this buff. It grows at levels 1, 3, 6, 9 and 12.</p><div class="sub" style="--sc:'+p.color+'"><h3>'+esc(b.name)+'</h3><div class="small">'+esc(b.tag)+'</div>'+b.steps.map(function(s){return '<div class="sq">SEQ '+s.seq+' &middot; LEVEL '+s.step+'</div><div><b>'+esc(s.n)+'.</b> '+esc(s.t)+'</div>';}).join('')+'</div><div class="box"><div class="t">Weapon training</div><p>'+esc(g.weapons.map(function(i){return WN[i];}).join(', '))+', and revolvers. <span class="small">'+esc(g.wnote)+'</span></p></div><div class="box"><div class="t">Side effect: '+esc(g.side.n)+'</div><p>'+esc(g.side.t)+' <span class="small">'+esc(g.side.note)+'</span></p></div>';
 }
 function over(p){
   var lad=p.names.map(function(n,i){return '<div><b>SEQ '+(9-i)+'</b>'+esc(n)+'</div>';}).join('');
