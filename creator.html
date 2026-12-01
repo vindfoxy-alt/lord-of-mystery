@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Character Creator - Beyond the Fog</title><link rel="stylesheet" href="style.css?v=10"></head><body class="creator">
+<title>Character Creator - Beyond the Fog</title><link rel="stylesheet" href="style.css?v=11"></head><body class="creator">
 <div id="sticky" class="noprint"></div>
 <div class="wrap cw">
 <div class="left">
@@ -35,12 +35,13 @@ function wAtk(w,sc,pb){ var m=w.a==='FIN'?Math.max(MOD(sc.STR),MOD(sc.DEX)):MOD(
 var COST={8:0,9:1,10:2,11:3,12:4,13:5,14:7,15:9};
 var ARRAY=[15,14,13,12,10,8];
 document.getElementById('ver').textContent='v'+L.version;
-function fresh(){ return {name:'',persona:'',step:1,path:'',method:'array',rolled:[],assign:{},buy:{STR:8,DEX:8,CON:8,INT:8,WIS:8,CHA:8},asi:[{a:'',b:''},{a:'',b:''},{a:'',b:''}],bg:0,ps:[],techs:[],weapon:'',notes:''}; }
+function fresh(){ return {name:'',persona:'',step:1,group:'',path:'',method:'array',rolled:[],assign:{},buy:{STR:8,DEX:8,CON:8,INT:8,WIS:8,CHA:8},asi:[{a:'',b:''},{a:'',b:''},{a:'',b:''}],bg:0,ps:[],techs:[],weapon:'',notes:''}; }
 var S=fresh();
-var qp=new URLSearchParams(location.search); if(qp.get('p')&&byKey(qp.get('p'))) S.path=qp.get('p');
+var qp=new URLSearchParams(location.search); if(qp.get('p')&&byKey(qp.get('p'))) { S.path=qp.get('p'); }
 var DUMMY={key:'',name:'Choose a Pathway',pathway:'-',group:'No Pathway yet',color:'#d9ab4a',hd:8,saves:[],focus:'WIS',skills:'',prof:'Choose a Pathway',gear:'Choose a Pathway',principle:'Choose a Pathway to see its Acting Principle.',names:['Beyonder','Beyonder','Beyonder','Beyonder','Beyonder'],
  feats:Array(15).fill('Choose a Pathway to see this step\'s features.'),gifts:[],techs:{1:[],2:[],3:[],4:[],5:[]}};
 function groupOf(p){ return L.groups.filter(function(g){return g.keys.indexOf(p.key)>=0;})[0] || NOGROUP; }
+function curGroup(){ if(S.path){ var g=groupOf(byKey(S.path)); S.group=g.slug; } return S.group||''; }
 var NOGROUP={name:'No Group yet',side:{n:'None yet',t:'Pick a Pathway to see its Group side effect.'},buff:{name:'No Group buff yet',tag:'',steps:[1,4,7,10,13].map(function(st,i){return {step:st,seq:['9a','8a','7a','6a','5a'][i],n:'Choose a Pathway',t:'Pick a Pathway to see its Group buff.'};})}};
 function P(){ return S.path?byKey(S.path):null; }
 function pool(){ return S.method==='array'?ARRAY:(S.method==='roll'?S.rolled:[]); }
@@ -66,8 +67,10 @@ function sel(id,opts,val,extra){
   return '<select id="'+id+'" '+(extra||'')+'>'+opts.map(function(o){ return '<option value="'+esc(o[0])+'"'+(String(o[0])===String(val)?' selected':'')+(o[2]?' disabled':'')+'>'+esc(o[1])+'</option>'; }).join('')+'</select>';
 }
 function pcards(){
-  return L.groups.map(function(g){ return '<div class="small" style="margin:.8rem 0 .2rem;letter-spacing:.1em;text-transform:uppercase">'+esc(g.name)+'</div>'+g.keys.map(function(k){ var q=byKey(k), on=S.path===k;
-    return '<div class="pk'+(on?' on':'')+'" data-pk="'+k+'" style="--s:'+(on?q.color:'#3a3a46')+'"><b>'+esc(q.name)+'</b><small>'+esc(q.pathway)+' Pathway</small><span>'+esc(q.tag)+'</span></div>'; }).join(''); }).join('');
+  var gs=curGroup(); if(!gs) return '<p class="small">Choose a Group first.</p>';
+  var g=L.groups.filter(function(x){return x.slug===gs;})[0];
+  return g.keys.map(function(k){ var q=byKey(k), on=S.path===k;
+    return '<div class="pk'+(on?' on':'')+'" data-pk="'+k+'" style="--s:'+(on?q.color:'#3a3a46')+'"><b>'+esc(q.name)+'</b><small>'+esc(q.pathway)+' Pathway</small><span>'+esc(q.tag)+'</span></div>'; }).join('');
 }
 function form(){
   var p=P(), h='';
@@ -76,10 +79,12 @@ function form(){
    '<label for="stp">Step</label>'+sel('stp',Array.from({length:15},function(_,i){return [i+1,(i+1)+' (Sequence '+SEQ_LABEL(i+1)+')'];}),S.step)+'<label style="display:none"></label>'+
    '<p class="small">New games usually start at step 1 (Sequence 9a). Ask your GM if you are joining later.</p></div>';
   // pathway
-  var opts=[['','Choose a Pathway...']]; var og='<select id="path"><option value="">Choose a Pathway...</option>';
-  L.groups.forEach(function(g){ og+='<optgroup label="'+esc(g.name)+'">'+g.keys.map(function(k){var q=byKey(k);return '<option value="'+k+'"'+(S.path===k?' selected':'')+'>'+esc(q.name)+' ('+esc(q.pathway)+')</option>';}).join('')+'</optgroup>'; });
+  var gs=curGroup();
+  var gsel='<select id="grp"><option value="">Choose a Group...</option>'+L.groups.map(function(g){return '<option value="'+g.slug+'"'+(gs===g.slug?' selected':'')+'>'+esc(g.name)+'</option>';}).join('')+'</select>';
+  var og='<select id="path"'+(gs?'':' disabled')+'><option value="">'+(gs?'Choose a Pathway...':'Choose a Group first')+'</option>';
+  if(gs){ L.groups.filter(function(g){return g.slug===gs;})[0].keys.forEach(function(k){var q=byKey(k); og+='<option value="'+k+'"'+(S.path===k?' selected':'')+'>'+esc(q.name)+' ('+esc(q.pathway)+')</option>'; }); }
   og+='</select>';
-  h+='<div class="step panel"><h2>2. Class: Pathway</h2><label>Pathway</label>'+og+'<label>Or tap one below</label>'+pcards();
+  h+='<div class="step panel"><h2>2. Class: Group and Pathway</h2><label>Group</label>'+gsel+'<label>Pathway</label>'+og+'<label>Or tap one below</label>'+pcards();
   if(p){ h+='<div class="card" style="--c:'+p.color+';border-left:6px solid '+p.color+'"><h3>'+esc(p.name)+' <span class="small">'+esc(p.group)+'</span></h3><p>'+esc(p.role)+'. d'+p.hd+' hit die. Focus '+p.focus+'.</p><p class="small">'+esc(p.tag)+'</p><p><a href="pathways.html#'+p.key+'" target="_blank">Read the full Pathway</a></p></div>';
     var G=groupOf(p); h+='<div class="card"><b>Group buff: '+esc(G.buff.name)+'</b><br><span class="small">'+esc(G.buff.tag)+'</span><br>'+G.buff.steps.map(function(x){return '<span class="small"><b style="color:'+p.color+'">'+x.seq+'</b> '+esc(x.n)+'</span>';}).join('<br>')+'<br><b style="color:#e47f7f">Side effect: '+esc(G.side.n)+'</b><br><span class="small">'+esc(G.side.t)+'</span></div>'; }
   h+='</div>';
@@ -133,6 +138,7 @@ function bind(){
   var $=function(i){return document.getElementById(i);};
   $('nm').oninput=function(){S.name=this.value;sheet();}; $('pers').oninput=function(){S.persona=this.value;sheet();}; $('notes').oninput=function(){S.notes=this.value;sheet();};
     $('stp').onchange=function(){ S.step=+this.value; prune(); form(); sheet(); };
+  $('grp').onchange=function(){ S.group=this.value; if(S.path&&groupOf(byKey(S.path)).slug!==S.group){ S.path=''; S.ps=[]; S.techs=[]; S.weapon=''; } form(); sheet(); };
   $('path').onchange=function(){ S.path=this.value; S.ps=[]; S.techs=[]; S.weapon=''; form(); sheet(); };
   document.querySelectorAll('[data-pk]').forEach(function(e){ e.onclick=function(){ S.path=e.dataset.pk; S.ps=[]; S.techs=[]; S.weapon=''; form(); sheet(); }; });
   document.querySelectorAll('[data-m]').forEach(function(e){ e.onclick=function(){ S.method=e.dataset.m; S.assign={}; form(); sheet(); }; });
