@@ -38,6 +38,9 @@ document.getElementById('ver').textContent='v'+L.version;
 function fresh(){ return {name:'',persona:'',step:1,path:'',branch:0,method:'array',rolled:[],assign:{},buy:{STR:8,DEX:8,CON:8,INT:8,WIS:8,CHA:8},asi:[{a:'',b:''},{a:'',b:''},{a:'',b:''}],bg:0,ps:[],techs:[],weapon:'',notes:''}; }
 var S=fresh();
 var qp=new URLSearchParams(location.search); if(qp.get('p')&&byKey(qp.get('p'))) S.path=qp.get('p');
+var DUMMY={key:'',name:'Choose a Pathway',pathway:'-',group:'No Pathway yet',color:'#d9ab4a',hd:8,saves:[],focus:'WIS',skills:'',prof:'Choose a Pathway',gear:'Choose a Pathway',principle:'Choose a Pathway to see its Acting Principle.',names:['Beyonder','Beyonder','Beyonder','Beyonder','Beyonder'],
+ feats:Array(15).fill('Choose a Pathway to see this step\'s features.'),gifts:[],techs:{1:[],2:[],3:[],4:[],5:[]},
+ subs:[{n:'No Branch yet',col:'#d9ab4a',f:Array(5).fill('Choose a Branch to see its feature.')},{n:'-',col:'#d9ab4a',f:Array(5).fill('-')},{n:'-',col:'#d9ab4a',f:Array(5).fill('-')}]};
 function P(){ return S.path?byKey(S.path):null; }
 function pool(){ return S.method==='array'?ARRAY:(S.method==='roll'?S.rolled:[]); }
 function priority(p){ var o=[p.focus,'CON','WIS','DEX','STR','INT','CHA'],r=[]; o.forEach(function(x){ if(r.indexOf(x)<0) r.push(x); }); return r; }
@@ -146,8 +149,8 @@ function bind(){
   document.querySelectorAll('[data-t]').forEach(function(e){ e.onchange=function(){ var s=e.dataset.t,i=S.techs.indexOf(s); if(e.checked&&i<0) S.techs.push(s); if(!e.checked&&i>=0) S.techs.splice(i,1); form(); sheet(); }; });
 }
 function sheet(){
-  var p=P(), el=document.getElementById('sheet');
-  if(!p){ el.innerHTML='<h2>Your character sheet</h2><p>Choose a Pathway and your sheet will appear here.</p>'; document.getElementById('sticky').innerHTML=''; return; }
+  var real=P(), p=real||DUMMY, el=document.getElementById('sheet');
+  if(false){ el.innerHTML='<h2>Your character sheet</h2><p>Choose a Pathway and your sheet will appear here.</p>'; document.getElementById('sticky').innerHTML=''; return; }
   var sc=scores(), pb=L.PB[S.step-1], bg=L.backgrounds[S.bg], br=p.subs[S.branch];
   var fm=MOD(sc[p.focus]), conm=MOD(sc.CON);
   var hp=p.hd+conm; for(var i=2;i<=S.step;i++) hp+=Math.max(1,Math.floor(p.hd/2)+1+conm);
