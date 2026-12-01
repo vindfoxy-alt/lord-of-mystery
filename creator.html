@@ -16,10 +16,24 @@ buildNav('Creator');
 var L=LOTM, AB=['STR','DEX','CON','INT','WIS','CHA'];
 var ABN={STR:'Strength',DEX:'Dexterity',CON:'Constitution',INT:'Intelligence',WIS:'Wisdom',CHA:'Charisma'};
 var SKILLS=[['Acrobatics','DEX'],['Acting','CHA'],['Athletics','STR'],['Deception','CHA'],['History','INT'],['Insight','WIS'],['Intimidation','CHA'],['Investigation','INT'],['Medicine','WIS'],['Occult','INT'],['Perception','WIS'],['Performance','CHA'],['Persuasion','CHA'],['Ritual Craft','INT'],['Sleight of Hand','DEX'],['Spirit Sense','WIS'],['Stealth','DEX'],['Survival','WIS']];
+var WEAPONS=[
+ {id:'knife',n:'Knife or dagger',d:'1d4 piercing',p:'Light, finesse, thrown (20/60)',a:'FIN',t:'simple'},
+ {id:'club',n:'Club or truncheon',d:'1d6 bludgeoning',p:'Light',a:'STR',t:'simple'},
+ {id:'cane',n:'Cane or sword cane',d:'1d6 piercing',p:'Finesse, concealable',a:'FIN',t:'simple'},
+ {id:'cutlass',n:'Cutlass or saber',d:'1d8 slashing',p:'Finesse',a:'FIN',t:'martial'},
+ {id:'axe',n:'Boarding axe',d:'1d10 slashing',p:'Two-handed, heavy',a:'STR',t:'martial'},
+ {id:'great',n:'Greatsword or maul',d:'2d6',p:'Two-handed, heavy',a:'STR',t:'martial'},
+ {id:'rifle',n:'Hunting rifle',d:'2d6 piercing',p:'Range 120/360, 1 shot, two-handed',a:'DEX',t:'rifle'},
+ {id:'shotgun',n:'Shotgun',d:'2d6 piercing',p:'Range 20/60, 2 shots, two-handed',a:'DEX',t:'rifle'}
+];
+var REVOLVER={n:'Revolver',d:'1d10 piercing',p:'Range 40/120, 6 shots, reload is an action',a:'DEX'};
+function allowedW(p){ var t=(p.prof||'').toLowerCase(); var all=/all weapons/.test(t), mar=all||/martial/.test(t), rif=all||/rifles/.test(t);
+  return WEAPONS.filter(function(w){ return w.t==='simple'||(w.t==='martial'&&mar)||(w.t==='rifle'&&rif); }); }
+function wAtk(w,sc,pb){ var m=w.a==='FIN'?Math.max(MOD(sc.STR),MOD(sc.DEX)):MOD(sc[w.a==='STR'?'STR':'DEX']); return {hit:pb+m,dmg:m}; }
 var COST={8:0,9:1,10:2,11:3,12:4,13:5,14:7,15:9};
 var ARRAY=[15,14,13,12,10,8];
 document.getElementById('ver').textContent='v'+L.version;
-function fresh(){ return {name:'',persona:'',step:1,path:'',branch:0,method:'array',rolled:[],assign:{},buy:{STR:8,DEX:8,CON:8,INT:8,WIS:8,CHA:8},asi:[{a:'',b:''},{a:'',b:''},{a:'',b:''}],bg:0,ps:[],techs:[],notes:''}; }
+function fresh(){ return {name:'',persona:'',step:1,path:'',branch:0,method:'array',rolled:[],assign:{},buy:{STR:8,DEX:8,CON:8,INT:8,WIS:8,CHA:8},asi:[{a:'',b:''},{a:'',b:''},{a:'',b:''}],bg:0,ps:[],techs:[],weapon:'',notes:''}; }
 var S=fresh();
 var qp=new URLSearchParams(location.search); if(qp.get('p')&&byKey(qp.get('p'))) S.path=qp.get('p');
 function P(){ return S.path?byKey(S.path):null; }
@@ -102,7 +116,12 @@ function form(){
     for(var t=1;t<=mt;t++){ h+='<div class="tier" style="--c:'+p.color+'">Tier '+t+'</div>'; p.techs[t].forEach(function(x,i){ var id=t+':'+i, on=S.techs.indexOf(id)>=0, dis=!on&&S.techs.length>=K;
       h+='<label class="chk"><input type="checkbox" data-t="'+id+'"'+(on?' checked':'')+(dis?' disabled':'')+'><span><b>'+esc(x.n)+'</b> <span class="small">'+esc(x.m)+'</span><br><span class="small">'+esc(x.t)+'</span></span></label>'; }); } }
   h+='</div>';
-  h+='<div class="step"><h2><span class="num">8</span>Notes</h2><textarea id="notes" rows="4" placeholder="Gear, contacts, secrets...">'+esc(S.notes)+'</textarea></div>';
+  h+='<div class="step"><h2><span class="num">8</span>Weapon</h2>';
+  if(!p) h+='<p class="small">Pick a Pathway first.</p>'; else { var aw=allowedW(p);
+    h+='<p>Choose your main weapon. These are the weapons your Pathway is trained with. You also start with a revolver. The starting kit lists what else you carry.</p>';
+    aw.forEach(function(w){ var on=S.weapon===w.id; h+='<label class="chk"><input type="radio" name="wp" data-w="'+w.id+'"'+(on?' checked':'')+'><span><b>'+esc(w.n)+'</b> <span class="small">'+esc(w.d)+'</span><br><span class="small">'+esc(w.p)+'</span></span></label>'; }); }
+  h+='</div>';
+  h+='<div class="step"><h2><span class="num">9</span>Notes</h2><textarea id="notes" rows="4" placeholder="Gear, contacts, secrets...">'+esc(S.notes)+'</textarea></div>';
   document.getElementById('form').innerHTML=h;
   bind();
 }
@@ -111,7 +130,7 @@ function bind(){
   $('nm').oninput=function(){S.name=this.value;sheet();}; $('pers').oninput=function(){S.persona=this.value;sheet();}; $('notes').oninput=function(){S.notes=this.value;sheet();};
   $('stp').oninput=function(){ S.step=+this.value; $('stpl').textContent=S.step+' (Sequence '+SEQ_LABEL(S.step)+')'; sheet(); };
   $('stp').onchange=function(){ S.step=+this.value; prune(); form(); sheet(); };
-  $('path').onchange=function(){ S.path=this.value; S.branch=0; S.ps=[]; S.techs=[]; form(); sheet(); };
+  $('path').onchange=function(){ S.path=this.value; S.branch=0; S.ps=[]; S.techs=[]; S.weapon=''; form(); sheet(); };
   document.querySelectorAll('[data-b]').forEach(function(e){ e.onclick=function(){ S.branch=+e.dataset.b; form(); sheet(); }; });
   document.querySelectorAll('[data-m]').forEach(function(e){ e.onclick=function(){ S.method=e.dataset.m; S.assign={}; form(); sheet(); }; });
   var r=$('rollb'); if(r) r.onclick=function(){ var v=[]; for(var i=0;i<6;i++){ var d=[0,0,0,0].map(function(){return 1+Math.floor(Math.random()*6);}).sort(function(a,b){return a-b;}); v.push(d[1]+d[2]+d[3]); } S.rolled=v.sort(function(a,b){return b-a;}); S.assign={}; form(); sheet(); };
@@ -121,6 +140,7 @@ function bind(){
   for(var k=0;k<3;k++){ (function(k){ var A=$('asa'+k),B=$('asb'+k); if(A) A.onchange=function(){S.asi[k].a=this.value;form();sheet();}; if(B) B.onchange=function(){S.asi[k].b=this.value;form();sheet();}; })(k); }
   $('bg').onchange=function(){ S.bg=+this.value; form(); sheet(); };
   document.querySelectorAll('[data-sk]').forEach(function(e){ e.onchange=function(){ var s=e.dataset.sk,i=S.ps.indexOf(s); if(e.checked&&i<0) S.ps.push(s); if(!e.checked&&i>=0) S.ps.splice(i,1); form(); sheet(); }; });
+  document.querySelectorAll('[data-w]').forEach(function(e){ e.onchange=function(){ S.weapon=e.dataset.w; form(); sheet(); }; });
   document.querySelectorAll('[data-t]').forEach(function(e){ e.onchange=function(){ var s=e.dataset.t,i=S.techs.indexOf(s); if(e.checked&&i<0) S.techs.push(s); if(!e.checked&&i>=0) S.techs.splice(i,1); form(); sheet(); }; });
 }
 function sheet(){
@@ -144,6 +164,8 @@ function sheet(){
   h+='</table><p class="small">Ability Score Improvements are at steps 4, 8 and 12. Your Gifts are listed below; your features say when each one arrives.</p>';
   h+='<h2>Gifts</h2>'+p.gifts.map(function(g){return '<p><b>'+esc(g.n)+'</b> <span class="small">Insanity '+esc(g.c)+'</span><br>'+esc(g.t)+'</p>';}).join('');
   h+='<h2>Techniques</h2>'; if(!S.techs.length) h+='<p class="small">None chosen yet.</p>'; else S.techs.slice().sort().forEach(function(id){ var t=id.split(':'), x=p.techs[t[0]][+t[1]]; h+='<p><b>'+esc(x.n)+'</b> <span class="small">Tier '+t[0]+' &middot; '+esc(x.m)+'</span><br>'+esc(x.t)+'</p>'; });
+  var wl=[]; var mw=WEAPONS.filter(function(w){return w.id===S.weapon;})[0]; if(mw) wl.push(mw); wl.push(REVOLVER);
+  h+='<h2>Weapons</h2><table><tr><th>Weapon</th><th>Attack</th><th>Damage</th></tr>'+wl.map(function(w){ var r=wAtk(w,sc,pb); return '<tr><td><b>'+esc(w.n)+'</b><br><span class="small">'+esc(w.p)+'</span></td><td>'+SIGN(r.hit)+'</td><td>'+esc(w.d.split(' ')[0])+(r.dmg?SIGN(r.dmg):'')+' '+esc(w.d.split(' ').slice(1).join(' '))+'</td></tr>'; }).join('')+'</table>'+(mw?'':'<p class="small">No main weapon chosen yet.</p>');
   h+='<h2>Acting Principle</h2><p>'+esc(p.principle)+'</p><h2>Background feature</h2><p>'+esc(bg.feature)+'</p><h2>Starting kit</h2><p>'+esc(p.gear)+'. '+esc(p.prof)+'.</p>';
   if(S.notes) h+='<h2>Notes</h2><p>'+esc(S.notes).replace(/\n/g,'<br>')+'</p>';
   h+='<p class="small">Beyond the Fog v'+L.version+' &middot; made by winterfoxy</p></div>';
