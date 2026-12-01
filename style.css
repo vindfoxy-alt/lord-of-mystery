@@ -210,3 +210,19 @@ html{font-size:18px}
 .pk b{font-family:Georgia,serif;font-size:1.15rem;text-decoration:underline;color:color-mix(in srgb,var(--s) 55%,#fff)}
 .pk small{display:block;color:var(--mute)}
 .pk span{display:block;color:#c8c8d2;font-size:.9rem}
+
+/* left = the Group's colour, right = the Pathway's colour */
+:root{--gc:#d9ab4a;--pc:#d9ab4a}
+.creator .left .panel:before{background:var(--gc)}
+.creator .left .panel{border-color:color-mix(in srgb,var(--gc) 30%,var(--line));background:linear-gradient(180deg,color-mix(in srgb,var(--gc) 9%,var(--panel)),var(--panel) 70%)}
+.creator .left .num{background:var(--gc)}
+.creator .left .step h2{color:color-mix(in srgb,var(--gc) 35%,#fff)}
+.creator .left .go,.creator .left .btn{background:var(--gc)}
+.creator .left .go.alt{background:#23232c}
+.creator .left label.chk:has(input:checked),.creator .left .pk.on{border-color:var(--gc)}
+.creator .right #sheet{background:linear-gradient(165deg,color-mix(in srgb,var(--pc) 24%,#0d0c12),#100e17 55%);border:2px solid var(--pc);border-top-width:6px;box-shadow:0 0 50px color-mix(in srgb,var(--pc) 22%,transparent)}
+.creator .right #sheet h2{color:color-mix(in srgb,var(--pc) 45%,#fff);border-bottom-color:color-mix(in srgb,var(--pc) 45%,transparent)}
+.creator .right .stat{background:color-mix(in srgb,var(--pc) 10%,#0b0a10);border-color:color-mix(in srgb,var(--pc) 35%,var(--line))}
+.creator .right .stat b{color:color-mix(in srgb,var(--pc) 55%,#fff)}
+.creator .right .feat{border-image:linear-gradient(180deg,var(--pc),transparent) 1}
+@media(min-width:901px){.creator .cw{gap:2.2rem}.creator .left{position:relative}.creator .left:after{content:"";position:absolute;right:-1.1rem;top:0;bottom:0;width:1px;background:linear-gradient(180deg,var(--gc),var(--pc))}}

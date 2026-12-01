@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Character Creator - Beyond the Fog</title><link rel="stylesheet" href="style.css?v=12"></head><body class="creator">
+<title>Character Creator - Beyond the Fog</title><link rel="stylesheet" href="style.css?v=14"></head><body class="creator">
 <div id="sticky" class="noprint"></div>
 <div class="wrap cw">
 <div class="left">
@@ -180,7 +180,7 @@ function sheet(){
   if(S.notes) h+='<h2>Notes</h2><p>'+esc(S.notes).replace(/\n/g,'<br>')+'</p>';
   h+='<p class="small">Beyond the Fog v'+L.version+' &middot; made by winterfoxy</p></div>';
   el.innerHTML=h;
-  var r=document.documentElement.style; r.setProperty('--c',p.color); r.setProperty('--b',p.color); r.setProperty('--d',p.color);
+  var r=document.documentElement.style; r.setProperty('--c',p.color); r.setProperty('--b',p.color); r.setProperty('--d',p.color); r.setProperty('--gc',real?G.color:'#d9ab4a'); r.setProperty('--pc',p.color);
   document.getElementById('sticky').innerHTML='<b>'+esc(S.name||'Unnamed Beyonder')+'</b><span>Step</span><b>'+S.step+'</b><span>HP</span><b>'+hp+'</b><span>AC</span><b>'+(10+MOD(sc.DEX))+'</b><span>Insanity limit</span><b>'+ins+'</b><span>Technique DC</span><b>'+(8+pb+fm)+'</b>';
 }
 function fixSticky(){ var n=document.querySelector('nav'),st=document.getElementById('sticky'); if(n&&st) st.style.top=n.offsetHeight+'px'; }
