@@ -129,3 +129,41 @@ details.more{display:inline-block;vertical-align:top}
 details.more summary{list-style:none;cursor:pointer}
 details.more summary::-webkit-details-marker{display:none}
 details.more>div{margin-top:1rem}
+
+/* ---------- creator, in the layout of the Spirit Pressure creator ---------- */
+body.creator{--b:#d9ab4a;--d:#d9ab4a}
+.cw{max-width:78rem;display:grid;grid-template-columns:minmax(18rem,28rem) 1fr;gap:1.6rem;align-items:start}
+@media(max-width:900px){.cw{grid-template-columns:1fr}}
+.creator .left h1{margin-top:.3em}
+.panel,.step.panel{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:1.2rem 1.1rem .9rem;margin:0 0 1rem}
+.panel:before{content:"";position:absolute;left:-1px;right:-1px;top:-1px;height:4px;border-radius:12px 12px 0 0;background:linear-gradient(90deg,var(--b),var(--d))}
+.step.panel{border-top:1px solid var(--line);margin-top:0}
+.step h2,.panel h2{font-size:1.3rem;color:#fff;margin-top:.2em}
+.num{background:linear-gradient(90deg,var(--b),var(--d));color:#14110d}
+label{font-size:.8rem;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+label.chk{text-transform:none;letter-spacing:0;font-size:1rem;color:var(--text)}
+select,input[type=text],textarea{background:#0f0f14;border:1px solid var(--line);border-radius:8px}
+.go,.btn{background:linear-gradient(90deg,var(--b),var(--d));color:#14110d}
+.go.alt{background:#23232c;color:var(--text);border:1px solid var(--line)}
+.chip.on{background:linear-gradient(90deg,var(--b),var(--d));color:#14110d;border-color:var(--c);font-weight:700}
+/* checkboxes become chips/cards that light up when chosen */
+label.chk{border:1px solid var(--line);border-radius:10px;padding:.5rem .7rem;background:#0f0f14;cursor:pointer}
+label.chk:has(input:checked){border-color:var(--c);background:linear-gradient(120deg,color-mix(in srgb,var(--c) 22%,#0f0f14),#0f0f14);box-shadow:0 0 0 1px var(--c)}
+.ab{background:#0f0f14;border:1px solid var(--line);border-radius:10px;padding:.4rem .7rem}
+.ab .m{font-family:Georgia,serif;font-size:1.5rem;color:var(--c)}
+.sub.pick{border-left:7px solid var(--sc);border-top:1px solid var(--line)}
+.sub.sel{background:linear-gradient(120deg,color-mix(in srgb,var(--sc) 30%,#0f0f14),#0f0f14);box-shadow:0 0 0 1px var(--sc)}
+#sticky{position:sticky;top:3rem;z-index:4;background:#0b0b0fee;border-bottom:2px solid var(--c);padding:.35rem .9rem;font-size:.7rem;display:flex;gap:.9rem;flex-wrap:wrap;align-items:center}
+#sticky b{color:var(--c);font-size:.8rem}#sticky span{color:var(--mute)}
+#sticky:empty{display:none}
+#sheet{border:1px solid var(--line);border-top:4px solid var(--c);background:var(--panel)}
+.stat{background:#0f0f14;border:1px solid var(--line);border-radius:10px;padding:.5rem .6rem;text-align:left}
+.stat b{font-family:Georgia,serif;font-size:1.6rem;color:var(--c)}
+.stat span{display:block}
+.feat{border-left:4px solid;border-image:linear-gradient(180deg,var(--b),var(--d)) 1;padding:.4rem 0 .4rem .8rem;margin:.7rem 0;background:linear-gradient(90deg,#17171d,transparent)}
+.feat h4{margin:0;font-size:1.05rem;color:#fff}
+.feat h4 small{color:var(--c);font-size:.7rem;letter-spacing:.08em;margin-left:.3rem}
+.feat p{margin:.2rem 0 0;color:#c8c8d2;font-size:.9rem}
+#sheet h2{color:#fff;border-bottom:1px solid var(--line);padding-bottom:.2rem}
+@media(min-width:901px){.right{position:sticky;top:6.5rem;max-height:calc(100vh - 7rem);overflow:auto}}
+@media print{#sticky{display:none!important}.cw{display:block}.right{position:static;max-height:none;overflow:visible}.panel:before{display:none}.left{display:none!important}.feat{background:none}}

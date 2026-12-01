@@ -1,18 +1,20 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Character Creator - Beyond the Fog</title><link rel="stylesheet" href="style.css?v=4"></head><body>
-<div class="wrap">
+<title>Character Creator - Beyond the Fog</title><link rel="stylesheet" href="style.css?v=5"></head><body class="creator">
+<div id="sticky" class="noprint"></div>
+<div class="wrap cw">
+<div class="left">
 <h1>Character Creator</h1>
-<p>Work down the page. Your character sheet builds itself at the bottom and updates as you go. Everything is saved on this device only.</p>
-<p><a href="Beyond_the_Fog_Players_Handbook.pdf">Open the Player's Handbook (PDF)</a></p>
+<p class="small">Work down the page. Your character sheet builds itself and updates as you go. Everything is saved on this device only. <a href="Beyond_the_Fog_Players_Handbook.pdf">Player's Handbook (PDF)</a></p>
 <div id="form"></div>
-<div id="sheetwrap"><div id="sheet"></div></div>
-<div class="noprint" id="tools"></div>
+<div class="noprint panel" id="tools"></div>
 <p class="foot noprint">Made by winterfoxy. <span id="ver" class="ver"></span></p>
+</div>
+<div class="right"><div id="sheetwrap"><div id="sheet"></div></div></div>
 </div>
 <script src="data.js?v=2"></script><script src="app.js?v=2"></script>
 <script>
-buildNav('Creator');
+buildNav('Creator'); document.body.classList.add('creator');
 var L=LOTM, AB=['STR','DEX','CON','INT','WIS','CHA'];
 var ABN={STR:'Strength',DEX:'Dexterity',CON:'Constitution',INT:'Intelligence',WIS:'Wisdom',CHA:'Charisma'};
 var SKILLS=[['Acrobatics','DEX'],['Acting','CHA'],['Athletics','STR'],['Deception','CHA'],['History','INT'],['Insight','WIS'],['Intimidation','CHA'],['Investigation','INT'],['Medicine','WIS'],['Occult','INT'],['Perception','WIS'],['Performance','CHA'],['Persuasion','CHA'],['Ritual Craft','INT'],['Sleight of Hand','DEX'],['Spirit Sense','WIS'],['Stealth','DEX'],['Survival','WIS']];
@@ -61,7 +63,7 @@ function sel(id,opts,val,extra){
 }
 function form(){
   var p=P(), h='';
-  h+='<div class="step"><h2><span class="num">1</span>Name and step</h2><label for="nm">Character name</label><input type="text" id="nm" value="'+esc(S.name)+'" placeholder="Your name for them">'+
+  h+='<div class="step panel"><h2><span class="num">1</span>Name and step</h2><label for="nm">Character name</label><input type="text" id="nm" value="'+esc(S.name)+'" placeholder="Your name for them">'+
    '<label for="pers">Persona</label><input type="text" id="pers" value="'+esc(S.persona)+'" placeholder="The normal-life identity you act in front of others">'+
    '<label for="stp">Step: <b id="stpl">'+S.step+' (Sequence '+SEQ_LABEL(S.step)+')</b></label><input type="range" id="stp" min="1" max="15" value="'+S.step+'">'+
    '<p class="small">New games usually start at step 1 (Sequence 9a). Ask your GM if you are joining later.</p></div>';
@@ -69,11 +71,11 @@ function form(){
   var opts=[['','Choose a Pathway...']]; var og='<select id="path"><option value="">Choose a Pathway...</option>';
   L.groups.forEach(function(g){ og+='<optgroup label="'+esc(g.name)+'">'+g.keys.map(function(k){var q=byKey(k);return '<option value="'+k+'"'+(S.path===k?' selected':'')+'>'+esc(q.name)+' ('+esc(q.pathway)+')</option>';}).join('')+'</optgroup>'; });
   og+='</select>';
-  h+='<div class="step"><h2><span class="num">2</span>Pathway</h2>'+og;
+  h+='<div class="step panel"><h2><span class="num">2</span>Pathway</h2>'+og;
   if(p){ h+='<div class="card" style="--c:'+p.color+';border-left:6px solid '+p.color+'"><h3>'+esc(p.name)+' <span class="small">'+esc(p.group)+'</span></h3><p>'+esc(p.role)+'. d'+p.hd+' hit die. Focus '+p.focus+'.</p><p class="small">'+esc(p.tag)+'</p><p><a href="pathways.html#'+p.key+'" target="_blank">Read the full Pathway</a></p></div>'; }
   h+='</div>';
   // branch
-  h+='<div class="step"><h2><span class="num">3</span>Branch</h2>';
+  h+='<div class="step panel"><h2><span class="num">3</span>Branch</h2>';
   if(!p) h+='<p class="small">Pick a Pathway first.</p>'; else {
     h+='<p class="small">Tap a Branch to choose it. It gives you a feature at steps 1, 4, 7, 10 and 13.</p>';
     p.subs.forEach(function(s,i){ var on=S.branch===i; h+='<div class="sub pick'+(on?' sel':' off')+'" data-b="'+i+'" style="--sc:'+(on?s.col:'#6a647e')+'"><h3>'+(on?'&#10003; ':'')+esc(s.n)+'</h3><div class="small">'+esc(s.i)+'</div>'+(on?'<div class="sq">SEQ 9a</div><div>'+s.f[0]+'</div>':'<div class="small">'+s.f[0].replace(/<[^>]+>/g,'').slice(0,90)+'...</div>')+'</div>'; });
@@ -81,7 +83,7 @@ function form(){
   h+='</div>';
   // abilities
   var best=p?priority(p):null;
-  h+='<div class="step"><h2><span class="num">4</span>Ability scores</h2><div class="chips">'+[['array','Standard array'],['buy','Point buy'],['roll','Roll dice']].map(function(m){return '<button class="chip'+(S.method===m[0]?' on':'')+'" data-m="'+m[0]+'">'+m[1]+'</button>';}).join('')+'</div>';
+  h+='<div class="step panel"><h2><span class="num">4</span>Ability scores</h2><div class="chips">'+[['array','Standard array'],['buy','Point buy'],['roll','Roll dice']].map(function(m){return '<button class="chip'+(S.method===m[0]?' on':'')+'" data-m="'+m[0]+'">'+m[1]+'</button>';}).join('')+'</div>';
   if(p) h+='<p class="small">&#9733; best stat for this Pathway, &#9670; second best. Wisdom sets your Insanity Limit, so everyone wants some.</p><button class="go alt" id="rec">Recommended build</button>'; else h+='<p class="small">Pick a Pathway to see the best stats.</p>';
   if(S.method==='roll'){ h+='<p>Rolled: <b>'+(S.rolled.length?S.rolled.join(', '):'nothing yet')+'</b></p><button class="go" id="rollb">'+(S.rolled.length?'Roll again':'Roll 4d6, drop the lowest, six times')+'</button>'; }
   if(S.method==='buy') h+='<p>Points left: <b>'+(27-spent())+'</b> of 27. Scores go from 8 to 15.</p>';
@@ -101,27 +103,27 @@ function form(){
   h+='</div>';
   // background
   var bg=L.backgrounds[S.bg];
-  h+='<div class="step"><h2><span class="num">5</span>Background</h2>'+sel('bg',L.backgrounds.map(function(b,i){return [i,b.n+' ('+b.w+')'];}),S.bg)+'<div class="card"><b>Skills:</b> '+esc(bg.skills.join(', '))+'<br>'+esc(bg.feature)+'</div></div>';
+  h+='<div class="step panel"><h2><span class="num">5</span>Background</h2>'+sel('bg',L.backgrounds.map(function(b,i){return [i,b.n+' ('+b.w+')'];}),S.bg)+'<div class="card"><b>Skills:</b> '+esc(bg.skills.join(', '))+'<br>'+esc(bg.feature)+'</div></div>';
   // skills
-  h+='<div class="step"><h2><span class="num">6</span>Pathway skills</h2>';
+  h+='<div class="step panel"><h2><span class="num">6</span>Pathway skills</h2>';
   if(!p) h+='<p class="small">Pick a Pathway first.</p>'; else { var ci=chooseInfo(p);
     h+='<p>Choose <b>'+ci.n+'</b> ('+S.ps.length+' chosen). Your Background already gives you '+esc(bg.skills.join(' and '))+'.</p>';
     ci.list.forEach(function(s){ var on=S.ps.indexOf(s)>=0, dis=!on&&S.ps.length>=ci.n; h+='<label class="chk"><input type="checkbox" data-sk="'+esc(s)+'"'+(on?' checked':'')+(dis?' disabled':'')+'><span>'+esc(s)+(bg.skills.indexOf(s)>=0?' <span class="small">(already from Background)</span>':'')+'</span></label>'; }); }
   h+='</div>';
   // techniques
   var K=L.KNOWN[S.step-1], mt=L.SLOTS[S.step-1].length;
-  h+='<div class="step"><h2><span class="num">7</span>Techniques</h2>';
+  h+='<div class="step panel"><h2><span class="num">7</span>Techniques</h2>';
   if(!p) h+='<p class="small">Pick a Pathway first.</p>'; else {
     h+='<p>You know <b>'+K+'</b> Techniques at this step ('+S.techs.length+' chosen). Tiers 1 to '+mt+' are open to you. Some features also give you free Techniques; those are in your feature list.</p>';
     for(var t=1;t<=mt;t++){ h+='<div class="tier" style="--c:'+p.color+'">Tier '+t+'</div>'; p.techs[t].forEach(function(x,i){ var id=t+':'+i, on=S.techs.indexOf(id)>=0, dis=!on&&S.techs.length>=K;
       h+='<label class="chk"><input type="checkbox" data-t="'+id+'"'+(on?' checked':'')+(dis?' disabled':'')+'><span><b>'+esc(x.n)+'</b> <span class="small">'+esc(x.m)+'</span><br><span class="small">'+esc(x.t)+'</span></span></label>'; }); } }
   h+='</div>';
-  h+='<div class="step"><h2><span class="num">8</span>Weapon</h2>';
+  h+='<div class="step panel"><h2><span class="num">8</span>Weapon</h2>';
   if(!p) h+='<p class="small">Pick a Pathway first.</p>'; else { var aw=allowedW(p);
     h+='<p>Choose your main weapon. These are the weapons your Pathway is trained with. You also start with a revolver. The starting kit lists what else you carry.</p>';
     aw.forEach(function(w){ var on=S.weapon===w.id; h+='<label class="chk"><input type="radio" name="wp" data-w="'+w.id+'"'+(on?' checked':'')+'><span><b>'+esc(w.n)+'</b> <span class="small">'+esc(w.d)+'</span><br><span class="small">'+esc(w.p)+'</span></span></label>'; }); }
   h+='</div>';
-  h+='<div class="step"><h2><span class="num">9</span>Notes</h2><textarea id="notes" rows="4" placeholder="Gear, contacts, secrets...">'+esc(S.notes)+'</textarea></div>';
+  h+='<div class="step panel"><h2><span class="num">9</span>Notes</h2><textarea id="notes" rows="4" placeholder="Gear, contacts, secrets...">'+esc(S.notes)+'</textarea></div>';
   document.getElementById('form').innerHTML=h;
   bind();
 }
@@ -145,7 +147,7 @@ function bind(){
 }
 function sheet(){
   var p=P(), el=document.getElementById('sheet');
-  if(!p){ el.innerHTML='<h2>Your character sheet</h2><p>Choose a Pathway and your sheet will appear here.</p>'; return; }
+  if(!p){ el.innerHTML='<h2>Your character sheet</h2><p>Choose a Pathway and your sheet will appear here.</p>'; document.getElementById('sticky').innerHTML=''; return; }
   var sc=scores(), pb=L.PB[S.step-1], bg=L.backgrounds[S.bg], br=p.subs[S.branch];
   var fm=MOD(sc[p.focus]), conm=MOD(sc.CON);
   var hp=p.hd+conm; for(var i=2;i<=S.step;i++) hp+=Math.max(1,Math.floor(p.hd/2)+1+conm);
@@ -159,18 +161,22 @@ function sheet(){
   h+='<h2>Skills</h2><table><tr><th>Skill</th><th>Bonus</th></tr>'+SKILLS.map(function(s){ var pr=prof[s[0]]; return '<tr><td>'+(pr?'&#9679; ':'')+s[0]+' <span class="small">'+s[1]+'</span></td><td>'+SIGN(MOD(sc[s[1]])+(pr?pb:0))+'</td></tr>'; }).join('')+'</table><p class="small">&#9679; = proficient</p>';
   h+='<h2>Spirituality slots</h2><div class="stats">'+sl.map(function(n,i){return '<div class="stat"><b>'+n+'</b><span>Tier '+(i+1)+'</span></div>';}).join('')+'</div>';
   h+='<h2>Play tracker</h2><table><tr><td>Current HP</td><td>______ / '+hp+'</td></tr><tr><td>Insanity</td><td>______ / '+ins+'</td></tr><tr><td>Madness Stage</td><td>0 &#9633; 1 &#9633; 2 &#9633; 3 &#9633; 4 &#9633;</td></tr><tr><td>Scars</td><td></td></tr><tr><td>Acting Mark</td><td>&#9633;</td></tr></table>';
-  h+='<h2>Features</h2><table>'; var bl={1:'9a',4:'8a',7:'7a',10:'6a',13:'5a'}, bi={1:0,4:1,7:2,10:3,13:4};
-  for(var s=1;s<=S.step;s++){ h+='<tr><td style="white-space:nowrap"><b>'+s+'</b><br><span class="small">'+SEQ_LABEL(s)+'</span></td><td>'+p.feats[s-1]+(bi[s]!=null?'<br><b style="color:'+br.col+'">'+esc(br.n)+' ('+bl[s]+'):</b> '+br.f[bi[s]]:'')+'</td></tr>'; }
-  h+='</table><p class="small">Ability Score Improvements are at steps 4, 8 and 12. Your Gifts are listed below; your features say when each one arrives.</p>';
-  h+='<h2>Gifts</h2>'+p.gifts.map(function(g){return '<p><b>'+esc(g.n)+'</b> <span class="small">Insanity '+esc(g.c)+'</span><br>'+esc(g.t)+'</p>';}).join('');
-  h+='<h2>Techniques</h2>'; if(!S.techs.length) h+='<p class="small">None chosen yet.</p>'; else S.techs.slice().sort().forEach(function(id){ var t=id.split(':'), x=p.techs[t[0]][+t[1]]; h+='<p><b>'+esc(x.n)+'</b> <span class="small">Tier '+t[0]+' &middot; '+esc(x.m)+'</span><br>'+esc(x.t)+'</p>'; });
+  h+='<h2>Features</h2>'; var bl={1:'9a',4:'8a',7:'7a',10:'6a',13:'5a'}, bi={1:0,4:1,7:2,10:3,13:4};
+  for(var s=1;s<=S.step;s++){ h+='<div class="feat"><h4><small>STEP '+s+' &middot; SEQ '+SEQ_LABEL(s)+'</small></h4><p>'+p.feats[s-1]+'</p>'+(bi[s]!=null?'<p style="margin-top:.5rem"><b style="color:'+br.col+'">'+esc(br.n)+' ('+bl[s]+'):</b> '+br.f[bi[s]]+'</p>':'')+'</div>'; }
+  h+='<p class="small">Ability Score Improvements are at steps 4, 8 and 12. Your Gifts are listed below; your features say when each one arrives.</p>';
+  h+='<h2>Gifts</h2>'+p.gifts.map(function(g){return '<div class="feat"><h4>'+esc(g.n)+' <small>INSANITY '+esc(g.c)+'</small></h4><p>'+esc(g.t)+'</p></div>';}).join('');
+  h+='<h2>Techniques</h2>'; if(!S.techs.length) h+='<p class="small">None chosen yet.</p>'; else S.techs.slice().sort().forEach(function(id){ var t=id.split(':'), x=p.techs[t[0]][+t[1]]; h+='<div class="feat"><h4>'+esc(x.n)+' <small>TIER '+t[0]+' &middot; '+esc(x.m)+'</small></h4><p>'+esc(x.t)+'</p></div>'; });
   var wl=[]; var mw=WEAPONS.filter(function(w){return w.id===S.weapon;})[0]; if(mw) wl.push(mw); wl.push(REVOLVER);
   h+='<h2>Weapons</h2><table><tr><th>Weapon</th><th>Attack</th><th>Damage</th></tr>'+wl.map(function(w){ var r=wAtk(w,sc,pb); return '<tr><td><b>'+esc(w.n)+'</b><br><span class="small">'+esc(w.p)+'</span></td><td>'+SIGN(r.hit)+'</td><td>'+esc(w.d.split(' ')[0])+(r.dmg?SIGN(r.dmg):'')+' '+esc(w.d.split(' ').slice(1).join(' '))+'</td></tr>'; }).join('')+'</table>'+(mw?'':'<p class="small">No main weapon chosen yet.</p>');
   h+='<h2>Acting Principle</h2><p>'+esc(p.principle)+'</p><h2>Background feature</h2><p>'+esc(bg.feature)+'</p><h2>Starting kit</h2><p>'+esc(p.gear)+'. '+esc(p.prof)+'.</p>';
   if(S.notes) h+='<h2>Notes</h2><p>'+esc(S.notes).replace(/\n/g,'<br>')+'</p>';
   h+='<p class="small">Beyond the Fog v'+L.version+' &middot; made by winterfoxy</p></div>';
   el.innerHTML=h;
+  var r=document.documentElement.style; r.setProperty('--c',p.color); r.setProperty('--b',p.color); r.setProperty('--d',br.col);
+  document.getElementById('sticky').innerHTML='<b>'+esc(S.name||'Unnamed Beyonder')+'</b><span>Step</span><b>'+S.step+'</b><span>HP</span><b>'+hp+'</b><span>AC</span><b>'+(10+MOD(sc.DEX))+'</b><span>Insanity limit</span><b>'+ins+'</b><span>Technique DC</span><b>'+(8+pb+fm)+'</b>';
 }
+function fixSticky(){ var n=document.querySelector('nav'),st=document.getElementById('sticky'); if(n&&st) st.style.top=n.offsetHeight+'px'; }
+window.addEventListener('resize',fixSticky); setTimeout(fixSticky,50);
 function tools(){
   var t=document.getElementById('tools');
   t.innerHTML='<h2>Save, share, print</h2><button class="go" id="print">Print or save as PDF</button><button class="go alt" id="save">Save on this device</button><button class="go alt" id="dl">Download file</button><button class="go alt" id="code">Show character code</button>'+
