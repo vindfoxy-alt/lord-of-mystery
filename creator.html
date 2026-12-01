@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Character Creator - Beyond the Fog</title><link rel="stylesheet" href="style.css?v=11"></head><body class="creator">
+<title>Character Creator - Beyond the Fog</title><link rel="stylesheet" href="style.css?v=12"></head><body class="creator">
 <div id="sticky" class="noprint"></div>
 <div class="wrap cw">
 <div class="left">
@@ -84,7 +84,7 @@ function form(){
   var og='<select id="path"'+(gs?'':' disabled')+'><option value="">'+(gs?'Choose a Pathway...':'Choose a Group first')+'</option>';
   if(gs){ L.groups.filter(function(g){return g.slug===gs;})[0].keys.forEach(function(k){var q=byKey(k); og+='<option value="'+k+'"'+(S.path===k?' selected':'')+'>'+esc(q.name)+' ('+esc(q.pathway)+')</option>'; }); }
   og+='</select>';
-  h+='<div class="step panel"><h2>2. Class: Group and Pathway</h2><label>Group</label>'+gsel+'<label>Pathway</label>'+og+'<label>Or tap one below</label>'+pcards();
+  h+='<div class="step panel"><h2>2. Class: Group and Pathway</h2><label>Group</label>'+gsel+'<label>Pathway</label>'+pcards();
   if(p){ h+='<div class="card" style="--c:'+p.color+';border-left:6px solid '+p.color+'"><h3>'+esc(p.name)+' <span class="small">'+esc(p.group)+'</span></h3><p>'+esc(p.role)+'. d'+p.hd+' hit die. Focus '+p.focus+'.</p><p class="small">'+esc(p.tag)+'</p><p><a href="pathways.html#'+p.key+'" target="_blank">Read the full Pathway</a></p></div>';
     var G=groupOf(p); h+='<div class="card"><b>Group buff: '+esc(G.buff.name)+'</b><br><span class="small">'+esc(G.buff.tag)+'</span><br>'+G.buff.steps.map(function(x){return '<span class="small"><b style="color:'+p.color+'">'+x.seq+'</b> '+esc(x.n)+'</span>';}).join('<br>')+'<br><b style="color:#e47f7f">Side effect: '+esc(G.side.n)+'</b><br><span class="small">'+esc(G.side.t)+'</span></div>'; }
   h+='</div>';
@@ -139,7 +139,7 @@ function bind(){
   $('nm').oninput=function(){S.name=this.value;sheet();}; $('pers').oninput=function(){S.persona=this.value;sheet();}; $('notes').oninput=function(){S.notes=this.value;sheet();};
     $('stp').onchange=function(){ S.step=+this.value; prune(); form(); sheet(); };
   $('grp').onchange=function(){ S.group=this.value; if(S.path&&groupOf(byKey(S.path)).slug!==S.group){ S.path=''; S.ps=[]; S.techs=[]; S.weapon=''; } form(); sheet(); };
-  $('path').onchange=function(){ S.path=this.value; S.ps=[]; S.techs=[]; S.weapon=''; form(); sheet(); };
+  if($('path')) $('path').onchange=function(){ S.path=this.value; S.ps=[]; S.techs=[]; S.weapon=''; form(); sheet(); };
   document.querySelectorAll('[data-pk]').forEach(function(e){ e.onclick=function(){ S.path=e.dataset.pk; S.ps=[]; S.techs=[]; S.weapon=''; form(); sheet(); }; });
   document.querySelectorAll('[data-m]').forEach(function(e){ e.onclick=function(){ S.method=e.dataset.m; S.assign={}; form(); sheet(); }; });
   var r=$('rollb'); if(r) r.onclick=function(){ var v=[]; for(var i=0;i<6;i++){ var d=[0,0,0,0].map(function(){return 1+Math.floor(Math.random()*6);}).sort(function(a,b){return a-b;}); v.push(d[1]+d[2]+d[3]); } S.rolled=v.sort(function(a,b){return b-a;}); S.assign={}; form(); sheet(); };
