@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Character Creator - Beyond the Fog</title><link rel="stylesheet" href="style.css?v=25"></head><body class="creator">
+<title>Character Creator - Beyond the Fog</title><link rel="stylesheet" href="style.css?v=26"></head><body class="creator">
 <div id="sticky" class="noprint"></div>
 <div class="wrap cw">
 <div class="left">
@@ -12,7 +12,7 @@
 </div>
 <div class="right"><div id="sheetwrap"><div id="sheet"></div></div></div>
 </div>
-<script src="data.js?v=25"></script><script src="app.js?v=25"></script>
+<script src="data.js?v=26"></script><script src="app.js?v=26"></script>
 <script>
 buildNav('Creator'); document.body.classList.add('creator');
 var L=LOTM, AB=['STR','DEX','CON','INT','WIS','CHA'];
@@ -55,6 +55,7 @@ function curSub(){ var p=P(); if(!p||!p.subs) return null; return p.subs[S.sub]|
 function subpick(){ var p=P(); if(!p) return '<p class="small">Pick a Pathway first.</p>'; if(S.step<3) return '<p class="small">Reach level 3 to pick a subclass. It is how you play your Pathway.</p>';
   return p.subs.map(function(s,i){ var on=(S.sub||0)===i; return '<div class="pk'+(on?' on':'')+'" data-sub="'+i+'" style="--s:'+(on?s.col:'#3a3a46')+'"><b>'+esc(s.n)+'</b><small>'+esc(s.i)+'</small></div>'; }).join(''); }
 function subF(l){ if(l<3||!curSub()) return ''; var e=SUBLV.filter(function(x){return x[0]===l;})[0]; if(!e) return ''; return e[1].map(function(j){return curSub().f[j];}).join(' '); }
+function giftCount(p){ var f0=(p.feats[0]||'').replace(/<[^>]+>/g,'').toLowerCase(), n=0; p.gifts.forEach(function(g){ if(f0.indexOf(g.n.toLowerCase())>=0) n++; }); n=Math.max(2,n); var l=S.step; var add=(l>=3?2:0)+(l>=6?2:0)+(l>=9?1:0); return l>=12?p.gifts.length:Math.min(p.gifts.length,n+add); }
 function curGroup(){ if(S.path){ var g=groupOf(byKey(S.path)); S.group=g.slug; } return S.group||''; }
 var NOGROUP={name:'No Group yet',side:{n:'None yet',t:'Pick a Pathway to see its Group side effect.'},buff:{name:'No Group buff yet',tag:'',steps:[1,3,6,9,12].map(function(st,i){return {step:st,seq:['9','8','7','6','5'][i],n:'Choose a Pathway',t:'Pick a Pathway to see its Group buff.'};})}};
 function P(){ return S.path?byKey(S.path):null; }
@@ -189,7 +190,7 @@ function sheet(){
   for(var s=1;s<=S.step;s++){ h+='<div class="feat"><h4><small>LEVEL '+s+' &middot; SEQ '+SEQ_LABEL(s)+(bi[s]!=null?' &middot; NEW SEQUENCE: '+esc(p.names[bi[s]]).toUpperCase():'')+'</small></h4><p>'+XR(p.feats[s-1])+'</p>'+(bi[s]!=null?'<p style="margin-top:.5rem"><b style="color:'+br.col+'">Group buff ('+bl[s]+'):</b> '+br.f[bi[s]]+'</p>':'')+(subF(s)?'<p style="margin-top:.5rem"><b style="color:'+curSub().col+'">Subclass ('+esc(curSub().n)+'):</b> '+subF(s)+'</p>':'')+(bi[s]!=null&&s>1?'<p class="boon"><b>Sequence Boon:</b> +1 '+p.focus+' (Focus, max 20), +'+p.hd+' hit points, one free tier '+(bi[s]+1)+' Technique, Insanity reset to 0.</p>':'')+'</div>'; }
   h+='<p class="small">Ability Score Improvements are at levels 4, 8 and 12. Your Gifts are listed below; your features say when each one arrives.</p>';
   h+='<h2>Group side effect</h2><div class="feat"><h4>'+esc(G.side.n)+'</h4><p>'+esc(G.side.t)+' '+(G.side.note?esc(G.side.note):'')+'</p></div>';
-  h+='<h2>Gifts</h2>'+p.gifts.map(function(g){return '<div class="feat"><h4>'+esc(g.n)+' <small>INSANITY '+esc(g.c)+'</small></h4><p>'+esc(g.t)+'</p></div>';}).join('');
+  var gn=giftCount(p), gl=p.gifts.slice(0,gn); h+='<h2>Gifts</h2>'+gl.map(function(g){return '<div class="feat"><h4>'+esc(g.n)+' <small>INSANITY '+esc(g.c)+'</small></h4><p>'+esc(g.t)+'</p></div>';}).join('')+(gn<p.gifts.length?'<p class="small">'+(p.gifts.length-gn)+' more Gifts unlock as you reach levels 3, 6, 9 and 12.</p>':'');
   h+='<h2>Techniques</h2>'; if(!S.techs.length) h+='<p class="small">None chosen yet.</p>'; else S.techs.slice().sort().forEach(function(id){ var t=id.split(':'), x=p.techs[t[0]][+t[1]]; h+='<div class="feat"><h4>'+esc(x.n)+' <small>TIER '+t[0]+' &middot; '+esc(x.m)+'</small></h4><p>'+esc(x.t)+'</p></div>'; });
   var wl=[]; var mw=WEAPONS.filter(function(w){return w.id===S.weapon;})[0]; if(mw) wl.push(mw); wl.push(REVOLVER);
   h+='<h2>Weapons</h2><table><tr><th>Weapon</th><th>Attack</th><th>Damage</th></tr>'+wl.map(function(w){ var r=wAtk(w,sc,pb); return '<tr><td><b>'+esc(w.n)+'</b><br><span class="small">'+esc(w.p)+'</span></td><td>'+SIGN(r.hit)+'</td><td>'+esc(w.d.split(' ')[0])+(r.dmg?SIGN(r.dmg):'')+' '+esc(w.d.split(' ').slice(1).join(' '))+'</td></tr>'; }).join('')+'</table>'+(mw?'':'<p class="small">No main weapon chosen yet.</p>');
