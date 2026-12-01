@@ -5,7 +5,7 @@
 <script src="data.js"></script><script src="app.js"></script>
 <script>
 buildNav('Pathways');
-var L=LOTM, app=document.getElementById('app'), tab='over', groupSel='all';
+var L=LOTM, app=document.getElementById('app'), tab='over', groupSel=(new URLSearchParams(location.search).get('g')||'all');
 function list(){
   var chips='<button class="chip'+(groupSel==='all'?' on':'')+'" data-g="all">All 22</button>'+L.groups.map(function(g){
     return '<button class="chip'+(groupSel===g.slug?' on':'')+'" style="--c:'+g.color+'" data-g="'+g.slug+'">'+esc(g.name)+'</button>';}).join('');

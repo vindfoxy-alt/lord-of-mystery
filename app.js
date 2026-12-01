@@ -9,8 +9,8 @@ function applyFs(){ document.documentElement.style.setProperty('--fs', fs+'px');
 applyFs();
 window.buildNav = function(active){
   var items=[['index.html','Home'],['pathways.html','Pathways'],['creator.html','Creator'],['Beyond_the_Fog_Players_Handbook.pdf','Handbook']];
-  var h = items.map(function(i){ return '<a href="'+i[0]+'"'+(i[2]||i[1]===active?' class="on"':'')+'>'+i[1]+'</a>'; }).join('');
-  h += '<span class="sp"></span><button id="fsm" aria-label="Smaller text">A&minus;</button><button id="fsp" aria-label="Bigger text">A+</button>';
+  var h = '<b>BEYOND THE FOG<span class="v">v'+L.version+'</span></b>' + items.map(function(i){ return '<a href="'+i[0]+'"'+(i[2]||i[1]===active?' class="on"':'')+'>'+i[1]+'</a>'; }).join('');
+  h += '<button id="fsm" aria-label="Smaller text">A&minus;</button><button id="fsp" aria-label="Bigger text">A+</button>';
   var n = document.createElement('nav'); n.innerHTML = h; document.body.insertBefore(n, document.body.firstChild);
   document.getElementById('fsm').onclick=function(){ fs=Math.max(14,fs-2); applyFs(); };
   document.getElementById('fsp').onclick=function(){ fs=Math.min(34,fs+2); applyFs(); };
