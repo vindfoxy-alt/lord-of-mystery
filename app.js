@@ -8,6 +8,7 @@ try { fs = parseInt(localStorage.getItem('lotm_fs')||'20',10) || 20; } catch(e){
 function applyFs(){ document.documentElement.style.setProperty('--fs', fs+'px'); try{localStorage.setItem('lotm_fs',fs);}catch(e){} }
 applyFs();
 window.buildNav = function(active){
+  var f=document.createElement('div'); f.className='fog'; f.setAttribute('aria-hidden','true'); f.innerHTML='<i></i><i></i><i></i>'; document.body.appendChild(f);
   var items=[['index.html','Home'],['pathways.html','Pathways'],['creator.html','Creator'],['Beyond_the_Fog_Players_Handbook.pdf','Handbook']];
   var h = '<b>BEYOND THE FOG<span class="v">v'+L.version+'</span></b>' + items.map(function(i){ return '<a href="'+i[0]+'"'+(i[2]||i[1]===active?' class="on"':'')+'>'+i[1]+'</a>'; }).join('');
   h += '<button id="fsm" aria-label="Smaller text">A&minus;</button><button id="fsp" aria-label="Bigger text">A+</button>';
