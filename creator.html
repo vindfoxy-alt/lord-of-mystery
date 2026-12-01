@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Character Creator - Beyond the Fog</title><link rel="stylesheet" href="style.css?v=14"></head><body class="creator">
+<title>Character Creator - Beyond the Fog</title><link rel="stylesheet" href="style.css?v=15"></head><body class="creator">
 <div id="sticky" class="noprint"></div>
 <div class="wrap cw">
 <div class="left">
@@ -41,6 +41,8 @@ var qp=new URLSearchParams(location.search); if(qp.get('p')&&byKey(qp.get('p')))
 var DUMMY={key:'',name:'Choose a Pathway',pathway:'-',group:'No Pathway yet',color:'#d9ab4a',hd:8,saves:[],focus:'WIS',skills:'',prof:'Choose a Pathway',gear:'Choose a Pathway',principle:'Choose a Pathway to see its Acting Principle.',names:['Beyonder','Beyonder','Beyonder','Beyonder','Beyonder'],
  feats:Array(15).fill('Choose a Pathway to see this step\'s features.'),gifts:[],techs:{1:[],2:[],3:[],4:[],5:[]}};
 function groupOf(p){ return L.groups.filter(function(g){return g.keys.indexOf(p.key)>=0;})[0] || NOGROUP; }
+function groupBySlug(sl){ return L.groups.filter(function(g){return g.slug===sl;})[0]; }
+function buffCard(G,col){ return '<div class="card"><b>Group buff: '+esc(G.buff.name)+'</b><br><span class="small">'+esc(G.buff.tag)+'</span><br>'+G.buff.steps.map(function(x){return '<span class="small"><b style="color:'+col+'">'+x.seq+'</b> '+esc(x.n)+'</span>';}).join('<br>')+'<br><b style="color:#e47f7f">Side effect: '+esc(G.side.n)+'</b><br><span class="small">'+esc(G.side.t)+'</span></div>'; }
 function curGroup(){ if(S.path){ var g=groupOf(byKey(S.path)); S.group=g.slug; } return S.group||''; }
 var NOGROUP={name:'No Group yet',side:{n:'None yet',t:'Pick a Pathway to see its Group side effect.'},buff:{name:'No Group buff yet',tag:'',steps:[1,4,7,10,13].map(function(st,i){return {step:st,seq:['9a','8a','7a','6a','5a'][i],n:'Choose a Pathway',t:'Pick a Pathway to see its Group buff.'};})}};
 function P(){ return S.path?byKey(S.path):null; }
@@ -84,9 +86,9 @@ function form(){
   var og='<select id="path"'+(gs?'':' disabled')+'><option value="">'+(gs?'Choose a Pathway...':'Choose a Group first')+'</option>';
   if(gs){ L.groups.filter(function(g){return g.slug===gs;})[0].keys.forEach(function(k){var q=byKey(k); og+='<option value="'+k+'"'+(S.path===k?' selected':'')+'>'+esc(q.name)+' ('+esc(q.pathway)+')</option>'; }); }
   og+='</select>';
-  h+='<div class="step panel"><h2>2. Class: Group and Pathway</h2><label>Group</label>'+gsel+'<label>Pathway</label>'+pcards();
+  h+='<div class="step panel"><h2>2. Class: Group and Pathway</h2><label>Group</label>'+gsel+(gs?buffCard(groupBySlug(gs),groupBySlug(gs).color):'')+'<label>Pathway</label>'+pcards();
   if(p){ h+='<div class="card" style="--c:'+p.color+';border-left:6px solid '+p.color+'"><h3>'+esc(p.name)+' <span class="small">'+esc(p.group)+'</span></h3><p>'+esc(p.role)+'. d'+p.hd+' hit die. Focus '+p.focus+'.</p><p class="small">'+esc(p.tag)+'</p><p><a href="pathways.html#'+p.key+'" target="_blank">Read the full Pathway</a></p></div>';
-    var G=groupOf(p); h+='<div class="card"><b>Group buff: '+esc(G.buff.name)+'</b><br><span class="small">'+esc(G.buff.tag)+'</span><br>'+G.buff.steps.map(function(x){return '<span class="small"><b style="color:'+p.color+'">'+x.seq+'</b> '+esc(x.n)+'</span>';}).join('<br>')+'<br><b style="color:#e47f7f">Side effect: '+esc(G.side.n)+'</b><br><span class="small">'+esc(G.side.t)+'</span></div>'; }
+  }
   h+='</div>';
   // abilities
   var best=p?priority(p):null;
@@ -155,7 +157,7 @@ function bind(){
 function sheet(){
   var real=P(), p=real||DUMMY, el=document.getElementById('sheet');
   if(false){ el.innerHTML='<h2>Your character sheet</h2><p>Choose a Pathway and your sheet will appear here.</p>'; document.getElementById('sticky').innerHTML=''; return; }
-  var sc=scores(), pb=L.PB[S.step-1], bg=L.backgrounds[S.bg], G=groupOf(p), br={n:G.buff.name,col:p.color,f:G.buff.steps.map(function(x){return '<b>'+esc(x.n)+'.</b> '+esc(x.t);})};
+  var sc=scores(), pb=L.PB[S.step-1], bg=L.backgrounds[S.bg], G=(curGroup()?groupBySlug(curGroup()):groupOf(p)), br={n:G.buff.name,col:p.color,f:G.buff.steps.map(function(x){return '<b>'+esc(x.n)+'.</b> '+esc(x.t);})};
   var fm=MOD(sc[p.focus]), conm=MOD(sc.CON);
   var hp=p.hd+conm; for(var i=2;i<=S.step;i++) hp+=Math.max(1,Math.floor(p.hd/2)+1+conm);
   var prof={}; S.ps.forEach(function(s){prof[s]=1;}); bg.skills.forEach(function(s){prof[s]=1;});
@@ -180,7 +182,7 @@ function sheet(){
   if(S.notes) h+='<h2>Notes</h2><p>'+esc(S.notes).replace(/\n/g,'<br>')+'</p>';
   h+='<p class="small">Beyond the Fog v'+L.version+' &middot; made by winterfoxy</p></div>';
   el.innerHTML=h;
-  var r=document.documentElement.style; r.setProperty('--c',p.color); r.setProperty('--b',p.color); r.setProperty('--d',p.color); r.setProperty('--gc',real?G.color:'#d9ab4a'); r.setProperty('--pc',p.color);
+  var r=document.documentElement.style; r.setProperty('--c',p.color); r.setProperty('--b',p.color); r.setProperty('--d',p.color); r.setProperty('--gc',G.color||'#d9ab4a'); r.setProperty('--pc',p.color);
   document.getElementById('sticky').innerHTML='<b>'+esc(S.name||'Unnamed Beyonder')+'</b><span>Step</span><b>'+S.step+'</b><span>HP</span><b>'+hp+'</b><span>AC</span><b>'+(10+MOD(sc.DEX))+'</b><span>Insanity limit</span><b>'+ins+'</b><span>Technique DC</span><b>'+(8+pb+fm)+'</b>';
 }
 function fixSticky(){ var n=document.querySelector('nav'),st=document.getElementById('sticky'); if(n&&st) st.style.top=n.offsetHeight+'px'; }
