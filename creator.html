@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Character Creator - Beyond the Fog</title><link rel="stylesheet" href="style.css?v=20"></head><body class="creator">
+<title>Character Creator - Beyond the Fog</title><link rel="stylesheet" href="style.css?v=21"></head><body class="creator">
 <div id="sticky" class="noprint"></div>
 <div class="wrap cw">
 <div class="left">
@@ -12,7 +12,7 @@
 </div>
 <div class="right"><div id="sheetwrap"><div id="sheet"></div></div></div>
 </div>
-<script src="data.js?v=20"></script><script src="app.js?v=20"></script>
+<script src="data.js?v=21"></script><script src="app.js?v=21"></script>
 <script>
 buildNav('Creator'); document.body.classList.add('creator');
 var L=LOTM, AB=['STR','DEX','CON','INT','WIS','CHA'];
@@ -38,7 +38,7 @@ function wAtk(w,sc,pb){ var m=w.a==='FIN'?Math.max(MOD(sc.STR),MOD(sc.DEX)):MOD(
 var COST={8:0,9:1,10:2,11:3,12:4,13:5,14:7,15:9};
 var ARRAY=[15,14,13,12,10,8];
 document.getElementById('ver').textContent='v'+L.version;
-function fresh(){ return {name:'',persona:'',step:1,group:'',path:'',method:'array',rolled:[],assign:{},buy:{STR:8,DEX:8,CON:8,INT:8,WIS:8,CHA:8},asi:[{a:'',b:''},{a:'',b:''},{a:'',b:''}],bg:0,ps:[],techs:[],weapon:'',notes:''}; }
+function fresh(){ return {name:'',persona:'',step:1,group:'',path:'',sub:0,method:'array',rolled:[],assign:{},buy:{STR:8,DEX:8,CON:8,INT:8,WIS:8,CHA:8},asi:[{a:'',b:''},{a:'',b:''},{a:'',b:''}],bg:0,ps:[],techs:[],weapon:'',notes:''}; }
 var S=fresh();
 var qp=new URLSearchParams(location.search); if(qp.get('p')&&byKey(qp.get('p'))) { S.path=qp.get('p'); }
 var DUMMY={key:'',name:'Choose a Pathway',pathway:'-',group:'No Pathway yet',color:'#d9ab4a',hd:8,saves:[],focus:'WIS',skills:'',prof:'Choose a Pathway',gear:'Choose a Pathway',principle:'Choose a Pathway to see its Acting Principle.',names:['Beyonder','Beyonder','Beyonder','Beyonder','Beyonder'],
@@ -47,6 +47,11 @@ function groupOf(p){ return L.groups.filter(function(g){return g.keys.indexOf(p.
 function groupBySlug(sl){ return L.groups.filter(function(g){return g.slug===sl;})[0]; }
 function buffCard(G,col){ return '<div class="card"><b>Group buff: '+esc(G.buff.name)+'</b><br><span class="small">'+esc(G.buff.tag)+'</span><br>'+G.buff.steps.map(function(x){return '<span class="small"><b style="color:'+col+'">'+x.seq+'</b> '+esc(x.n)+'</span>';}).join('<br>')+'<br><b style="color:#e47f7f">Side effect: '+esc(G.side.n)+'</b><br><span class="small">'+esc(G.side.t)+'</span></div>'; }
 function SEQIDX(l){ return l>=12?4:(l>=9?3:(l>=6?2:(l>=3?1:0))); }
+var SUBLV=[[3,[0,1]],[6,[2]],[9,[3]],[12,[4]]];
+function curSub(){ var p=P(); if(!p||!p.subs) return null; return p.subs[S.sub]||p.subs[0]; }
+function subpick(){ var p=P(); if(!p) return '<p class="small">Pick a Pathway first.</p>'; if(S.step<3) return '<p class="small">Reach level 3 to pick a subclass. It is how you play your Pathway.</p>';
+  return p.subs.map(function(s,i){ var on=(S.sub||0)===i; return '<div class="pk'+(on?' on':'')+'" data-sub="'+i+'" style="--s:'+(on?s.col:'#3a3a46')+'"><b>'+esc(s.n)+'</b><small>'+esc(s.i)+'</small></div>'; }).join(''); }
+function subF(l){ if(l<3||!curSub()) return ''; var e=SUBLV.filter(function(x){return x[0]===l;})[0]; if(!e) return ''; return e[1].map(function(j){return curSub().f[j];}).join(' '); }
 function curGroup(){ if(S.path){ var g=groupOf(byKey(S.path)); S.group=g.slug; } return S.group||''; }
 var NOGROUP={name:'No Group yet',side:{n:'None yet',t:'Pick a Pathway to see its Group side effect.'},buff:{name:'No Group buff yet',tag:'',steps:[1,3,6,9,12].map(function(st,i){return {step:st,seq:['9','8','7','6','5'][i],n:'Choose a Pathway',t:'Pick a Pathway to see its Group buff.'};})}};
 function P(){ return S.path?byKey(S.path):null; }
@@ -92,7 +97,7 @@ function form(){
   var og='<select id="path"'+(gs?'':' disabled')+'><option value="">'+(gs?'Choose a Pathway...':'Choose a Group first')+'</option>';
   if(gs){ L.groups.filter(function(g){return g.slug===gs;})[0].keys.forEach(function(k){var q=byKey(k); og+='<option value="'+k+'"'+(S.path===k?' selected':'')+'>'+esc(q.name)+' ('+esc(q.pathway)+')</option>'; }); }
   og+='</select>';
-  h+='<div class="step panel"><h2>2. Class: Group and Pathway</h2><label>Group</label>'+gsel+(gs?buffCard(groupBySlug(gs),groupBySlug(gs).color):'')+'<label>Pathway</label>'+pcards();
+  h+='<div class="step panel"><h2>2. Class: Group and Pathway</h2><label>Group</label>'+gsel+(gs?buffCard(groupBySlug(gs),groupBySlug(gs).color):'')+'<label>Pathway</label>'+pcards()+'<label>Subclass (from level 3)</label>'+subpick();
   if(p){ h+='<div class="card" style="--c:'+p.color+';border-left:6px solid '+p.color+'"><h3>'+esc(p.name)+' <span class="small">'+esc(p.group)+'</span></h3><p>'+esc(p.role)+'. d'+p.hd+' hit die. Focus '+p.focus+'.</p><p class="small">'+esc(p.tag)+'</p><p><a href="pathways.html#'+p.key+'" target="_blank">Read the full Pathway</a></p></div>';
   }
   h+='</div>';
@@ -146,9 +151,10 @@ function bind(){
   var $=function(i){return document.getElementById(i);};
   $('nm').oninput=function(){S.name=this.value;sheet();}; $('pers').oninput=function(){S.persona=this.value;sheet();}; $('notes').oninput=function(){S.notes=this.value;sheet();};
     $('stp').onchange=function(){ S.step=+this.value; prune(); form(); sheet(); };
-  $('grp').onchange=function(){ S.group=this.value; if(S.path&&groupOf(byKey(S.path)).slug!==S.group){ S.path=''; S.ps=[]; S.techs=[]; S.weapon=''; } form(); sheet(); };
-  if($('path')) $('path').onchange=function(){ S.path=this.value; S.ps=[]; S.techs=[]; S.weapon=''; form(); sheet(); };
-  document.querySelectorAll('[data-pk]').forEach(function(e){ e.onclick=function(){ S.path=e.dataset.pk; S.ps=[]; S.techs=[]; S.weapon=''; form(); sheet(); }; });
+  $('grp').onchange=function(){ S.group=this.value; if(S.path&&groupOf(byKey(S.path)).slug!==S.group){ S.path=''; S.sub=0; S.ps=[]; S.techs=[]; S.weapon=''; } form(); sheet(); };
+  if($('path')) $('path').onchange=function(){ S.path=this.value; S.sub=0; S.ps=[]; S.techs=[]; S.weapon=''; form(); sheet(); };
+  document.querySelectorAll('[data-sub]').forEach(function(e){ e.onclick=function(){ S.sub=+e.dataset.sub; form(); sheet(); }; });
+  document.querySelectorAll('[data-pk]').forEach(function(e){ e.onclick=function(){ S.path=e.dataset.pk; S.sub=0; S.ps=[]; S.techs=[]; S.weapon=''; form(); sheet(); }; });
   document.querySelectorAll('[data-m]').forEach(function(e){ e.onclick=function(){ S.method=e.dataset.m; S.assign={}; form(); sheet(); }; });
   var r=$('rollb'); if(r) r.onclick=function(){ var v=[]; for(var i=0;i<6;i++){ var d=[0,0,0,0].map(function(){return 1+Math.floor(Math.random()*6);}).sort(function(a,b){return a-b;}); v.push(d[1]+d[2]+d[3]); } S.rolled=v.sort(function(a,b){return b-a;}); S.assign={}; form(); sheet(); };
   var rec=$('rec'); if(rec) rec.onclick=function(){ var pr=priority(P()); if(S.method==='buy'){ ARRAY.forEach(function(v,i){S.buy[pr[i]]=v;}); AB.forEach(function(a){ if(pr.indexOf(a)<0||pr.indexOf(a)>5) S.buy[a]=8; }); } else { if(S.method==='roll'&&!S.rolled.length){ alert('Roll the dice first.'); return; } S.assign={}; var pl=pool(); var idx=pl.map(function(v,i){return i;}).sort(function(a,b){return pl[b]-pl[a];}); pr.forEach(function(a,i){ if(idx[i]!=null) S.assign[a]=idx[i]; }); } form(); sheet(); };
@@ -170,14 +176,14 @@ function sheet(){
   var ins=10+MOD(sc.WIS)+pb;
   var sl=L.SLOTS[S.step-1];
   var h='<div style="--c:'+p.color+'"><div class="small">'+esc(p.group)+' &middot; '+esc(p.pathway)+' Pathway</div><h2 style="margin-top:.1em;color:'+p.color+'">'+esc(S.name||'Unnamed Beyonder')+'</h2>'+
-   '<p><b>'+esc(p.names[SEQIDX(S.step)])+'</b> &middot; Level '+S.step+' &middot; Sequence '+SEQ_LABEL(S.step)+' &middot; Group buff: <b style="color:'+br.col+'">'+esc(br.n)+'</b>'+(S.persona?'<br>Persona: '+esc(S.persona):'')+'<br>Background: '+esc(bg.n)+'</p>';
+   '<p><b>'+esc(p.names[SEQIDX(S.step)])+'</b> &middot; Level '+S.step+(S.step>=3&&curSub()?' &middot; <b style="color:'+curSub().col+'">'+esc(curSub().n)+'</b>':'')+' &middot; Sequence '+SEQ_LABEL(S.step)+' &middot; Group buff: <b style="color:'+br.col+'">'+esc(br.n)+'</b>'+(S.persona?'<br>Persona: '+esc(S.persona):'')+'<br>Background: '+esc(bg.n)+'</p>';
   h+='<div class="stats">'+[['Hit points',hp],['Hit dice',S.step+'d'+p.hd],['Armor Class',10+MOD(sc.DEX)],['Initiative',SIGN(MOD(sc.DEX))],['Speed','30 ft'],['Proficiency',SIGN(pb)],['Insanity Limit',ins],['Technique DC',8+pb+fm],['Technique attack',SIGN(pb+fm)],['Passive Perception',10+MOD(sc.WIS)+(prof.Perception?pb:0)]].map(function(x){return '<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>';}).join('')+'</div>';
   h+='<h2>Abilities and saves</h2><table><tr><th>Ability</th><th>Score</th><th>Mod</th><th>Save</th></tr>'+AB.map(function(a){ var sp=p.saves.indexOf(a)>=0; return '<tr><td><b>'+a+'</b>'+(a===p.focus?' (Focus)':'')+'</td><td>'+sc[a]+'</td><td>'+SIGN(MOD(sc[a]))+'</td><td>'+SIGN(MOD(sc[a])+(sp?pb:0))+(sp?' &#9679;':'')+'</td></tr>'; }).join('')+'</table>';
   h+='<h2>Skills</h2><table><tr><th>Skill</th><th>Bonus</th></tr>'+SKILLS.map(function(s){ var pr=prof[s[0]]; return '<tr><td>'+(pr?'&#9679; ':'')+s[0]+' <span class="small">'+s[1]+'</span></td><td>'+SIGN(MOD(sc[s[1]])+(pr?pb:0))+'</td></tr>'; }).join('')+'</table><p class="small">&#9679; = proficient</p>';
   h+='<h2>Spirituality slots</h2><div class="stats">'+sl.map(function(n,i){return '<div class="stat"><b>'+n+'</b><span>Tier '+(i+1)+'</span></div>';}).join('')+'</div>';
   h+='<h2>Play tracker</h2><table><tr><td>Current HP</td><td>______ / '+hp+'</td></tr><tr><td>Insanity</td><td>______ / '+ins+'</td></tr><tr><td>Madness Stage</td><td>0 &#9633; 1 &#9633; 2 &#9633; 3 &#9633; 4 &#9633;</td></tr><tr><td>Scars</td><td></td></tr><tr><td>Acting Mark</td><td>&#9633;</td></tr></table>';
   h+='<h2>Features</h2>'; var bl={1:'9',3:'8',6:'7',9:'6',12:'5'}, bi={1:0,3:1,6:2,9:3,12:4};
-  for(var s=1;s<=S.step;s++){ h+='<div class="feat"><h4><small>LEVEL '+s+' &middot; SEQ '+SEQ_LABEL(s)+(bi[s]!=null?' &middot; NEW SEQUENCE: '+esc(p.names[bi[s]]).toUpperCase():'')+'</small></h4><p>'+XR(p.feats[s-1])+'</p>'+(bi[s]!=null?'<p style="margin-top:.5rem"><b style="color:'+br.col+'">Group buff ('+bl[s]+'):</b> '+br.f[bi[s]]+'</p>':'')+(bi[s]!=null&&s>1?'<p class="boon"><b>Sequence Boon:</b> +1 '+p.focus+' (Focus, max 20), +'+p.hd+' hit points, one free tier '+(bi[s]+1)+' Technique, Insanity reset to 0.</p>':'')+'</div>'; }
+  for(var s=1;s<=S.step;s++){ h+='<div class="feat"><h4><small>LEVEL '+s+' &middot; SEQ '+SEQ_LABEL(s)+(bi[s]!=null?' &middot; NEW SEQUENCE: '+esc(p.names[bi[s]]).toUpperCase():'')+'</small></h4><p>'+XR(p.feats[s-1])+'</p>'+(bi[s]!=null?'<p style="margin-top:.5rem"><b style="color:'+br.col+'">Group buff ('+bl[s]+'):</b> '+br.f[bi[s]]+'</p>':'')+(subF(s)?'<p style="margin-top:.5rem"><b style="color:'+curSub().col+'">Subclass ('+esc(curSub().n)+'):</b> '+subF(s)+'</p>':'')+(bi[s]!=null&&s>1?'<p class="boon"><b>Sequence Boon:</b> +1 '+p.focus+' (Focus, max 20), +'+p.hd+' hit points, one free tier '+(bi[s]+1)+' Technique, Insanity reset to 0.</p>':'')+'</div>'; }
   h+='<p class="small">Ability Score Improvements are at levels 4, 8 and 12. Your Gifts are listed below; your features say when each one arrives.</p>';
   h+='<h2>Group side effect</h2><div class="feat"><h4>'+esc(G.side.n)+'</h4><p>'+esc(G.side.t)+' '+(G.side.note?esc(G.side.note):'')+'</p></div>';
   h+='<h2>Gifts</h2>'+p.gifts.map(function(g){return '<div class="feat"><h4>'+esc(g.n)+' <small>INSANITY '+esc(g.c)+'</small></h4><p>'+esc(g.t)+'</p></div>';}).join('');
@@ -188,7 +194,7 @@ function sheet(){
   if(S.notes) h+='<h2>Notes</h2><p>'+esc(S.notes).replace(/\n/g,'<br>')+'</p>';
   h+='<p class="small">Beyond the Fog v'+L.version+' &middot; made by winterfoxy</p></div>';
   el.innerHTML=h;
-  var r=document.documentElement.style; r.setProperty('--c',p.color); r.setProperty('--b',p.color); r.setProperty('--d',p.color); r.setProperty('--gc',G.color||'#d9ab4a'); r.setProperty('--pc',p.color);
+  var r=document.documentElement.style; r.setProperty('--c',p.color); r.setProperty('--b',p.color); r.setProperty('--d',(S.step>=3&&curSub())?curSub().col:p.color); r.setProperty('--gc',G.color||'#d9ab4a'); r.setProperty('--pc',p.color);
   document.getElementById('sticky').innerHTML='<b>'+esc(S.name||'Unnamed Beyonder')+'</b><span>Level</span><b>'+S.step+'</b><span>HP</span><b>'+hp+'</b><span>AC</span><b>'+(10+MOD(sc.DEX))+'</b><span>Insanity limit</span><b>'+ins+'</b><span>Technique DC</span><b>'+(8+pb+fm)+'</b>';
 }
 function fixSticky(){ var n=document.querySelector('nav'),st=document.getElementById('sticky'); if(n&&st) st.style.top=n.offsetHeight+'px'; }
