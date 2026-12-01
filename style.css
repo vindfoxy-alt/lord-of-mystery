@@ -1,6 +1,6 @@
 @font-face{font-family:'Fira Sans';src:url(fonts/FiraSans-Regular.ttf);font-weight:400}
 @font-face{font-family:'Fira Sans';src:url(fonts/FiraSans-Bold.ttf);font-weight:700}
-:root{--bg:#0e0e12;--panel:#17171d;--panel2:#1f1f27;--line:#2a2a33;--text:#e8e8ee;--mute:#b0b0be;--gold:#d9ab4a;--c:#d9ab4a;--fs:20px}
+:root{--bg:#0e0e12;--panel:#17171d;--panel2:#1f1f27;--line:#2a2a33;--text:#e8e8ee;--mute:#b0b0be;--gold:#d9ab4a;--c:#d9ab4a;--fs:18px}
 *{box-sizing:border-box}
 html{font-size:var(--fs);-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);font-family:'Fira Sans',Verdana,Arial,sans-serif;line-height:1.7;letter-spacing:.02em;word-spacing:.12em;text-align:left}
@@ -202,3 +202,5 @@ nav{z-index:6}.wrap,header,section,.cw{position:relative;z-index:2}
 .gp a:hover{border-color:var(--c);transform:translateY(-2px);transition:transform .15s}
 .pcard{box-shadow:0 4px 20px rgba(0,0,0,.35)}
 .band{box-shadow:0 0 40px color-mix(in srgb,var(--c) 18%,transparent)}
+
+html{font-size:18px}
