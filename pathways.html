@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pathways - Beyond the Fog</title><link rel="stylesheet" href="style.css?v=8"></head><body>
+<title>Pathways - Beyond the Fog</title><link rel="stylesheet" href="style.css?v=9"></head><body>
 <div class="wrap" id="app"></div>
-<script src="data.js?v=7"></script><script src="app.js?v=8"></script>
+<script src="data.js?v=9"></script><script src="app.js?v=9"></script>
 <script>
 buildNav('Pathways');
 var L=LOTM, app=document.getElementById('app'), tab='over', groupSel=(new URLSearchParams(location.search).get('g')||'all');
@@ -31,7 +31,7 @@ function techs(p){
 }
 function subs(p){
   var g=L.groups.filter(function(x){return x.keys.indexOf(p.key)>=0;})[0], b=g.buff;
-  return '<p class="small">Every Pathway in '+esc(g.name)+' shares this buff. It grows at steps 1, 4, 7, 10 and 13.</p><div class="sub" style="--sc:'+p.color+'"><h3>'+esc(b.name)+'</h3><div class="small">'+esc(b.tag)+'</div>'+b.steps.map(function(s){return '<div class="sq">SEQ '+s.seq+' &middot; STEP '+s.step+'</div><div><b>'+esc(s.n)+'.</b> '+esc(s.t)+'</div>';}).join('')+'</div>';
+  return '<p class="small">Every Pathway in '+esc(g.name)+' shares this buff. It grows at steps 1, 4, 7, 10 and 13.</p><div class="sub" style="--sc:'+p.color+'"><h3>'+esc(b.name)+'</h3><div class="small">'+esc(b.tag)+'</div>'+b.steps.map(function(s){return '<div class="sq">SEQ '+s.seq+' &middot; STEP '+s.step+'</div><div><b>'+esc(s.n)+'.</b> '+esc(s.t)+'</div>';}).join('')+'</div><div class="box"><div class="t">Side effect: '+esc(g.side.n)+'</div><p>'+esc(g.side.t)+' <span class="small">'+esc(g.side.note)+'</span></p></div>';
 }
 function over(p){
   var lad=p.names.map(function(n,i){return '<div><b>SEQ '+(9-i)+'</b>'+esc(n)+'</div>';}).join('');

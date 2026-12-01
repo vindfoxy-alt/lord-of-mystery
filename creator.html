@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Character Creator - Beyond the Fog</title><link rel="stylesheet" href="style.css?v=8"></head><body class="creator">
+<title>Character Creator - Beyond the Fog</title><link rel="stylesheet" href="style.css?v=9"></head><body class="creator">
 <div id="sticky" class="noprint"></div>
 <div class="wrap cw">
 <div class="left">
@@ -12,7 +12,7 @@
 </div>
 <div class="right"><div id="sheetwrap"><div id="sheet"></div></div></div>
 </div>
-<script src="data.js?v=7"></script><script src="app.js?v=8"></script>
+<script src="data.js?v=9"></script><script src="app.js?v=9"></script>
 <script>
 buildNav('Creator'); document.body.classList.add('creator');
 var L=LOTM, AB=['STR','DEX','CON','INT','WIS','CHA'];
@@ -41,7 +41,7 @@ var qp=new URLSearchParams(location.search); if(qp.get('p')&&byKey(qp.get('p')))
 var DUMMY={key:'',name:'Choose a Pathway',pathway:'-',group:'No Pathway yet',color:'#d9ab4a',hd:8,saves:[],focus:'WIS',skills:'',prof:'Choose a Pathway',gear:'Choose a Pathway',principle:'Choose a Pathway to see its Acting Principle.',names:['Beyonder','Beyonder','Beyonder','Beyonder','Beyonder'],
  feats:Array(15).fill('Choose a Pathway to see this step\'s features.'),gifts:[],techs:{1:[],2:[],3:[],4:[],5:[]}};
 function groupOf(p){ return L.groups.filter(function(g){return g.keys.indexOf(p.key)>=0;})[0] || NOGROUP; }
-var NOGROUP={name:'No Group yet',buff:{name:'No Group buff yet',tag:'',steps:[1,4,7,10,13].map(function(st,i){return {step:st,seq:['9a','8a','7a','6a','5a'][i],n:'Choose a Pathway',t:'Pick a Pathway to see its Group buff.'};})}};
+var NOGROUP={name:'No Group yet',side:{n:'None yet',t:'Pick a Pathway to see its Group side effect.'},buff:{name:'No Group buff yet',tag:'',steps:[1,4,7,10,13].map(function(st,i){return {step:st,seq:['9a','8a','7a','6a','5a'][i],n:'Choose a Pathway',t:'Pick a Pathway to see its Group buff.'};})}};
 function P(){ return S.path?byKey(S.path):null; }
 function pool(){ return S.method==='array'?ARRAY:(S.method==='roll'?S.rolled:[]); }
 function priority(p){ var o=[p.focus,'CON','WIS','DEX','STR','INT','CHA'],r=[]; o.forEach(function(x){ if(r.indexOf(x)<0) r.push(x); }); return r; }
@@ -77,7 +77,7 @@ function form(){
   og+='</select>';
   h+='<div class="step panel"><h2><span class="num">2</span>Pathway</h2>'+og;
   if(p){ h+='<div class="card" style="--c:'+p.color+';border-left:6px solid '+p.color+'"><h3>'+esc(p.name)+' <span class="small">'+esc(p.group)+'</span></h3><p>'+esc(p.role)+'. d'+p.hd+' hit die. Focus '+p.focus+'.</p><p class="small">'+esc(p.tag)+'</p><p><a href="pathways.html#'+p.key+'" target="_blank">Read the full Pathway</a></p></div>';
-    var G=groupOf(p); h+='<div class="card"><b>Group buff: '+esc(G.buff.name)+'</b><br><span class="small">'+esc(G.buff.tag)+'</span><br>'+G.buff.steps.map(function(x){return '<span class="small"><b style="color:'+p.color+'">'+x.seq+'</b> '+esc(x.n)+'</span>';}).join('<br>')+'</div>'; }
+    var G=groupOf(p); h+='<div class="card"><b>Group buff: '+esc(G.buff.name)+'</b><br><span class="small">'+esc(G.buff.tag)+'</span><br>'+G.buff.steps.map(function(x){return '<span class="small"><b style="color:'+p.color+'">'+x.seq+'</b> '+esc(x.n)+'</span>';}).join('<br>')+'<br><b style="color:#e47f7f">Side effect: '+esc(G.side.n)+'</b><br><span class="small">'+esc(G.side.t)+'</span></div>'; }
   h+='</div>';
   // abilities
   var best=p?priority(p):null;
@@ -161,6 +161,7 @@ function sheet(){
   h+='<h2>Features</h2>'; var bl={1:'9a',4:'8a',7:'7a',10:'6a',13:'5a'}, bi={1:0,4:1,7:2,10:3,13:4};
   for(var s=1;s<=S.step;s++){ h+='<div class="feat"><h4><small>STEP '+s+' &middot; SEQ '+SEQ_LABEL(s)+'</small></h4><p>'+p.feats[s-1]+'</p>'+(bi[s]!=null?'<p style="margin-top:.5rem"><b style="color:'+br.col+'">Group buff ('+bl[s]+'):</b> '+br.f[bi[s]]+'</p>':'')+'</div>'; }
   h+='<p class="small">Ability Score Improvements are at steps 4, 8 and 12. Your Gifts are listed below; your features say when each one arrives.</p>';
+  h+='<h2>Group side effect</h2><div class="feat"><h4>'+esc(G.side.n)+'</h4><p>'+esc(G.side.t)+' '+(G.side.note?esc(G.side.note):'')+'</p></div>';
   h+='<h2>Gifts</h2>'+p.gifts.map(function(g){return '<div class="feat"><h4>'+esc(g.n)+' <small>INSANITY '+esc(g.c)+'</small></h4><p>'+esc(g.t)+'</p></div>';}).join('');
   h+='<h2>Techniques</h2>'; if(!S.techs.length) h+='<p class="small">None chosen yet.</p>'; else S.techs.slice().sort().forEach(function(id){ var t=id.split(':'), x=p.techs[t[0]][+t[1]]; h+='<div class="feat"><h4>'+esc(x.n)+' <small>TIER '+t[0]+' &middot; '+esc(x.m)+'</small></h4><p>'+esc(x.t)+'</p></div>'; });
   var wl=[]; var mw=WEAPONS.filter(function(w){return w.id===S.weapon;})[0]; if(mw) wl.push(mw); wl.push(REVOLVER);
