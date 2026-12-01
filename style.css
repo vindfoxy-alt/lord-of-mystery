@@ -228,3 +228,5 @@ html{font-size:18px}
 @media(min-width:901px){.creator .cw{gap:2.2rem}.creator .left{position:relative}.creator .left:after{content:"";position:absolute;right:-1.1rem;top:0;bottom:0;width:1px;background:linear-gradient(180deg,var(--gc),var(--pc))}}
 
 .boon{margin-top:.5rem;padding:.55rem .7rem;border-left:3px solid var(--gc,#d9ab4a);background:rgba(217,171,74,.08);border-radius:6px}
+
+a.x{color:#f0cf7a;text-decoration:underline dotted;text-underline-offset:3px}

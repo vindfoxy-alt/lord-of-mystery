@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Character Creator - Beyond the Fog</title><link rel="stylesheet" href="style.css?v=19"></head><body class="creator">
+<title>Character Creator - Beyond the Fog</title><link rel="stylesheet" href="style.css?v=20"></head><body class="creator">
 <div id="sticky" class="noprint"></div>
 <div class="wrap cw">
 <div class="left">
@@ -12,7 +12,7 @@
 </div>
 <div class="right"><div id="sheetwrap"><div id="sheet"></div></div></div>
 </div>
-<script src="data.js?v=19"></script><script src="app.js?v=19"></script>
+<script src="data.js?v=20"></script><script src="app.js?v=20"></script>
 <script>
 buildNav('Creator'); document.body.classList.add('creator');
 var L=LOTM, AB=['STR','DEX','CON','INT','WIS','CHA'];
@@ -177,7 +177,7 @@ function sheet(){
   h+='<h2>Spirituality slots</h2><div class="stats">'+sl.map(function(n,i){return '<div class="stat"><b>'+n+'</b><span>Tier '+(i+1)+'</span></div>';}).join('')+'</div>';
   h+='<h2>Play tracker</h2><table><tr><td>Current HP</td><td>______ / '+hp+'</td></tr><tr><td>Insanity</td><td>______ / '+ins+'</td></tr><tr><td>Madness Stage</td><td>0 &#9633; 1 &#9633; 2 &#9633; 3 &#9633; 4 &#9633;</td></tr><tr><td>Scars</td><td></td></tr><tr><td>Acting Mark</td><td>&#9633;</td></tr></table>';
   h+='<h2>Features</h2>'; var bl={1:'9',3:'8',6:'7',9:'6',12:'5'}, bi={1:0,3:1,6:2,9:3,12:4};
-  for(var s=1;s<=S.step;s++){ h+='<div class="feat"><h4><small>LEVEL '+s+' &middot; SEQ '+SEQ_LABEL(s)+(bi[s]!=null?' &middot; NEW SEQUENCE: '+esc(p.names[bi[s]]).toUpperCase():'')+'</small></h4><p>'+p.feats[s-1]+'</p>'+(bi[s]!=null?'<p style="margin-top:.5rem"><b style="color:'+br.col+'">Group buff ('+bl[s]+'):</b> '+br.f[bi[s]]+'</p>':'')+(bi[s]!=null&&s>1?'<p class="boon"><b>Sequence Boon:</b> +1 '+p.focus+' (Focus, max 20), +'+p.hd+' hit points, one free tier '+(bi[s]+1)+' Technique, Insanity reset to 0.</p>':'')+'</div>'; }
+  for(var s=1;s<=S.step;s++){ h+='<div class="feat"><h4><small>LEVEL '+s+' &middot; SEQ '+SEQ_LABEL(s)+(bi[s]!=null?' &middot; NEW SEQUENCE: '+esc(p.names[bi[s]]).toUpperCase():'')+'</small></h4><p>'+XR(p.feats[s-1])+'</p>'+(bi[s]!=null?'<p style="margin-top:.5rem"><b style="color:'+br.col+'">Group buff ('+bl[s]+'):</b> '+br.f[bi[s]]+'</p>':'')+(bi[s]!=null&&s>1?'<p class="boon"><b>Sequence Boon:</b> +1 '+p.focus+' (Focus, max 20), +'+p.hd+' hit points, one free tier '+(bi[s]+1)+' Technique, Insanity reset to 0.</p>':'')+'</div>'; }
   h+='<p class="small">Ability Score Improvements are at levels 4, 8 and 12. Your Gifts are listed below; your features say when each one arrives.</p>';
   h+='<h2>Group side effect</h2><div class="feat"><h4>'+esc(G.side.n)+'</h4><p>'+esc(G.side.t)+' '+(G.side.note?esc(G.side.note):'')+'</p></div>';
   h+='<h2>Gifts</h2>'+p.gifts.map(function(g){return '<div class="feat"><h4>'+esc(g.n)+' <small>INSANITY '+esc(g.c)+'</small></h4><p>'+esc(g.t)+'</p></div>';}).join('');
