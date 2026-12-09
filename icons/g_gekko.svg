@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100" viewBox="0 0 100 100">
+<path fill="none" stroke-width="4.73" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(18.431091%, 58.03833%, 38.038635%)" stroke-opacity="1" stroke-miterlimit="10" d="M 7.863281 -40.113281 C 21.695312 -31.46875 30.101562 -16.308594 30.101562 0 C 30.101562 16.308594 21.695312 31.46875 7.863281 40.113281 " transform="matrix(1, 0, 0, -1, 50, 50)"/>
+<path fill="none" stroke-width="1.032" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(76.469421%, 77.253723%, 81.175232%)" stroke-opacity="1" stroke-miterlimit="10" d="M 7.863281 40.113281 L 7.863281 -40.113281 " transform="matrix(1, 0, 0, -1, 50, 50)"/>
+<path fill="none" stroke-width="2.15" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(18.431091%, 58.03833%, 38.038635%)" stroke-opacity="1" stroke-miterlimit="10" d="M -21.5 0 L 43 0 " transform="matrix(1, 0, 0, -1, 50, 50)"/>
+<path fill-rule="evenodd" fill="rgb(18.431091%, 58.03833%, 38.038635%)" fill-opacity="1" d="M 99.878906 50 L 89.558594 44.839844 L 89.558594 55.160156 Z M 99.878906 50 "/>
+<path fill="none" stroke-width="1.72" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(18.431091%, 58.03833%, 38.038635%)" stroke-opacity="1" stroke-miterlimit="10" d="M -21.5 0 L -28.378906 -5.160156 " transform="matrix(1, 0, 0, -1, 50, 50)"/>
+<path fill="none" stroke-width="1.72" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(18.431091%, 58.03833%, 38.038635%)" stroke-opacity="1" stroke-miterlimit="10" d="M -21.5 0 L -28.378906 5.160156 " transform="matrix(1, 0, 0, -1, 50, 50)"/>
+</svg>

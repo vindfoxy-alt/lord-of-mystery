@@ -1,226 +1,295 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Character Creator - Beyond the Fog</title><link rel="stylesheet" href="style.css?v=27"></head><body class="creator">
-<div id="sticky" class="noprint"></div>
-<div class="wrap cw">
-<div class="left">
-<h1>Character Creator</h1>
-<p class="small">Work down the page. Your character sheet builds itself and updates as you go. Everything is saved on this device only. <a href="Beyond_the_Fog_Players_Handbook.pdf">Player's Handbook (PDF)</a></p>
-<div id="form"></div>
-<div class="noprint panel" id="tools"></div>
-<p class="foot noprint">Made by winterfoxy. <span id="ver" class="ver"></span></p>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Character Creator - Seraph of the End TTRPG</title>
+<meta name="claude:search" content="Character creator for a fan-made Seraph of the End tabletop RPG. Pick the Cursed User or optional Vampire class, a demon weapon or vampire House, a personality, skills and ability scores, and see HP, armor class, attack, Demon DC and all features update live. Dark red sheet-style builder like a D&D character sheet maker.">
+<style>
+:root{--bg:#0c0b0e;--panel:#16141a;--panel2:#1e1a20;--line:#2e2529;--text:#ecebef;--mute:#a39fab;--red:#c8102e;--red2:#ff5a70;--boost:#ffd27a;--acc:#c8102e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 "Helvetica Neue",Arial,sans-serif}
+a{color:inherit}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.15;margin:0 0 .5em}
+header.top{display:flex;align-items:center;gap:20px;padding:18px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header.top b{font-family:Georgia,serif;font-size:20px;letter-spacing:.1em;margin-right:auto}
+@media(max-width:640px){header.top b{font-size:16px}header.top{gap:12px;padding:12px 14px}}
+header.top a{color:var(--mute);text-decoration:none;font-size:15px}
+header.top a:hover{color:#fff}
+.sticky{position:sticky;top:0;z-index:20;background:rgba(12,11,14,.96);border-bottom:2px solid var(--acc);padding:8px 14px;font-size:13px;display:flex;gap:16px;flex-wrap:wrap}
+.sticky b{color:var(--acc2,#ff5a70)}
+.cols{display:grid;grid-template-columns:420px 1fr;gap:26px;max-width:1180px;margin:24px auto;padding:0 20px}
+.panel{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--acc);border-radius:8px;padding:18px 18px 16px;margin-bottom:22px}
+.panel h2{font-size:22px}
+label.l{display:block;font-size:12px;letter-spacing:.1em;color:var(--mute);text-transform:uppercase;margin:12px 0 5px}
+input[type=text],select{width:100%;background:#0f0e12;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-size:16px}
+.note{font-size:13px;color:var(--mute);margin-top:6px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.choice{cursor:pointer;border:1px solid var(--line);border-left:5px solid #444;background:#121116;border-radius:6px;padding:8px 10px;position:relative;min-height:62px;filter:grayscale(1);opacity:.75}
+.choice:hover{opacity:1}
+.choice.on{filter:none;opacity:1;border-left-color:var(--c);background:var(--cbg)}
+.choice img{position:absolute;right:6px;top:8px;width:40px;height:40px}
+.choice .n{font-family:Georgia,serif;font-weight:700;font-size:16px;padding-right:40px}
+.choice .s{font-size:12px;color:var(--mute);padding-right:40px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tile{border:1px solid var(--line);background:#121116;border-radius:6px;padding:7px 9px;font-size:13px;display:flex;justify-content:space-between;gap:4px;cursor:default}
+.tile.pick{cursor:pointer}
+.tile.on{border-color:var(--acc);background:var(--cbg,#2a0d14)}
+.tile.locked{border-color:var(--c,#888);background:var(--cbg,#1d1d22)}
+.tile.dis{opacity:.35;cursor:not-allowed}
+.tile b{color:var(--acc2,#ff5a70)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.b{background:#121116;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:8px 12px;font-size:14px;cursor:pointer}
+.b.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.b:hover{filter:brightness(1.2)}
+.abil{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ab{border:1px solid var(--line);border-radius:6px;padding:8px 10px;background:#121116}
+.ab .h{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.ab .v{display:flex;align-items:center;gap:8px;margin-top:4px}
+.ab select{padding:6px 8px;font-size:15px}
+.ab .tot{font-family:Georgia,serif;font-size:20px;font-weight:700;margin-left:auto}
+.mark{color:var(--boost)}
+.pts{font-size:14px;margin:8px 0}
+.asi{display:grid;grid-template-columns:70px 1fr 1fr;gap:6px;align-items:center;margin:6px 0}
+.asi select{padding:6px 8px;font-size:14px}
+.sheet .name{font-size:34px;margin-bottom:4px}
+.sheet .sub{color:var(--mute);font-size:14px;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.stat{border:1px solid var(--line);border-radius:8px;background:#121116;padding:10px 12px;cursor:pointer}
+.stat:hover{border-color:var(--acc)}
+.stat .k{font-size:11px;letter-spacing:.1em;color:var(--mute);text-transform:uppercase}
+.stat .v{font-family:Georgia,serif;font-size:26px;font-weight:700;color:var(--acc2,#ff5a70)}
+.stat .x{font-size:12px;color:var(--mute)}
+.explain{margin-top:12px;background:var(--panel2);border-left:4px solid var(--acc);padding:10px 14px;border-radius:6px;font-size:14px}
+.saves{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sv{border:1px solid var(--line);border-radius:6px;padding:8px 10px;display:flex;justify-content:space-between;background:#121116;font-size:15px}
+.sv.p{border-color:var(--acc)}
+.feat{border-left:4px solid var(--c,#444);background:#121116;border-radius:6px;padding:9px 12px;margin:8px 0;font-size:15px}
+.feat .lv{font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--c2,#aaa)}
+.feat .nm{font-weight:700;display:block}
+.boost{display:block;margin-top:4px}.boost b.bl{color:var(--boost)}
+.weap{background:#121116;border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-size:15px}
+#msg{font-size:13px;color:var(--boost);min-height:18px;margin-top:8px}
+@media(max-width:900px){.cols{grid-template-columns:1fr}.tiles{grid-template-columns:1fr 1fr}.saves{grid-template-columns:1fr 1fr}}
+@media print{body{background:#fff;color:#000}header.top,.sticky,.controls,#msg,.explain{display:none}.cols{display:block;margin:0}.panel{border:1px solid #999;background:#fff;color:#000}
+.stat,.sv,.tile,.feat,.weap,.ab{background:#fff;color:#000;border-color:#999}.stat .v{color:#000}.feat{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="top"><b>SERAPH OF THE END · CHARACTER CREATOR</b>
+<a href="index.html">Home</a><a href="Seraph_of_the_End_Players_Handbook.pdf">Handbook (PDF)</a><a href="Seraph_of_the_End_Vampire_Class.pdf">Vampire (PDF)</a></header>
+<div class="sticky" id="sticky"></div>
+<div class="cols">
+<div class="controls">
+  <div class="panel"><h2>1. Who are you?</h2>
+    <label class="l">Character name</label><input type="text" id="name" placeholder="Unnamed soldier">
+    <label class="l">Class</label><select id="cls"><option value="cu">Cursed User</option><option value="vamp">Vampire (optional class)</option></select>
+    <div class="note" id="clsnote"></div>
+    <label class="l">Level</label><select id="lvl"></select>
+    <label class="l">Armor</label><select id="arm"></select>
+  </div>
+  <div class="panel"><h2 id="subtitle">2. Cursed Gear</h2><div class="choices" id="subpick"></div><div class="note" id="subinfo"></div></div>
+  <div class="panel"><h2>3. Personality</h2><div class="choices" id="perspick"></div>
+    <label class="l">Pick 2 skills</label><div class="tiles" id="skpick"></div><div class="note" id="skinfo"></div></div>
+  <div class="panel"><h2>4. Ability scores</h2>
+    <div class="btns" id="method"><button class="b" data-m="standard">Standard</button><button class="b" data-m="point">Point buy</button><button class="b" data-m="roll">Roll dice</button><button class="b" data-m="rec">Recommended</button></div>
+    <div class="pts" id="pts"></div>
+    <div class="abil" id="abil"></div>
+    <div class="note"><span class="mark">★</span> hit stat &nbsp; <span class="mark">◆</span> powers stat. The personality boost (+2) is added for you. At level 1 no score can go above 17.</div>
+  </div>
+  <div class="panel" id="asipanel"><h2>5. Level-ups</h2><div id="asi"></div><div class="note">Ability Score Improvement: pick the same stat twice for +2, or two stats for +1 each. Max 20.</div></div>
+  <div class="panel"><h2>6. Save and share</h2>
+    <div class="btns"><button class="b" id="save">Save in this browser</button><button class="b" id="load">Load</button><button class="b" id="link">Copy share link</button><button class="b" id="print">Print / PDF</button><button class="b" id="reset">Start over</button></div>
+    <div id="msg"></div></div>
 </div>
-<div class="right"><div id="sheetwrap"><div id="sheet"></div></div></div>
+<div class="sheet">
+  <div class="panel"><h1 class="name" id="sname"></h1><div class="sub" id="ssub"></div>
+    <div class="stats" id="stats"></div>
+    <div class="explain" id="explain">Tap any box above to see how that number works.</div></div>
+  <div class="panel"><h2>Abilities and saves</h2><div class="saves" id="saves"></div><div class="note" id="savenote"></div></div>
+  <div class="panel"><h2>Weapon</h2><div class="weap" id="weap"></div></div>
+  <div class="panel"><h2>Skills</h2><div class="tiles" id="skills"></div></div>
+  <div class="panel"><h2>Features</h2><div id="feats"></div></div>
 </div>
-<script src="data.js?v=27"></script><script src="app.js?v=27"></script>
+</div>
 <script>
-buildNav('Creator'); document.body.classList.add('creator');
-var L=LOTM, AB=['STR','DEX','CON','INT','WIS','CHA'];
-var ABN={STR:'Strength',DEX:'Dexterity',CON:'Constitution',INT:'Intelligence',WIS:'Wisdom',CHA:'Charisma'};
-var SKILLS=[['Acrobatics','DEX'],['Acting','CHA'],['Athletics','STR'],['Deception','CHA'],['History','INT'],['Insight','WIS'],['Intimidation','CHA'],['Investigation','INT'],['Medicine','WIS'],['Occult','INT'],['Perception','WIS'],['Performance','CHA'],['Persuasion','CHA'],['Ritual Craft','INT'],['Sleight of Hand','DEX'],['Spirit Sense','WIS'],['Stealth','DEX'],['Survival','WIS']];
-var WEAPONS=[
- {id:'knife',n:'Knife or dagger',d:'1d4 piercing',p:'Light, finesse, thrown (20/60)',a:'FIN',t:'simple'},
- {id:'club',n:'Club or truncheon',d:'1d6 bludgeoning',p:'Light',a:'STR',t:'simple'},
- {id:'cane',n:'Cane or sword cane',d:'1d6 piercing',p:'Finesse, concealable',a:'FIN',t:'simple'},
- {id:'cutlass',n:'Cutlass or saber',d:'1d8 slashing',p:'Finesse',a:'FIN',t:'martial'},
- {id:'axe',n:'Boarding axe',d:'1d10 slashing',p:'Two-handed, heavy',a:'STR',t:'martial'},
- {id:'great',n:'Greatsword or maul',d:'2d6',p:'Two-handed, heavy',a:'STR',t:'martial'},
- {id:'rifle',n:'Hunting rifle',d:'2d6 piercing',p:'Range 120/360, 1 shot, two-handed',a:'DEX',t:'rifle'},
- {id:'tarot',n:'Tarot card deck',d:'1d4 slashing',p:'Finesse, thrown (20/60)',a:'FIN',t:'simple'},
- {id:'whip',n:'Whip',d:'1d4 slashing',p:'Finesse, reach 10 ft',a:'FIN',t:'simple'},
- {id:'chain',n:'Chain',d:'1d6 bludgeoning',p:'Reach 10 ft, can grapple',a:'STR',t:'simple'},
- {id:'xbow',n:'Crossbow',d:'1d8 piercing',p:'Range 80/320, two-handed, silent',a:'DEX',t:'rifle'},
- {id:'shotgun',n:'Shotgun',d:'2d6 piercing',p:'Range 20/60, 2 shots, two-handed',a:'DEX',t:'rifle'}
-];
-var REVOLVER={n:'Revolver',d:'1d10 piercing',p:'Range 40/120, 6 shots, reload is an action',a:'DEX'};
-function allowedW(p){ var t=(p.prof||'').toLowerCase(); if(/all weapons/.test(t)) return WEAPONS; var g=groupOf(p); var ids=(g&&g.weapons)||[]; return WEAPONS.filter(function(w){ return ids.indexOf(w.id)>=0; }); }
-function wAtk(w,sc,pb){ var m=w.a==='FIN'?Math.max(MOD(sc.STR),MOD(sc.DEX)):MOD(sc[w.a==='STR'?'STR':'DEX']); return {hit:pb+m,dmg:m}; }
-var COST={8:0,9:1,10:2,11:3,12:4,13:5,14:7,15:9};
-var ARRAY=[15,14,13,12,10,8];
-document.getElementById('ver').textContent='v'+L.version;
-function fresh(){ return {name:'',persona:'',step:1,group:'',path:'',sub:0,method:'array',rolled:[],assign:{},buy:{STR:8,DEX:8,CON:8,INT:8,WIS:8,CHA:8},asi:[{a:'',b:''},{a:'',b:''},{a:'',b:''}],bg:0,ps:[],techs:[],weapon:'',notes:''}; }
-var S=fresh();
-var qp=new URLSearchParams(location.search); if(qp.get('p')&&byKey(qp.get('p'))) { S.path=qp.get('p'); }
-var DUMMY={key:'',name:'Choose a Pathway',pathway:'-',group:'No Pathway yet',color:'#d9ab4a',hd:8,saves:[],focus:'WIS',skills:'',prof:'Choose a Pathway',gear:'Choose a Pathway',principle:'Choose a Pathway to see its Acting Principle.',names:['Beyonder','Beyonder','Beyonder','Beyonder','Beyonder'],
- feats:Array(15).fill('Choose a Pathway to see this level\'s features.'),gifts:[],techs:{1:[],2:[],3:[],4:[],5:[]}};
-function groupOf(p){ return L.groups.filter(function(g){return g.keys.indexOf(p.key)>=0;})[0] || NOGROUP; }
-function groupBySlug(sl){ return L.groups.filter(function(g){return g.slug===sl;})[0]; }
-var GPG={"lom": 25, "ga": 49, "ed": 87, "cd": 109, "dk": 125, "kl": 141, "go": 149, "fd": 164, "an": 180};
-function buffCard(G,col){ var pg=GPG[G.slug]?('Beyond_the_Fog_Players_Handbook.pdf#page='+GPG[G.slug]):'', lk=function(t){ return pg?'<a class="x" target="_blank" href="'+pg+'">'+t+'</a>':t; };
-  var tag=esc(G.buff.tag); (G.keys||[]).forEach(function(k){ var q=byKey(k); if(q) tag=tag.replace(new RegExp('\\b'+q.name+'\\b'),'<a class="x" target="_blank" href="pathways.html#'+k+'">'+q.name+'</a>'); });
-  return '<div class="card"><b>Group buff: '+lk(esc(G.buff.name))+'</b><br><span class="small">'+tag+'</span><br>'+G.buff.steps.map(function(x){return '<span class="small"><b style="color:'+col+'">'+x.seq+'</b> '+lk(esc(x.n))+'</span>';}).join('<br>')+'<br><b style="color:#e47f7f">Side effect: '+lk(esc(G.side.n))+'</b><br><span class="small">'+esc(G.side.t)+'</span>'+(pg?'<br><a class="x" target="_blank" href="'+pg+'">Read the full Group page in the handbook</a>':'')+'</div>'; }
-function SEQIDX(l){ return l>=12?4:(l>=9?3:(l>=6?2:(l>=3?1:0))); }
-var SUBLV=[[3,[0,1]],[6,[2]],[9,[3]],[12,[4]]];
-function curSub(){ var p=P(); if(!p||!p.subs) return null; return p.subs[S.sub]||p.subs[0]; }
-function subpick(){ var p=P(); if(!p) return '<p class="small">Pick a Pathway first.</p>'; if(S.step<3) return '<p class="small">Reach level 3 to pick a subclass. It is how you play your Pathway.</p>';
-  return p.subs.map(function(s,i){ var on=(S.sub||0)===i; return '<div class="pk'+(on?' on':'')+'" data-sub="'+i+'" style="--s:'+(on?s.col:'#3a3a46')+'"><b>'+esc(s.n)+'</b><small>'+esc(s.i)+'</small></div>'; }).join(''); }
-function subF(l){ if(l<3||!curSub()) return ''; var e=SUBLV.filter(function(x){return x[0]===l;})[0]; if(!e) return ''; return e[1].map(function(j){return curSub().f[j];}).join(' '); }
-function giftCount(p){ var f0=(p.feats[0]||'').replace(/<[^>]+>/g,'').toLowerCase(), n=0; p.gifts.forEach(function(g){ if(f0.indexOf(g.n.toLowerCase())>=0) n++; }); n=Math.max(2,n); var l=S.step; var add=(l>=3?2:0)+(l>=6?2:0)+(l>=9?1:0); return l>=12?p.gifts.length:Math.min(p.gifts.length,n+add); }
-function curGroup(){ if(S.path){ var g=groupOf(byKey(S.path)); S.group=g.slug; } return S.group||''; }
-var NOGROUP={name:'No Group yet',side:{n:'None yet',t:'Pick a Pathway to see its Group side effect.'},buff:{name:'No Group buff yet',tag:'',steps:[1,3,6,9,12].map(function(st,i){return {step:st,seq:['9','8','7','6','5'][i],n:'Choose a Pathway',t:'Pick a Pathway to see its Group buff.'};})}};
-function P(){ return S.path?byKey(S.path):null; }
-function pool(){ return S.method==='array'?ARRAY:(S.method==='roll'?S.rolled:[]); }
-function priority(p){ var o=[p.focus,'CON','WIS','DEX','STR','INT','CHA'],r=[]; o.forEach(function(x){ if(r.indexOf(x)<0) r.push(x); }); return r; }
-function chooseInfo(p){ var m=/Choose (\d+): (.*)$/.exec(p.skills); return m?{n:+m[1],list:m[2].split(',').map(function(x){return x.trim();})}:{n:0,list:[]}; }
-function baseScore(a){
-  if(S.method==='buy') return S.buy[a];
-  var i=S.assign[a]; var pl=pool(); return (i!=null&&pl[i]!=null)?pl[i]:8;
-}
+const DATA = {"version": "v0.1", "gear": [{"key": "g_asura", "name": "Asuramaru", "meaning": "Perfect Asura", "color": "#b5172f", "type": "Possession type", "weapon": "Katana", "stats": "1d8 slashing · finesse, versatile (1d10)", "die": "1d8", "hit": "STR or DEX", "demon": "WIS", "note": "Used by <b>Yūichirō Hyakuya</b>, the hot-headed hero of the Shinoa Squad.", "role": "Damage and toughness", "diff": 1, "skills": ["Athletics", "Intimidation"], "tag": "A demon that wants to fight forever.", "kind": "cu", "feats": [{"lv": 1, "name": "Bloodthirst", "text": "Once per turn when you hit, you regain HP equal to your <b>WIS modifier</b> (minimum 1).", "boost": "That hit also deals <b>+1d8 necrotic</b> (2d8 at 11th level, 3d8 at 17th), and you regain HP equal to that damage instead."}, {"lv": 3, "name": "Demon Flesh", "text": "While a pill is active, you take <b>half damage</b> from bludgeoning, piercing and slashing.", "boost": ""}, {"lv": 6, "name": "Blade Storm", "text": "<b>Action, uses = proficiency bonus per long rest.</b> Asuramaru splits into a storm of swords. Each enemy within 10 feet makes a DEX save: <b>3d8 slashing</b>, half on a success. 5d8 at 11th level, 7d8 at 17th.", "boost": "It reaches <b>20 feet</b>."}, {"lv": 9, "name": "Bloodlust", "text": "When you drop a creature to 0 HP, you can make <b>one attack</b> as a bonus action.", "boost": ""}, {"lv": 11, "name": "Possession: Black Asura", "text": "Horns and black marks spread over your skin. You can use Blade Storm as a <b>bonus action</b>, and Bloodthirst works on <b>every hit</b>.", "boost": ""}, {"lv": 14, "name": "Asura's Fury", "text": "While you are below half your HP, you score a critical hit on a <b>19 or 20</b> and have advantage on Control saves.", "boost": ""}, {"lv": 17, "name": "Will Not Fall", "text": "Once per long rest, when you drop to 0 HP, you drop to <b>1 HP</b> instead and can make one attack as a reaction.", "boost": "You drop to HP equal to <b>your level</b> instead."}]}, {"key": "g_kiseki", "name": "Kiseki-ō", "meaning": "King of the Demon Box", "color": "#c23c7c", "type": "Possession type", "weapon": "Twin short swords", "stats": "1d6 slashing each · finesse, light, twin", "die": "1d6", "hit": "DEX", "demon": "INT", "note": "Used by <b>Shiho Kimizuki</b>, the grumpy genius of the Shinoa Squad.", "role": "Fast hits and traps", "diff": 2, "skills": ["Investigation", "Medicine"], "tag": "A king who builds cages out of blades.", "kind": "cu", "feats": [{"lv": 1, "name": "Demon Box", "text": "<b>Action.</b> A cage of blades closes on one creature within 30 feet. DEX save: on a fail it takes <b>1d6 + INT</b> piercing and is <b>restrained</b> until the start of your next turn.", "boost": "Use it as a <b>bonus action</b> instead."}, {"lv": 3, "name": "Calculated Cuts", "text": "Your hits against a restrained creature deal extra damage equal to your <b>INT modifier</b>.", "boost": ""}, {"lv": 6, "name": "Nine Blades", "text": "Demon Box now deals <b>4d6 + INT</b> piercing (6d6 at 11th level, 8d6 at 17th).", "boost": "A creature takes <b>half</b> damage even on a success."}, {"lv": 9, "name": "Locked Box", "text": "Demon Box now lasts until the <b>end</b> of your next turn.", "boost": ""}, {"lv": 11, "name": "Possession: King of the Box", "text": "Demon Box is a <b>bonus action</b>, and creatures have <b>disadvantage</b> on its save.", "boost": ""}, {"lv": 14, "name": "Double Box", "text": "Demon Box can trap <b>two</b> creatures at once.", "boost": "<b>Three</b> creatures."}, {"lv": 17, "name": "Perfect Calculation", "text": "When you miss with an attack, you can <b>reroll</b> it. You can do this a number of times equal to your INT modifier; they come back after a short or long rest.", "boost": ""}]}, {"key": "g_mahiru", "name": "Mahiru-no-Yo", "meaning": "Midday's Night", "color": "#4a55b8", "type": "Possession type", "weapon": "Katana", "stats": "1d8 slashing · finesse, versatile (1d10)", "die": "1d8", "hit": "STR or DEX", "demon": "INT", "note": "Used by <b>Guren Ichinose</b>, the leader of the Moon Demon Company. The demon inside is Mahiru Hīragi.", "role": "Duelist and leader", "diff": 2, "skills": ["Deception", "Insight"], "tag": "A katana with a voice inside it.", "kind": "cu", "feats": [{"lv": 1, "name": "Mahiru's Whisper", "text": "<b>Bonus action.</b> Mahiru shows you a weak spot on a creature within 60 feet. Your next attack against it this turn has <b>advantage</b>.", "boost": "That attack also deals <b>+1d8</b> damage (2d8 at 11th level, 3d8 at 17th)."}, {"lv": 3, "name": "Shared Secret", "text": "You can give the advantage from Mahiru's Whisper to an <b>ally</b> instead. It lasts until the start of your next turn.", "boost": ""}, {"lv": 6, "name": "Midday Night Slash", "text": "<b>Action, uses = proficiency bonus per long rest.</b> A black wave flies in a 30-foot line, 5 feet wide. DEX save: <b>3d10 necrotic</b>, half on a success. 5d10 at 11th level, 7d10 at 17th.", "boost": "Creatures that fail are <b>blinded</b> until the end of your next turn."}, {"lv": 9, "name": "Guren's Guard", "text": "<b>Reaction:</b> when an ally within 30 feet is hit, add your <b>INT modifier</b> to their AC against that attack. It may turn into a miss.", "boost": ""}, {"lv": 11, "name": "Possession: Mahiru Appears", "text": "Mahiru stands beside you. When you take the Attack action, she makes <b>one extra attack</b> with your attack bonus and damage.", "boost": ""}, {"lv": 14, "name": "Commander's Order", "text": "When you hit, an ally within 30 feet can use its reaction to make <b>one weapon attack</b>. You can do this a number of times equal to your INT modifier per short rest.", "boost": ""}, {"lv": 17, "name": "Midday's Night", "text": "<b>Once per long rest, action.</b> Darkness falls in a 30-foot radius within 60 feet. Each enemy makes a CON save: <b>8d10 necrotic</b>, half on a success.", "boost": "<b>12d10</b> instead."}]}, {"key": "g_raimei", "name": "Raimeiki", "meaning": "Thunder Demon", "color": "#b38600", "type": "Possession type", "weapon": "Black katana", "stats": "1d8 slashing · finesse", "die": "1d8", "hit": "DEX", "demon": "CHA", "note": "Used by <b>Kureto Hīragi</b>, Lieutenant General and head of the Hīragi family.", "role": "Speed and lightning", "diff": 2, "skills": ["Intimidation", "Acrobatics"], "tag": "Lightning that makes you faster and stronger.", "kind": "cu", "feats": [{"lv": 1, "name": "Thunder Body", "text": "<b>Bonus action.</b> Lightning covers you for 1 minute: <b>+10 feet</b> speed, and a creature that hits you in melee takes <b>1d6 + your CHA modifier</b> lightning. 2d6 at 6th level, 3d6 at 11th, 4d6 at 17th.", "boost": "Double the dice, and <b>+20 feet</b> speed instead."}, {"lv": 3, "name": "Flash Step", "text": "When you use Demon Step, your next hit this turn deals <b>+1d6 lightning</b>.", "boost": ""}, {"lv": 6, "name": "Thunder Strike", "text": "Once per turn when you hit while Thunder Body is on, the target takes <b>+1d8 lightning</b> and can't take reactions until its next turn.", "boost": "<b>+3d8</b> instead."}, {"lv": 9, "name": "Living Lightning", "text": "You take half damage from lightning, and while Thunder Body is on, creatures can't make <b>opportunity attacks</b> against you.", "boost": ""}, {"lv": 11, "name": "Possession: Thunder Demon", "text": "Thunder Body is <b>always on</b>, Thunder Strike works on <b>every hit</b>, and your lightning damage ignores resistance.", "boost": ""}, {"lv": 14, "name": "Chain Lightning", "text": "Thunder Strike also hits a <b>second creature</b> within 10 feet of the target, for half damage.", "boost": ""}, {"lv": 17, "name": "Thunderclap", "text": "<b>Once per long rest, action.</b> Lightning explodes in a 20-foot radius around you. Each enemy makes a DEX save: <b>8d8 lightning</b>, half on a success.", "boost": "<b>12d8</b> instead."}]}, {"key": "g_shikama", "name": "Shikama Dōji", "meaning": "Four-Scythe Child", "color": "#8a55cc", "type": "Manifestation type", "weapon": "Scythe", "stats": "1d10 slashing · finesse, reach, two-handed", "die": "1d10", "hit": "DEX", "demon": "CHA", "note": "Used by <b>Shinoa Hīragi</b>, the leader of the Shinoa Squad. It shrinks into a pen.", "role": "Reach and control", "diff": 3, "skills": ["Perception", "Insight"], "tag": "A huge scythe that fits in your pocket.", "kind": "cu", "feats": [{"lv": 1, "name": "Long Reap", "text": "Once per turn when you hit with the scythe, you can <b>pull</b> the target 10 feet toward you (Large or smaller). A STR save stops the pull.", "boost": "Your reach is <b>20 feet</b>, and the hit deals <b>+1d6</b> (2d6 at 11th level, 3d6 at 17th)."}, {"lv": 3, "name": "Presence Sense", "text": "You can't be surprised, and you know where every creature within <b>30 feet</b> is, even if you can't see it.", "boost": ""}, {"lv": 6, "name": "Harvest", "text": "<b>Action, uses = proficiency bonus per long rest.</b> You spin the scythe. Each enemy within 15 feet makes a DEX save: <b>3d10 slashing</b>, half on a success. 5d10 at 11th level, 7d10 at 17th.", "boost": "Creatures that fail are <b>pulled</b> 10 feet toward you."}, {"lv": 9, "name": "Pocket Scythe", "text": "<b>Reaction:</b> when a creature within 30 feet attacks an ally, the scythe flicks out and the attack has <b>disadvantage</b>. Uses: your CHA modifier per long rest.", "boost": ""}, {"lv": 11, "name": "Possession: Four Scythes", "text": "The scythe splits into four. Your reach is <b>15 feet</b>, and you make <b>one extra attack</b> when you take the Attack action.", "boost": ""}, {"lv": 14, "name": "Scythe Dance", "text": "Long Reap can pull <b>every</b> creature you hit this turn, not just one.", "boost": ""}, {"lv": 17, "name": "Heart Without Desire", "text": "Your demon can't find a wish to grab. You add your <b>CHA modifier</b> to Control saves and make them with <b>advantage</b>.", "boost": ""}]}, {"key": "g_tenji", "name": "Tenjiryū", "meaning": "Heaven-Shaped Dragon", "color": "#d0632a", "type": "Manifestation type", "weapon": "Giant battle axe", "stats": "1d12 slashing · heavy, two-handed", "die": "1d12", "hit": "STR", "demon": "WIS", "note": "Used by <b>Mitsuba Sangū</b>, who has fought vampires since she was 13.", "role": "Tank and big hits", "diff": 1, "skills": ["Athletics", "Survival"], "tag": "A giant axe with a dragon inside.", "kind": "cu", "feats": [{"lv": 1, "name": "Dragon Crash", "text": "Once per turn when you hit, the target makes a STR save or is knocked <b>prone</b> (Large or smaller).", "boost": "It also takes <b>+1d12</b> damage, and Huge creatures can fall too."}, {"lv": 3, "name": "Dragon Scales", "text": "When you take a pill, you gain <b>temporary HP</b> equal to your level + your WIS modifier.", "boost": ""}, {"lv": 6, "name": "Dragon Coil", "text": "<b>Reaction:</b> when you or an ally within 10 feet is hit, reduce the damage by <b>1d10 + your WIS modifier</b>. 2d10 at 11th level, 3d10 at 17th.", "boost": "Double the dice."}, {"lv": 9, "name": "Unstoppable", "text": "While a pill is active, you can't be knocked prone or pushed, and your speed can't be lowered.", "boost": ""}, {"lv": 11, "name": "Possession: Heaven Dragon", "text": "A great dragon rises behind you: <b>+2 AC</b>, and once per turn when you hit, <b>+3d12 force</b> damage.", "boost": ""}, {"lv": 14, "name": "Dragon Roar", "text": "<b>Bonus action, once per short rest.</b> Each enemy within 30 feet makes a WIS save or is <b>frightened</b> until the end of your next turn.", "boost": "They also take <b>3d10 thunder</b> (half on a success)."}, {"lv": 17, "name": "Dragon Fall", "text": "<b>Once per long rest, action.</b> The dragon slams down on a point within 60 feet. Each creature in a 20-foot radius makes a DEX save: <b>8d10 force</b>, half on a success.", "boost": "<b>12d10</b> instead."}]}, {"key": "g_gekko", "name": "Gekkōin", "meaning": "Moonlight Rhyme", "color": "#2f9461", "type": "Manifestation type", "weapon": "Large bow", "stats": "1d8 piercing · range 150/600, two-handed, silent, no ammo", "die": "1d8", "hit": "DEX", "demon": "WIS", "note": "Used by <b>Yoichi Saotome</b>, the kind archer of the Shinoa Squad.", "role": "Silent sniper", "diff": 1, "skills": ["Perception", "Stealth"], "tag": "A bow that shoots moonlight.", "kind": "cu", "feats": [{"lv": 1, "name": "Homing Arrow", "text": "Once per turn, one arrow bends around things in the way. It ignores half and three-quarters <b>cover</b>.", "boost": "It also deals <b>+1d8 + your WIS modifier</b> force damage."}, {"lv": 3, "name": "Moon Eyes", "text": "You see in the dark up to <b>60 feet</b>, and shooting past your normal range has no disadvantage.", "boost": ""}, {"lv": 6, "name": "Moonlight Rain", "text": "<b>Action, uses = proficiency bonus per long rest.</b> Arrows fall in a 15-foot radius within 150 feet. DEX save: <b>3d8 piercing</b>, half on a success. 5d8 at 11th level, 7d8 at 17th.", "boost": "The radius is <b>30 feet</b>."}, {"lv": 9, "name": "Unseen Archer", "text": "You can <b>hide</b> as a bonus action, and you have advantage on Stealth checks.", "boost": ""}, {"lv": 11, "name": "Possession: Full Moon", "text": "You make <b>one extra attack</b> when you take the Attack action, and Homing Arrow works on <b>every</b> arrow.", "boost": ""}, {"lv": 14, "name": "Twin Moon", "text": "Once per turn, an arrow can split and also hit a <b>second creature</b> within 10 feet of the first. Use the same attack roll.", "boost": ""}, {"lv": 17, "name": "Moonbeam", "text": "<b>Once per long rest, action.</b> A giant arrow of light flies in a 120-foot line, 5 feet wide. DEX save: <b>10d10 force</b>, half on a success.", "boost": "<b>15d10</b> instead."}]}, {"key": "g_byakko", "name": "Byakkomaru", "meaning": "White Tiger", "color": "#5b93bd", "type": "Manifestation type", "weapon": "Rifle", "stats": "1d10 piercing · range 200/800, two-handed, loud, no ammo", "die": "1d10", "hit": "DEX", "demon": "INT", "note": "Used by <b>Shinya Hīragi</b>, Major General and Guren's old friend.", "role": "Hunter with delayed attacks", "diff": 2, "skills": ["Perception", "Persuasion"], "tag": "A rifle whose bullets turn into white tigers.", "kind": "cu", "feats": [{"lv": 1, "name": "Tiger Shot", "text": "Once per turn when you hit, a white tiger hunts the target and pounces at the <b>start of your next turn</b>. DEX save: <b>1d10 + INT</b> piercing and prone on a fail, half on a success. 2d10 at 17th level.", "boost": "It also pounces on every creature within <b>10 feet</b> of the target. Allies get advantage and take nothing if they succeed."}, {"lv": 3, "name": "Hunter's Nose", "text": "You always know where a creature your tiger is hunting is, even if it hides or turns invisible.", "boost": ""}, {"lv": 6, "name": "Tiger Hunt", "text": "When the tiger pounces, your rifle attacks have <b>advantage</b> against every creature it damaged, until the end of that turn.", "boost": ""}, {"lv": 9, "name": "Pack Hunt", "text": "You can use Tiger Shot on <b>two different hits</b> each turn.", "boost": ""}, {"lv": 11, "name": "Possession: Tiger King", "text": "A white tiger fights beside you. As a <b>bonus action</b> it attacks one creature within 30 feet of you: your attack bonus, <b>1d10 + INT</b> piercing.", "boost": ""}, {"lv": 14, "name": "Hunter's Pride", "text": "When a creature you can see drops to 0 HP, you can use your reaction to make <b>one rifle attack</b>.", "boost": ""}, {"lv": 17, "name": "Tiger Stampede", "text": "<b>Once per long rest, action.</b> A pack of tigers charges in a 60-foot line, 10 feet wide. DEX save: <b>10d10 piercing</b> and prone on a fail, half on a success.", "boost": "<b>14d10</b> instead."}]}], "houses": [{"key": "h_krul", "name": "House of Krul", "meaning": "The Queen's Blood", "color": "#c8325a", "type": "Vampire House", "weapon": "Vampire sword", "stats": "1d8 slashing · finesse, versatile (1d10)", "die": "1d8", "hit": "STR or DEX", "demon": "CON", "note": "Your blood comes from <b>Krul Tepes</b>, Third Progenitor and queen of the vampires in Japan. She turned Mikaela Hyakuya.", "role": "Fast duelist with blood blades", "diff": 2, "skills": ["Persuasion", "Insight"], "tag": "", "kind": "vamp", "feats": [{"lv": 1, "name": "Crimson Edge", "text": "<b>Bonus action. Pay HP: half your level.</b> For 1 minute your sword drips with blood: your hits deal <b>+1d8 necrotic</b> (2d8 at 11th level, 3d8 at 17th).", "boost": "It costs <b>no HP</b>."}, {"lv": 3, "name": "Queen's Pride", "text": "You can't be <b>charmed</b> or <b>frightened</b>, and you add your CON modifier to initiative.", "boost": ""}, {"lv": 6, "name": "Blood Lance", "text": "<b>Action, proficiency bonus times per long rest. Pay HP: your level.</b> A spear of blood flies in a 60-foot line, 5 feet wide. DEX save: <b>4d8 necrotic</b>, half on a success. 6d8 at 11th level, 8d8 at 17th.", "boost": "The line is <b>120 feet</b> long."}, {"lv": 9, "name": "Flash of Red", "text": "Once per turn when you use Vampire Speed, you can make <b>one attack</b> as part of it.", "boost": ""}, {"lv": 11, "name": "Awakening: Crimson Queen", "text": "While Awakened, you make <b>one extra attack</b> when you take the Attack action, and Crimson Edge is always on.", "boost": ""}, {"lv": 14, "name": "Blood Bond", "text": "<b>Reaction. Pay HP: half your level.</b> When an ally within 30 feet is hit, you appear next to them and take the hit <b>instead</b>.", "boost": "You take only <b>half</b> the damage."}, {"lv": 17, "name": "Queen of Blood", "text": "<b>Once per long rest, action.</b> Blades of blood fill a 30-foot radius around you. Each enemy makes a CON save: <b>10d8 necrotic</b>, half on a success.", "boost": "<b>14d8</b> instead."}]}, {"key": "h_ferid", "name": "House of Ferid", "meaning": "The Cruel Game", "color": "#7f76b8", "type": "Vampire House", "weapon": "Vampire sword", "stats": "1d8 slashing · finesse, versatile (1d10)", "die": "1d8", "hit": "DEX", "demon": "CON", "note": "Your blood comes from <b>Ferid Bathory</b>, Seventh Progenitor, who loves games, secrets and other people's pain. He turned Crowley.", "role": "Trickster who is hard to hit", "diff": 3, "skills": ["Deception", "Performance"], "tag": "", "kind": "vamp", "feats": [{"lv": 1, "name": "Cruel Game", "text": "<b>Bonus action. Pay HP: half your level.</b> Choose a creature within 30 feet. This turn your attacks against it have <b>advantage</b> and deal <b>+1d6</b> (2d6 at 11th level, 3d6 at 17th). If you hit it, it has <b>disadvantage</b> on its next attack.", "boost": "It also can't take <b>reactions</b> until its next turn."}, {"lv": 3, "name": "Silver Tongue", "text": "You are hard to read: Insight checks against you have disadvantage, and you have advantage on Deception checks.", "boost": ""}, {"lv": 6, "name": "Mirror Step", "text": "<b>Reaction. Pay HP: half your level.</b> When a creature attacks you, you blur away: the attack has <b>disadvantage</b> and you move 10 feet without opportunity attacks.", "boost": "If it misses, you make <b>one attack</b> against it."}, {"lv": 9, "name": "Cat and Mouse", "text": "Opportunity attacks against you have disadvantage. When a creature misses you with a melee attack, you can use your reaction to <b>attack it</b>.", "boost": ""}, {"lv": 11, "name": "Awakening: Grinning Noble", "text": "While Awakened, Cruel Game costs <b>no HP</b>, and you make <b>one extra attack</b> when you take the Attack action.", "boost": ""}, {"lv": 14, "name": "Puppet Strings", "text": "<b>Action. Pay HP: your level.</b> A creature within 30 feet makes a WIS save. On a fail, it uses its reaction to make <b>one attack</b> against a creature you choose.", "boost": "It also moves up to half its speed where you want first."}, {"lv": 17, "name": "Seventh Progenitor's Game", "text": "<b>Once per long rest, action.</b> Up to three creatures within 60 feet make a WIS save or are <b>charmed</b> by you for 1 minute. They repeat the save at the end of each of their turns.", "boost": "They have <b>disadvantage</b> on the first save."}]}, {"key": "h_crowley", "name": "House of Crowley", "meaning": "The Knight's Strength", "color": "#b4532f", "type": "Vampire House", "weapon": "Vampire greatsword", "stats": "2d6 slashing · heavy, two-handed", "die": "2d6", "hit": "STR", "demon": "CON", "note": "Your blood comes from <b>Crowley Eusford</b>, Thirteenth Progenitor. Once a human knight, now calm, polite and frighteningly strong.", "role": "Tank and big hits", "diff": 1, "skills": ["Athletics", "Intimidation"], "tag": "", "kind": "vamp", "feats": [{"lv": 1, "name": "Crushing Blow", "text": "Once per turn when you hit, you can <b>pay HP: half your level</b> to deal <b>+1d8</b> damage and push the target 10 feet.", "boost": "The target is also knocked <b>prone</b>."}, {"lv": 3, "name": "Thick Blood", "text": "Once per turn when you take damage, reduce it by your <b>CON modifier</b>.", "boost": ""}, {"lv": 6, "name": "Shockwave", "text": "<b>Action, proficiency bonus times per long rest. Pay HP: your level.</b> You slam the ground. Each creature within 10 feet makes a STR save: <b>4d8 bludgeoning</b> and prone on a fail, half on a success. 6d8 at 11th level, 8d8 at 17th.", "boost": "Creatures that fail are also pushed <b>15 feet</b>."}, {"lv": 9, "name": "Unshaken", "text": "You can't be knocked prone or pushed, and you have advantage on STR saves.", "boost": ""}, {"lv": 11, "name": "Awakening: Thirteenth's Might", "text": "While Awakened, you get <b>+2 AC</b>, and once per turn when you hit, you deal <b>+1d10</b> damage.", "boost": ""}, {"lv": 14, "name": "Guardian Knight", "text": "<b>Reaction:</b> when a creature within 5 feet of you is hit, the hit goes to <b>you</b> instead.", "boost": "You also make <b>one attack</b> against the attacker."}, {"lv": 17, "name": "Earth Breaker", "text": "<b>Once per long rest, action.</b> You split the ground in a 30-foot radius around you. Each enemy makes a STR save: <b>10d10 bludgeoning</b> and prone on a fail, half on a success.", "boost": "<b>12d10</b> instead."}]}, {"key": "h_urd", "name": "House of Urd", "meaning": "The Sovereign's Will", "color": "#3d6ea6", "type": "Vampire House", "weapon": "Vampire sword", "stats": "1d8 slashing · finesse, versatile (1d10)", "die": "1d8", "hit": "STR or DEX", "demon": "CON", "note": "Your blood comes from <b>Urd Geales</b>, Second Progenitor, who rules the vampires of Russia. Cold, ancient and very powerful.", "role": "Blood chains and area control", "diff": 2, "skills": ["History", "Perception"], "tag": "", "kind": "vamp", "feats": [{"lv": 1, "name": "Blood Chains", "text": "<b>Bonus action. Pay HP: half your level.</b> Chains of blood grab a creature within 30 feet. STR save: on a fail it takes <b>1d8 necrotic</b> and is <b>restrained</b> until the start of your next turn.", "boost": "Range <b>60 feet</b>, and you can grab <b>two</b> creatures."}, {"lv": 3, "name": "Ancient Senses", "text": "You see in the dark up to <b>120 feet</b>, and you can smell blood: you know where every living creature within 30 feet is.", "boost": ""}, {"lv": 6, "name": "Crimson Rain", "text": "<b>Action, proficiency bonus times per long rest. Pay HP: your level.</b> Blood rains in a 20-foot radius within 90 feet. DEX save: <b>4d8 necrotic</b>, half on a success. 6d8 at 11th level, 8d8 at 17th.", "boost": "The area is <b>difficult terrain</b> for enemies until your next turn."}, {"lv": 9, "name": "Sovereign's Will", "text": "Once per turn when a creature fails a save against your Blood DC, you get back <b>one spent Hit Die</b>.", "boost": ""}, {"lv": 11, "name": "Awakening: Blood Sovereign", "text": "While Awakened, Blood Chains costs <b>no HP</b>, and creatures have <b>disadvantage</b> on its save.", "boost": ""}, {"lv": 14, "name": "Kneel", "text": "<b>Action, once per short rest.</b> Each enemy within 30 feet makes a STR save or is knocked <b>prone</b> and can't stand up until the end of its next turn.", "boost": "They also take <b>4d8 necrotic</b> (half on a success)."}, {"lv": 17, "name": "Second Progenitor", "text": "<b>Once per long rest, action.</b> A sea of blood covers a 40-foot radius within 120 feet. Each enemy makes a CON save: <b>10d8 necrotic</b> and restrained until your next turn on a fail, half on a success.", "boost": "<b>14d8</b> instead."}]}], "pers": [{"key": "p_firebrand", "name": "Firebrand", "like": "Yūichirō", "color": "#b5172f", "text": "You run in first and think later. You would burn the world down for your family.", "boost": "WIS", "skills": ["Athletics", "Intimidation", "Perception", "Survival", "Acrobatics"]}, {"key": "p_trickster", "name": "Trickster", "like": "Shinoa", "color": "#8a55cc", "text": "You smile, you tease, you never show what you really feel. Nobody reads you first.", "boost": "CHA", "skills": ["Deception", "Insight", "Sleight of Hand", "Stealth", "Performance"]}, {"key": "p_paragon", "name": "Paragon", "like": "Mitsuba", "color": "#d0632a", "text": "You follow the rules, you work harder than anyone, and you hate to lose.", "boost": "INT", "skills": ["History", "Athletics", "Persuasion", "Insight", "Intimidation"]}, {"key": "p_saint", "name": "Saint", "like": "Yoichi", "color": "#2f9461", "text": "You are gentle and kind, even here. But you have not forgotten who you lost.", "boost": "WIS", "skills": ["Medicine", "Insight", "Animal Handling", "Persuasion", "Perception"]}, {"key": "p_mastermind", "name": "Mastermind", "like": "Kimizuki", "color": "#c23c7c", "text": "Grumpy, smart and always planning. You are fighting for someone you must save.", "boost": "INT", "skills": ["Investigation", "Medicine", "Nature", "Demon Lore", "History"]}, {"key": "p_renegade", "name": "Renegade", "like": "Guren", "color": "#4a55b8", "text": "You look lazy. You are not. You keep secrets and break rules to protect your people.", "boost": "INT", "skills": ["Deception", "Insight", "Demon Lore", "Intimidation", "Stealth"]}, {"key": "p_wildcard", "name": "Wildcard", "like": "Shinya", "color": "#5b93bd", "text": "Easygoing and charming. You joke through the worst days, and nobody sees you coming.", "boost": "CHA", "skills": ["Persuasion", "Performance", "Sleight of Hand", "Acrobatics", "Perception"]}, {"key": "p_tyrant", "name": "Tyrant", "like": "Kureto", "color": "#b38600", "text": "Cold, proud and in control. You win, whatever it costs, and you expect others to obey.", "boost": "CHA", "skills": ["Intimidation", "Persuasion", "History", "Insight", "Athletics"]}], "skills": [{"name": "Acrobatics", "ab": "DEX"}, {"name": "Animal Handling", "ab": "WIS"}, {"name": "Athletics", "ab": "STR"}, {"name": "Deception", "ab": "CHA"}, {"name": "Demon Lore", "ab": "INT"}, {"name": "History", "ab": "INT"}, {"name": "Insight", "ab": "WIS"}, {"name": "Intimidation", "ab": "CHA"}, {"name": "Investigation", "ab": "INT"}, {"name": "Medicine", "ab": "WIS"}, {"name": "Nature", "ab": "INT"}, {"name": "Perception", "ab": "WIS"}, {"name": "Performance", "ab": "CHA"}, {"name": "Persuasion", "ab": "CHA"}, {"name": "Religion", "ab": "INT"}, {"name": "Sleight of Hand", "ab": "DEX"}, {"name": "Stealth", "ab": "DEX"}, {"name": "Survival", "ab": "WIS"}], "cuFeats": [{"lv": 1, "name": "Cursed Gear", "text": "Your demon weapon (subclass). It gives you your weapon, 2 skills and a feature at levels 1, 3, 6, 9, 11, 14 and 17."}, {"lv": 1, "name": "Demon Pills", "text": "Like a barbarian's rage. <b>Bonus action</b>, lasts 1 minute: your hits deal +pill damage and your powers are <b>Boosted</b>. A second pill while one is active is an <b>Overdose</b>: +2 more damage, but a Control save every turn (DC 10, then +2 each turn)."}, {"lv": 2, "name": "Demon Step", "text": "<b>Bonus action.</b> Move up to your speed in a blur. This movement doesn't trigger opportunity attacks."}, {"lv": 5, "name": "Extra Attack", "text": "When you take the Attack action, you attack <b>twice</b>."}, {"lv": 7, "name": "Iron Will", "text": "Once per long rest, when you fail a Control save, you can succeed instead."}, {"lv": 10, "name": "Hold the Line", "text": "<b>Bonus action</b>, once per short or long rest: regain 1d10 + your level HP."}, {"lv": 11, "name": "Demon Possession", "text": "<b>Bonus action, once per long rest, no pill needed.</b> 1 minute: all powers Boosted, +10 ft speed, resistance to bludgeoning, piercing and slashing, and your weapon's Possession feature. Control save at the start of each turn (DC 10, then +2), with advantage if a pill is active."}, {"lv": 13, "name": "Demon Guard", "text": "<b>Reaction:</b> when an attack hits you, reduce the damage by 1d10 + your level. Uses: proficiency bonus per long rest."}, {"lv": 15, "name": "Master Soldier", "text": "When you take the Attack action, you attack <b>three times</b>."}, {"lv": 18, "name": "Unbreakable Will", "text": "Iron Will twice per long rest, and you can't be charmed."}, {"lv": 20, "name": "True Contract", "text": "Demon Possession twice per long rest, and you can't become Lost while Possessed."}], "vFeats": [{"lv": 1, "name": "House", "text": "The vampire whose blood turned you (subclass). 2 skills and a feature at levels 1, 3, 6, 9, 11, 14 and 17."}, {"lv": 1, "name": "Blood Frenzy", "text": "Like a Demon Pill: <b>bonus action</b>, 1 minute, +Frenzy damage, and your House powers are <b>Boosted</b>."}, {"lv": 1, "name": "Pay HP", "text": "Many powers cost HP (\"half your level\", \"your level\"). It is not damage, and you can never pay below 1 HP."}, {"lv": 1, "name": "Blood Mend", "text": "<b>Bonus action:</b> spend one Hit Die and regain HP equal to the roll + your CON modifier, even in a fight."}, {"lv": 1, "name": "Vampire Body and Rest", "text": "Normal weapons deal you half damage. Dark vision 60 ft. Short rest: Hit Dice heal the maximum. Long rest: get back all Hit Dice."}, {"lv": 2, "name": "Vampire Speed", "text": "<b>Bonus action.</b> Move up to your speed without opportunity attacks."}, {"lv": 5, "name": "Extra Attack", "text": "When you take the Attack action, you attack <b>twice</b>."}, {"lv": 7, "name": "Battle Feast", "text": "Once per turn when you hit, you can spend one Hit Die and heal (roll + CON). No action needed."}, {"lv": 10, "name": "Unkillable", "text": "Once per long rest, when you drop to 0 HP, you drop to 1 HP instead."}, {"lv": 11, "name": "Noble Awakening", "text": "<b>Bonus action, once per long rest.</b> 1 minute: House powers Boosted, +10 ft speed, resistance to bludgeoning, piercing and slashing, and your House's Awakening feature. Each turn: pay HP = half your level."}, {"lv": 13, "name": "Endless Blood", "text": "Hit Dice you spend during a fight heal the maximum."}, {"lv": 15, "name": "Master Fighter", "text": "When you take the Attack action, you attack <b>three times</b>."}, {"lv": 18, "name": "Noble Blood", "text": "Every Pay HP cost is halved."}, {"lv": 20, "name": "Progenitor's Blood", "text": "Awaken twice per long rest, and while Awakened your powers cost no HP."}]};
+const AB=['STR','DEX','CON','INT','WIS','CHA'];
+const ABN={STR:'Strength',DEX:'Dexterity',CON:'Constitution',INT:'Intelligence',WIS:'Wisdom',CHA:'Charisma'};
+const STD=[15,14,13,12,10,8];
+const COST={8:0,9:1,10:2,11:3,12:4,13:5,14:7,15:9};
+const ASI_LV=[4,8,12,16,19];
+const $=id=>document.getElementById(id);
+const mod=s=>Math.floor((s-10)/2);
+const sg=n=>(n>=0?'+':'')+n;
+function light(hex,t){const n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;const m=v=>Math.round(v+(255-v)*t);return `rgb(${m(r)},${m(g)},${m(b)})`}
+function dark(hex,t){const n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;const m=(v,bg)=>Math.round(v*t+bg*(1-t));return `rgb(${m(r,12)},${m(g,11)},${m(b,14)})`}
+
+function fresh(){return {name:'',cls:'cu',lvl:1,arm:'vest',sub:'g_asura',pers:'p_firebrand',sk:[],method:'standard',
+  assign:{STR:15,DEX:12,CON:13,INT:8,WIS:14,CHA:10},pool:STD.slice(),point:{STR:8,DEX:8,CON:8,INT:8,WIS:8,CHA:8},asi:{}}}
+let S=fresh();
+
+function subs(){return S.cls==='cu'?DATA.gear:DATA.houses}
+function sub(){return subs().find(g=>g.key===S.sub)||subs()[0]}
+function pers(){return DATA.pers.find(p=>p.key===S.pers)}
+function hitStat(sc){const g=sub();if(g.hit==='STR or DEX')return sc.STR>=sc.DEX?'STR':'DEX';return g.hit}
+function base(){return S.method==='point'?S.point:S.assign}
 function scores(){
-  var r={}; AB.forEach(function(a){ r[a]=baseScore(a); });
-  var n=S.step>=12?3:(S.step>=8?2:(S.step>=4?1:0));
-  for(var k=0;k<n;k++){ var x=S.asi[k]; if(!x.a) continue; if(x.b&&x.b!==x.a){ r[x.a]=Math.min(20,r[x.a]+1); r[x.b]=Math.min(20,r[x.b]+1); } else { r[x.a]=Math.min(20,r[x.a]+2); } }
-  var pp=P(); if(pp){ r[pp.focus]=Math.min(20,r[pp.focus]+boons()); }
-  return r;
+  const b=base(),p=pers(),sc={};
+  AB.forEach(a=>{let v=b[a]+(p.boost===a?2:0);sc[a]=Math.min(17,v)});
+  ASI_LV.filter(l=>l<=S.lvl).forEach(l=>{const c=S.asi[l]||{};['a','b'].forEach(k=>{if(c[k])sc[c[k]]=Math.min(20,sc[c[k]]+1)})});
+  return sc}
+function prof(){return 2+Math.floor((S.lvl-1)/4)}
+function pills(){return 2+(S.lvl>=5)+(S.lvl>=11)+(S.lvl>=17)}
+function pdmg(){return 2+(S.lvl>=9)+(S.lvl>=16)}
+function subSkills(){return sub().skills}
+function armorList(){return S.cls==='cu'?[['uniform','Army uniform (light): 11 + DEX'],['vest','Combat vest (medium): 13 + DEX, max +2'],['coat','Armored coat (medium): 14 + DEX, max +2'],['none','No armor: 10 + DEX']]
+  :[['uniform','Army uniform (light): 11 + DEX'],['none','No armor: 10 + DEX']]}
+function ac(sc){const d=mod(sc.DEX);return {uniform:11+d,vest:13+Math.min(2,d),coat:14+Math.min(2,d),none:10+d}[S.arm]}
+
+/* ---------- controls ---------- */
+function buildStatic(){
+  $('lvl').innerHTML=Array.from({length:20},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join('');
 }
-function boons(){ return [3,6,9,12].filter(function(l){return l<=S.step;}).length; }
-function spent(){ var t=0; AB.forEach(function(a){ t+=COST[S.buy[a]]; }); return t; }
-function prune(){
-  var p=P(); var K=L.KNOWN[S.step-1], mt=L.SLOTS[S.step-1].length;
-  S.techs=S.techs.filter(function(t){ return +t.split(':')[0]<=mt; }).slice(0,K);
-  if(p){ var c=chooseInfo(p); S.ps=S.ps.filter(function(s){return c.list.indexOf(s)>=0;}).slice(0,c.n); }
+function renderControls(){
+  const cu=S.cls==='cu';
+  document.documentElement.style.setProperty('--acc',sub().color);
+  document.documentElement.style.setProperty('--acc2',light(sub().color,.45));
+  document.documentElement.style.setProperty('--cbg',dark(sub().color,.28));
+  $('name').value=S.name;$('cls').value=S.cls;$('lvl').value=S.lvl;
+  $('clsnote').innerHTML=cu?'The main class of the game.':'An <b>optional</b> class: ask your GM first. Rules in the <a href="Seraph_of_the_End_Vampire_Class.pdf">Vampire book</a>.';
+  const al=armorList();if(!al.find(a=>a[0]===S.arm))S.arm='uniform';
+  $('arm').innerHTML=al.map(a=>`<option value="${a[0]}">${a[1]}</option>`).join('');$('arm').value=S.arm;
+  $('subtitle').textContent=cu?'2. Cursed Gear':'2. House';
+  $('subpick').innerHTML=subs().map(g=>`<div class="choice ${g.key===S.sub?'on':''}" data-k="${g.key}" style="--c:${g.color};--cbg:${dark(g.color,.22)}">
+    <img src="icons/${g.key}.svg" alt=""><div class="n">${g.name}</div><div class="s">${g.weapon} · Hit ${g.hit} · Powers ${g.demon}</div></div>`).join('');
+  const g=sub();$('subinfo').innerHTML=`${g.note}<br><b>Role:</b> ${g.role}. <b>Skills:</b> ${g.skills.join(' and ')}.`;
+  $('perspick').innerHTML=DATA.pers.map(p=>`<div class="choice ${p.key===S.pers?'on':''}" data-p="${p.key}" style="--c:${p.color};--cbg:${dark(p.color,.22)}">
+    <div class="n" style="padding-right:0">${p.name}</div><div class="s" style="padding-right:0">Like ${p.like} · +2 ${p.boost}</div></div>`).join('');
+  const p=pers(),ss=subSkills();S.sk=S.sk.filter(s=>p.skills.includes(s)&&!ss.includes(s)).slice(0,2);
+  $('skpick').innerHTML=p.skills.map(s=>{const lock=ss.includes(s),on=S.sk.includes(s);return `<div class="tile pick ${on?'on':''} ${lock?'dis':''}" data-s="${s}">${s}${lock?' <small>(weapon)</small>':''}</div>`}).join('');
+  $('skinfo').textContent=`${S.sk.length}/2 picked.`+(p.skills.some(s=>ss.includes(s))?' A skill your subclass already gives you is greyed out.':'');
+  document.querySelectorAll('#method .b').forEach(b=>b.classList.toggle('on',b.dataset.m===(S.method==='point'?'point':S.method==='roll'?'roll':'standard')));
+  renderAbil();renderASI();
 }
-function sel(id,opts,val,extra){
-  return '<select id="'+id+'" '+(extra||'')+'>'+opts.map(function(o){ return '<option value="'+esc(o[0])+'"'+(String(o[0])===String(val)?' selected':'')+(o[2]?' disabled':'')+'>'+esc(o[1])+'</option>'; }).join('')+'</select>';
-}
-function pcards(){
-  var gs=curGroup(); if(!gs) return '<p class="small">Choose a Group first.</p>';
-  var g=L.groups.filter(function(x){return x.slug===gs;})[0];
-  return g.keys.map(function(k){ var q=byKey(k), on=S.path===k;
-    return '<div class="pk'+(on?' on':'')+'" data-pk="'+k+'" style="--s:'+(on?q.color:'#3a3a46')+'"><b>'+esc(q.name)+'</b><small>'+esc(q.pathway)+' Pathway</small><span>'+esc(q.tag)+'</span></div>'; }).join('');
-}
-function form(){
-  var p=P(), h='';
-  h+='<div class="step panel"><h2>1. Who are you?</h2><label for="nm">Character name</label><input type="text" id="nm" value="'+esc(S.name)+'" placeholder="Your name for them">'+
-   '<label for="pers">Persona</label><input type="text" id="pers" value="'+esc(S.persona)+'" placeholder="The normal-life identity you act in front of others">'+
-   '<label for="stp">Level</label>'+sel('stp',Array.from({length:15},function(_,i){return [i+1,String(i+1)];}),S.step)+'<label style="display:none"></label>'+
-   '<p class="small">New games usually start at level 1 (Sequence 9). You advance to a new Sequence at levels 3, 6, 9 and 12. Ask your GM if you are joining later.</p></div>';
-  // pathway
-  var gs=curGroup();
-  var gsel='<select id="grp"><option value="">Choose a Group...</option>'+L.groups.map(function(g){return '<option value="'+g.slug+'"'+(gs===g.slug?' selected':'')+'>'+esc(g.name)+'</option>';}).join('')+'</select>';
-  var og='<select id="path"'+(gs?'':' disabled')+'><option value="">'+(gs?'Choose a Pathway...':'Choose a Group first')+'</option>';
-  if(gs){ L.groups.filter(function(g){return g.slug===gs;})[0].keys.forEach(function(k){var q=byKey(k); og+='<option value="'+k+'"'+(S.path===k?' selected':'')+'>'+esc(q.name)+' ('+esc(q.pathway)+')</option>'; }); }
-  og+='</select>';
-  h+='<div class="step panel"><h2>2. Class: Group and Pathway</h2><label>Group</label>'+gsel+(gs?buffCard(groupBySlug(gs),groupBySlug(gs).color):'')+'<label>Pathway</label>'+pcards()+'<label>Subclass (from level 3)</label>'+subpick();
-  if(p){ h+='<div class="card" style="--c:'+p.color+';border-left:6px solid '+p.color+'"><h3>'+esc(p.name)+' <span class="small">'+esc(p.group)+'</span></h3><p>'+esc(p.role)+'. d'+p.hd+' hit die. Focus '+p.focus+'.</p><p class="small">'+esc(p.tag)+'</p><p><a href="pathways.html#'+p.key+'" target="_blank">Read the full Pathway</a></p></div>';
+function renderAbil(){
+  const sc=scores(),hs=hitStat(sc),ds=sub().demon,p=pers();
+  if(S.method==='point'){
+    const used=AB.reduce((t,a)=>t+COST[S.point[a]],0);
+    $('pts').innerHTML=`Points left: <b>${27-used}</b> of 27`;
+    $('abil').innerHTML=AB.map(a=>`<div class="ab"><div class="h"><span>${ABN[a]} ${a===hs?'<span class="mark">★</span>':''}${a===ds?'<span class="mark">◆</span>':''}</span><span>${p.boost===a?'+2 boost':''}</span></div>
+      <div class="v"><button class="b" data-pb="${a}" data-d="-1">−</button><span>${S.point[a]}</span><button class="b" data-pb="${a}" data-d="1">+</button><span class="tot">${sc[a]} <small>(${sg(mod(sc[a]))})</small></span></div></div>`).join('');
+  } else {
+    $('pts').innerHTML=S.method==='roll'?`Your rolls: <b>${S.pool.join(', ')}</b> <button class="b" id="reroll">Roll again</button>`:'Standard numbers: 15, 14, 13, 12, 10, 8';
+    $('abil').innerHTML=AB.map(a=>`<div class="ab"><div class="h"><span>${ABN[a]} ${a===hs?'<span class="mark">★</span>':''}${a===ds?'<span class="mark">◆</span>':''}</span><span>${p.boost===a?'+2 boost':''}</span></div>
+      <div class="v"><select data-as="${a}">${S.pool.map((v,i)=>`<option value="${i}">${v}</option>`).join('')}</select><span class="tot">${sc[a]} <small>(${sg(mod(sc[a]))})</small></span></div></div>`).join('');
+    if(!S.poolIdx||AB.some(a=>S.poolIdx[a]===undefined)){S.poolIdx={};const used=new Set();AB.forEach(a=>{let i=S.pool.findIndex((v,j)=>v===S.assign[a]&&!used.has(j));if(i<0)i=S.pool.findIndex((v,j)=>!used.has(j));used.add(i);S.poolIdx[a]=i;S.assign[a]=S.pool[i]})}
+    AB.forEach(a=>{document.querySelector(`select[data-as="${a}"]`).value=S.poolIdx[a]});
   }
-  h+='</div>';
-  // abilities
-  var best=p?priority(p):null;
-  h+='<div class="step panel"><h2><span class="num">3</span>Ability scores</h2><div class="chips">'+[['array','Standard array'],['buy','Point buy'],['roll','Roll dice']].map(function(m){return '<button class="chip'+(S.method===m[0]?' on':'')+'" data-m="'+m[0]+'">'+m[1]+'</button>';}).join('')+'</div>';
-  if(p) h+='<p class="small">&#9733; best stat for this Pathway, &#9670; second best. Wisdom sets your Insanity Limit, so everyone wants some.</p><button class="go alt" id="rec">Recommended build</button>'; else h+='<p class="small">Pick a Pathway to see the best stats.</p>';
-  if(S.method==='roll'){ h+='<p>Rolled: <b>'+(S.rolled.length?S.rolled.join(', '):'nothing yet')+'</b></p><button class="go" id="rollb">'+(S.rolled.length?'Roll again':'Roll 4d6, drop the lowest, six times')+'</button>'; }
-  if(S.method==='buy') h+='<p>Points left: <b>'+(27-spent())+'</b> of 27. Scores go from 8 to 15.</p>';
-  var sc=scores();
-  AB.forEach(function(a){
-    var star=best?(a===best[0]?' &#9733;':(a===best[1]?' &#9670;':'')):'';
-    var ctrl;
-    if(S.method==='buy') ctrl='<div class="pmw"><button class="pm" data-ab="'+a+'" data-d="-1">&minus;</button><span>'+S.buy[a]+'</span><button class="pm" data-ab="'+a+'" data-d="1">+</button></div>';
-    else { var pl=pool(); var used={}; AB.forEach(function(o){ if(o!==a&&S.assign[o]!=null) used[S.assign[o]]=1; });
-      ctrl=sel('as_'+a,[['','--']].concat(pl.map(function(v,i){return [i,String(v),used[i]];})),S.assign[a]!=null?S.assign[a]:''); }
-    h+='<div class="ab"><div class="n">'+a+star+'</div><div>'+ctrl+'</div><div class="m">'+(sc[a]!==baseScore(a)?sc[a]+' ':'')+SIGN(MOD(sc[a]))+'</div></div>';
-  });
-  h+='<p class="small">The number on the right is your final modifier'+(S.step>=4?' (with Ability Score Improvements)':'')+'.</p>';
-  var nasi=S.step>=12?3:(S.step>=8?2:(S.step>=4?1:0));
-  if(nasi){ h+='<h3>Ability Score Improvements</h3><p class="small">One at levels 4, 8 and 12. Pick one ability for +2, or two different abilities for +1 each. Maximum 20.</p>';
-    for(var k=0;k<nasi;k++){ var ao=[['','--']].concat(AB.map(function(a){return [a,a];})); h+='<div class="row"><b>Level '+[4,8,12][k]+'</b><div style="flex:1">'+sel('asa'+k,ao,S.asi[k].a)+'</div><div style="flex:1">'+sel('asb'+k,[['','(none, +2 to first)']].concat(AB.map(function(a){return [a,a];})),S.asi[k].b)+'</div></div>'; } }
-  h+='</div>';
-  // background
-  var bg=L.backgrounds[S.bg];
-  h+='<div class="step panel"><h2><span class="num">4</span>Background</h2>'+sel('bg',L.backgrounds.map(function(b,i){return [i,b.n+' ('+b.w+')'];}),S.bg)+'<div class="card"><b>Skills:</b> '+esc(bg.skills.join(', '))+'<br>'+esc(bg.feature)+'</div></div>';
-  // skills
-  h+='<div class="step panel"><h2><span class="num">5</span>Pathway skills</h2>';
-  if(!p) h+='<p class="small">Pick a Pathway first.</p>'; else { var ci=chooseInfo(p);
-    h+='<p>Choose <b>'+ci.n+'</b> ('+S.ps.length+' chosen). Your Background already gives you '+esc(bg.skills.join(' and '))+'.</p>';
-    ci.list.forEach(function(s){ var on=S.ps.indexOf(s)>=0, dis=!on&&S.ps.length>=ci.n; h+='<label class="chk"><input type="checkbox" data-sk="'+esc(s)+'"'+(on?' checked':'')+(dis?' disabled':'')+'><span>'+esc(s)+(bg.skills.indexOf(s)>=0?' <span class="small">(already from Background)</span>':'')+'</span></label>'; }); }
-  h+='</div>';
-  // techniques
-  var K=L.KNOWN[S.step-1], mt=L.SLOTS[S.step-1].length;
-  h+='<div class="step panel"><h2><span class="num">6</span>Techniques</h2>';
-  if(!p) h+='<p class="small">Pick a Pathway first.</p>'; else {
-    h+='<p>You know <b>'+K+'</b> Techniques at this level ('+S.techs.length+' chosen). Tiers 1 to '+mt+' are open to you. Some features also give you free Techniques; those are in your feature list.</p>';
-    for(var t=1;t<=mt;t++){ h+='<div class="tier" style="--c:'+p.color+'">Tier '+t+'</div>'; p.techs[t].forEach(function(x,i){ var id=t+':'+i, on=S.techs.indexOf(id)>=0, dis=!on&&S.techs.length>=K;
-      h+='<label class="chk"><input type="checkbox" data-t="'+id+'"'+(on?' checked':'')+(dis?' disabled':'')+'><span><b>'+esc(x.n)+'</b> <span class="small">'+esc(x.m)+'</span><br><span class="small">'+esc(x.t)+'</span></span></label>'; }); } }
-  h+='</div>';
-  h+='<div class="step panel"><h2><span class="num">7</span>Weapon</h2>';
-  if(!p) h+='<p class="small">Pick a Pathway first.</p>'; else { var aw=allowedW(p);
-    h+='<p>Choose your main weapon. These are the weapons your Group is trained with. You also start with a revolver. The starting kit lists what else you carry.</p>';
-    aw.forEach(function(w){ var on=S.weapon===w.id; h+='<label class="chk"><input type="radio" name="wp" data-w="'+w.id+'"'+(on?' checked':'')+'><span><b>'+esc(w.n)+'</b> <span class="small">'+esc(w.d)+'</span><br><span class="small">'+esc(w.p)+'</span></span></label>'; }); }
-  h+='</div>';
-  h+='<div class="step panel"><h2><span class="num">8</span>Notes</h2><textarea id="notes" rows="4" placeholder="Gear, contacts, secrets...">'+esc(S.notes)+'</textarea></div>';
-  document.getElementById('form').innerHTML=h;
-  bind();
 }
-function bind(){
-  var $=function(i){return document.getElementById(i);};
-  $('nm').oninput=function(){S.name=this.value;sheet();}; $('pers').oninput=function(){S.persona=this.value;sheet();}; $('notes').oninput=function(){S.notes=this.value;sheet();};
-    $('stp').onchange=function(){ S.step=+this.value; prune(); form(); sheet(); };
-  $('grp').onchange=function(){ S.group=this.value; if(S.path&&groupOf(byKey(S.path)).slug!==S.group){ S.path=''; S.sub=0; S.ps=[]; S.techs=[]; S.weapon=''; } form(); sheet(); };
-  if($('path')) $('path').onchange=function(){ S.path=this.value; S.sub=0; S.ps=[]; S.techs=[]; S.weapon=''; form(); sheet(); };
-  document.querySelectorAll('[data-sub]').forEach(function(e){ e.onclick=function(){ S.sub=+e.dataset.sub; form(); sheet(); }; });
-  document.querySelectorAll('[data-pk]').forEach(function(e){ e.onclick=function(){ S.path=e.dataset.pk; S.sub=0; S.ps=[]; S.techs=[]; S.weapon=''; form(); sheet(); }; });
-  document.querySelectorAll('[data-m]').forEach(function(e){ e.onclick=function(){ S.method=e.dataset.m; S.assign={}; form(); sheet(); }; });
-  var r=$('rollb'); if(r) r.onclick=function(){ var v=[]; for(var i=0;i<6;i++){ var d=[0,0,0,0].map(function(){return 1+Math.floor(Math.random()*6);}).sort(function(a,b){return a-b;}); v.push(d[1]+d[2]+d[3]); } S.rolled=v.sort(function(a,b){return b-a;}); S.assign={}; form(); sheet(); };
-  var rec=$('rec'); if(rec) rec.onclick=function(){ var pr=priority(P()); if(S.method==='buy'){ ARRAY.forEach(function(v,i){S.buy[pr[i]]=v;}); AB.forEach(function(a){ if(pr.indexOf(a)<0||pr.indexOf(a)>5) S.buy[a]=8; }); } else { if(S.method==='roll'&&!S.rolled.length){ alert('Roll the dice first.'); return; } S.assign={}; var pl=pool(); var idx=pl.map(function(v,i){return i;}).sort(function(a,b){return pl[b]-pl[a];}); pr.forEach(function(a,i){ if(idx[i]!=null) S.assign[a]=idx[i]; }); } form(); sheet(); };
-  document.querySelectorAll('[data-ab]').forEach(function(e){ e.onclick=function(){ var a=e.dataset.ab, d=+e.dataset.d, v=S.buy[a]+d; if(v<8||v>15) return; if(d>0 && spent()-COST[S.buy[a]]+COST[v]>27) return; S.buy[a]=v; form(); sheet(); }; });
-  AB.forEach(function(a){ var e=$('as_'+a); if(e) e.onchange=function(){ if(this.value==='') delete S.assign[a]; else S.assign[a]=+this.value; form(); sheet(); }; });
-  for(var k=0;k<3;k++){ (function(k){ var A=$('asa'+k),B=$('asb'+k); if(A) A.onchange=function(){S.asi[k].a=this.value;form();sheet();}; if(B) B.onchange=function(){S.asi[k].b=this.value;form();sheet();}; })(k); }
-  $('bg').onchange=function(){ S.bg=+this.value; form(); sheet(); };
-  document.querySelectorAll('[data-sk]').forEach(function(e){ e.onchange=function(){ var s=e.dataset.sk,i=S.ps.indexOf(s); if(e.checked&&i<0) S.ps.push(s); if(!e.checked&&i>=0) S.ps.splice(i,1); form(); sheet(); }; });
-  document.querySelectorAll('[data-w]').forEach(function(e){ e.onchange=function(){ S.weapon=e.dataset.w; form(); sheet(); }; });
-  document.querySelectorAll('[data-t]').forEach(function(e){ e.onchange=function(){ var s=e.dataset.t,i=S.techs.indexOf(s); if(e.checked&&i<0) S.techs.push(s); if(!e.checked&&i>=0) S.techs.splice(i,1); form(); sheet(); }; });
+function renderASI(){
+  const lv=ASI_LV.filter(l=>l<=S.lvl);$('asipanel').style.display=lv.length?'':'none';
+  $('asi').innerHTML=lv.map(l=>{const c=S.asi[l]||{};const opt=v=>`<option value="">-</option>`+AB.map(a=>`<option ${v===a?'selected':''}>${a}</option>`).join('');
+    return `<div class="asi"><span>Level ${l}</span><select data-asi="${l}" data-k="a">${opt(c.a)}</select><select data-asi="${l}" data-k="b">${opt(c.b)}</select></div>`}).join('');
 }
-function sheet(){
-  var real=P(), p=real||DUMMY, el=document.getElementById('sheet');
-  if(false){ el.innerHTML='<h2>Your character sheet</h2><p>Choose a Pathway and your sheet will appear here.</p>'; document.getElementById('sticky').innerHTML=''; return; }
-  var sc=scores(), pb=L.PB[S.step-1], bg=L.backgrounds[S.bg], G=(curGroup()?groupBySlug(curGroup()):groupOf(p)), br={n:G.buff.name,col:p.color,f:G.buff.steps.map(function(x){return '<b>'+esc(x.n)+'.</b> '+esc(x.t);})};
-  var fm=MOD(sc[p.focus]), conm=MOD(sc.CON);
-  var hp=p.hd+conm; for(var i=2;i<=S.step;i++) hp+=Math.max(1,Math.floor(p.hd/2)+1+conm); hp+=boons()*p.hd;
-  var prof={}; S.ps.forEach(function(s){prof[s]=1;}); bg.skills.forEach(function(s){prof[s]=1;});
-  var ins=10+MOD(sc.WIS)+pb;
-  var sl=L.SLOTS[S.step-1];
-  var h='<div style="--c:'+p.color+'"><div class="small">'+esc(p.group)+' &middot; '+esc(p.pathway)+' Pathway</div><h2 style="margin-top:.1em;color:'+p.color+'">'+esc(S.name||'Unnamed Beyonder')+'</h2>'+
-   '<p><b>'+esc(p.names[SEQIDX(S.step)])+'</b> &middot; Level '+S.step+(S.step>=3&&curSub()?' &middot; <b style="color:'+curSub().col+'">'+esc(curSub().n)+'</b>':'')+' &middot; Sequence '+SEQ_LABEL(S.step)+' &middot; Group buff: <b style="color:'+br.col+'">'+esc(br.n)+'</b>'+(S.persona?'<br>Persona: '+esc(S.persona):'')+'<br>Background: '+esc(bg.n)+'</p>';
-  h+='<div class="stats">'+[['Hit points',hp],['Hit dice',S.step+'d'+p.hd],['Armor Class',10+MOD(sc.DEX)],['Initiative',SIGN(MOD(sc.DEX))],['Speed','30 ft'],['Proficiency',SIGN(pb)],['Insanity Limit',ins],['Technique DC',8+pb+fm],['Technique attack',SIGN(pb+fm)],['Passive Perception',10+MOD(sc.WIS)+(prof.Perception?pb:0)]].map(function(x){return '<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>';}).join('')+'</div>';
-  h+='<h2>Abilities and saves</h2><table><tr><th>Ability</th><th>Score</th><th>Mod</th><th>Save</th></tr>'+AB.map(function(a){ var sp=p.saves.indexOf(a)>=0; return '<tr><td><b>'+a+'</b>'+(a===p.focus?' (Focus)':'')+'</td><td>'+sc[a]+'</td><td>'+SIGN(MOD(sc[a]))+'</td><td>'+SIGN(MOD(sc[a])+(sp?pb:0))+(sp?' &#9679;':'')+'</td></tr>'; }).join('')+'</table>';
-  h+='<h2>Skills</h2><div class="skg">'+SKILLS.map(function(s){ var pr=prof[s[0]]; return '<div class="sk'+(pr?' pr':'')+'"><span>'+(pr?'&#9679; ':'')+s[0]+' <small>('+s[1]+')</small></span><b>'+SIGN(MOD(sc[s[1]])+(pr?pb:0))+'</b></div>'; }).join('')+'</div><p class="small">&#9679; = proficient</p>';
-  h+='<h2>Spirituality slots</h2><div class="stats">'+sl.map(function(n,i){return '<div class="stat"><b>'+n+'</b><span>Tier '+(i+1)+'</span></div>';}).join('')+'</div>';
-  h+='<h2>Play tracker</h2><table><tr><td>Current HP</td><td>______ / '+hp+'</td></tr><tr><td>Insanity</td><td>______ / '+ins+'</td></tr><tr><td>Madness Stage</td><td>0 &#9633; 1 &#9633; 2 &#9633; 3 &#9633; 4 &#9633;</td></tr><tr><td>Scars</td><td></td></tr><tr><td>Acting Mark</td><td>&#9633;</td></tr></table>';
-  h+='<h2>Features</h2>'; var bl={1:'9',3:'8',6:'7',9:'6',12:'5'}, bi={1:0,3:1,6:2,9:3,12:4};
-  for(var s=1;s<=S.step;s++){ h+='<div class="feat"><h4><small>LEVEL '+s+' &middot; SEQ '+SEQ_LABEL(s)+(bi[s]!=null?' &middot; NEW SEQUENCE: '+esc(p.names[bi[s]]).toUpperCase():'')+'</small></h4><p>'+XR(p.feats[s-1])+'</p>'+(bi[s]!=null?'<p style="margin-top:.5rem"><b style="color:'+br.col+'">Group buff ('+bl[s]+'):</b> '+br.f[bi[s]]+'</p>':'')+(subF(s)?'<p style="margin-top:.5rem"><b style="color:'+curSub().col+'">Subclass ('+esc(curSub().n)+'):</b> '+subF(s)+'</p>':'')+(bi[s]!=null&&s>1?'<p class="boon"><b>Sequence Boon:</b> +1 '+p.focus+' (Focus, max 20), +'+p.hd+' hit points, one free tier '+(bi[s]+1)+' Technique, Insanity reset to 0.</p>':'')+'</div>'; }
-  h+='<p class="small">Ability Score Improvements are at levels 4, 8 and 12. Your Gifts are listed below; your features say when each one arrives.</p>';
-  h+='<h2>Group side effect</h2><div class="feat"><h4>'+esc(G.side.n)+'</h4><p>'+esc(G.side.t)+' '+(G.side.note?esc(G.side.note):'')+'</p></div>';
-  var gn=giftCount(p), gl=p.gifts.slice(0,gn); h+='<h2>Gifts</h2>'+gl.map(function(g){return '<div class="feat"><h4>'+esc(g.n)+' <small>INSANITY '+esc(g.c)+'</small></h4><p>'+esc(g.t)+'</p></div>';}).join('')+(gn<p.gifts.length?'<p class="small">'+(p.gifts.length-gn)+' more Gifts unlock as you reach levels 3, 6, 9 and 12.</p>':'');
-  h+='<h2>Techniques</h2>'; if(!S.techs.length) h+='<p class="small">None chosen yet.</p>'; else S.techs.slice().sort().forEach(function(id){ var t=id.split(':'), x=p.techs[t[0]][+t[1]]; h+='<div class="feat"><h4>'+esc(x.n)+' <small>TIER '+t[0]+' &middot; '+esc(x.m)+'</small></h4><p>'+esc(x.t)+'</p></div>'; });
-  var wl=[]; var mw=WEAPONS.filter(function(w){return w.id===S.weapon;})[0]; if(mw) wl.push(mw); wl.push(REVOLVER);
-  h+='<h2>Weapons</h2><table><tr><th>Weapon</th><th>Attack</th><th>Damage</th></tr>'+wl.map(function(w){ var r=wAtk(w,sc,pb); return '<tr><td><b>'+esc(w.n)+'</b><br><span class="small">'+esc(w.p)+'</span></td><td>'+SIGN(r.hit)+'</td><td>'+esc(w.d.split(' ')[0])+(r.dmg?SIGN(r.dmg):'')+' '+esc(w.d.split(' ').slice(1).join(' '))+'</td></tr>'; }).join('')+'</table>'+(mw?'':'<p class="small">No main weapon chosen yet.</p>');
-  h+='<h2>Acting Principle</h2><p>'+esc(p.principle)+'</p><h2>Background feature</h2><p>'+esc(bg.feature)+'</p><h2>Starting kit</h2><p>'+esc(p.gear)+'. '+esc(p.prof)+'.</p>';
-  if(S.notes) h+='<h2>Notes</h2><p>'+esc(S.notes).replace(/\n/g,'<br>')+'</p>';
-  h+='<p class="small">Beyond the Fog v'+L.version+' &middot; made by winterfoxy</p></div>';
-  el.innerHTML=h;
-  var r=document.documentElement.style; r.setProperty('--c',p.color); r.setProperty('--b',p.color); r.setProperty('--d',(S.step>=3&&curSub())?curSub().col:p.color); r.setProperty('--gc',G.color||'#d9ab4a'); r.setProperty('--pc',p.color);
-  document.getElementById('sticky').innerHTML='<b>'+esc(S.name||'Unnamed Beyonder')+'</b><span>Level</span><b>'+S.step+'</b><span>HP</span><b>'+hp+'</b><span>AC</span><b>'+(10+MOD(sc.DEX))+'</b><span>Insanity limit</span><b>'+ins+'</b><span>Technique DC</span><b>'+(8+pb+fm)+'</b>';
+
+/* ---------- sheet ---------- */
+function render(){
+  const cu=S.cls==='cu',g=sub(),p=pers(),sc=scores(),pb=prof(),hs=hitStat(sc),ds=g.demon;
+  const hd=cu?10:12,avg=cu?6:7,con=mod(sc.CON);
+  const hp=hd+con+(S.lvl-1)*(avg+con);
+  const atk=pb+mod(sc[hs]),dc=8+pb+mod(sc[ds]);
+  let init=mod(sc.DEX);if(S.sub==='h_krul'&&S.lvl>=3)init+=con;
+  const A=ac(sc),wm=mod(sc[hs]);
+  const vers=/versatile \((\d+d\d+)\)/.exec(g.stats);
+  const dmg=`${g.die}${sg(wm)}`+(g.key==='g_kiseki'?' each':'');
+  const dmg2=(vers?`${vers[1]}${sg(wm)} two hands · `:'')+g.stats.split(' ')[1];
+  const nm=S.name||'Unnamed soldier';
+  $('sname').textContent=nm;
+  $('ssub').textContent=`Level ${S.lvl} ${cu?'Cursed User':'Vampire'} · ${g.name} · ${p.name}`;
+  const stats=[
+    ['Hit points',hp,'',`${hd} + CON modifier (${sg(con)}) at level 1, then ${avg} + CON for each level after.${cu?'':' Vampires: d12 Hit Die.'}`],
+    ['Armor class',A,S.arm==='coat'?'Stealth disadv.':'',armorList().find(a=>a[0]===S.arm)[1]+'.'],
+    ['Initiative',sg(init),'',`DEX modifier${S.sub==='h_krul'&&S.lvl>=3?' + CON modifier (Queen\'s Pride)':''}.`],
+    ['Proficiency',sg(pb),'',`+2 at level 1, +1 every 4 levels. Added to attacks, ${cu?'Demon':'Blood'} DC, trained skills and proficient saves.`],
+    ['Speed','30 ft','','Every soldier moves 30 feet.'],
+    ['Attack',sg(atk),hs+' ★',`Proficiency (${sg(pb)}) + ${hs} modifier (${sg(wm)}). ${g.hit==='STR or DEX'?'Your weapon can use STR or DEX, so the higher one is used.':''}`],
+    ['Damage',dmg,dmg2,`Weapon die + ${hs} modifier.${vers?' Versatile: a bigger die when you use two hands.':''}`],
+    [cu?'Demon DC':'Blood DC',dc,ds+' ◆',`8 + proficiency (${sg(pb)}) + ${ds} modifier (${sg(mod(sc[ds]))}). Enemies roll their saves against this.`],
+    [cu?'Pills / day':'Frenzies / day',pills(),'',cu?'Demon Pills per long rest: 2, then 3 at level 5, 4 at level 11 and 5 at level 17.':'Blood Frenzies per long rest: 2, then 3 at level 5, 4 at level 11 and 5 at level 17.'],
+    [cu?'Pill damage':'Frenzy damage','+'+pdmg(),'',`Added to your weapon hits while a ${cu?'pill':'Frenzy'} is active: +2, +3 from level 9, +4 from level 16.`],
+    ['Hit Dice',`${S.lvl}d${hd}`,'',cu?'Spend them on a short rest to heal (roll + CON).':'Spend them in a fight with Blood Mend. Short rest: they heal the maximum. Long rest: all back.'],
+  ];
+  $('stats').innerHTML=stats.map((s,i)=>`<div class="stat" data-i="${i}"><div class="k">${s[0]}</div><div class="v">${s[1]}</div><div class="x">${s[2]}</div></div>`).join('');
+  $('stats').onclick=e=>{const d=e.target.closest('.stat');if(d){const s=stats[+d.dataset.i];$('explain').innerHTML=`<b>${s[0]}:</b> ${s[3]}`}};
+  const saveP=cu?['CON','WIS']:['STR','CON'];
+  $('saves').innerHTML=AB.map(a=>{const pr=saveP.includes(a);return `<div class="sv ${pr?'p':''}"><span>${ABN[a]} ${sc[a]} ${a===hs?'<span class="mark">★</span>':''}${a===ds?'<span class="mark">◆</span>':''}</span><b>${sg(mod(sc[a])+(pr?pb:0))}</b></div>`}).join('');
+  $('savenote').textContent=`Highlighted saves are proficient: ${saveP.join(' and ')}.`+(cu?' Control saves are Wisdom saves.':'');
+  $('weap').innerHTML=`<b>${g.weapon}:</b> ${g.stats}. Attack <b>${sg(atk)}</b>, damage <b>${dmg}</b>${vers?` (${vers[1]}${sg(wm)} with two hands)`:''} (+${pdmg()} with a ${cu?'pill':'Frenzy'}).`;
+  const trained=new Set([...S.sk,...subSkills()]);
+  $('skills').innerHTML=DATA.skills.map(s=>{const t=trained.has(s.name);return `<div class="tile ${t?'on':''}"><span>${s.name} (${s.ab})</span><b>${sg(mod(sc[s.ab])+(t?pb:0))}</b></div>`}).join('');
+  const cf=(cu?DATA.cuFeats:DATA.vFeats).filter(f=>f.lv<=S.lvl).map(f=>({...f,cls:1}));
+  const sf=g.feats.filter(f=>f.lv<=S.lvl);
+  const all=[...cf,...sf].sort((a,b)=>a.lv-b.lv||(b.cls?1:0)-(a.cls?1:0));
+  $('feats').innerHTML=all.map(f=>f.cls?`<div class="feat" style="--c:#555;--c2:#aaa"><span class="lv">LEVEL ${f.lv} · CLASS</span><span class="nm">${f.name}</span>${f.text}</div>`
+    :`<div class="feat" style="--c:${g.color};--c2:${light(g.color,.5)}"><span class="lv">LEVEL ${f.lv} · ${g.name.toUpperCase()}</span><span class="nm">${f.name}</span>${f.text}${f.boost?`<span class="boost"><b class="bl">BOOSTED:</b> ${f.boost}</span>`:''}</div>`).join('');
+  $('sticky').innerHTML=`<b>${nm}</b><span>Level ${S.lvl} ${cu?'Cursed User':'Vampire'} (${g.name})</span><span>HP <b>${hp}</b></span><span>AC <b>${A}</b></span><span>Attack <b>${sg(atk)}</b></span><span>${cu?'Pills':'Frenzies'} <b>${pills()}</b></span>`;
 }
-function fixSticky(){ var n=document.querySelector('nav'),st=document.getElementById('sticky'); if(n&&st) st.style.top=n.offsetHeight+'px'; }
-window.addEventListener('resize',fixSticky); setTimeout(fixSticky,50);
-function tools(){
-  var t=document.getElementById('tools');
-  t.innerHTML='<h2>Save, share, print</h2><button class="go" id="print">Print or save as PDF</button><button class="go alt" id="save">Save on this device</button><button class="go alt" id="dl">Download file</button><button class="go alt" id="code">Show character code</button>'+
-   '<div id="saved"></div><label for="codebox">Character code</label><textarea id="codebox" rows="3" placeholder="Paste a code here to load a character"></textarea><button class="go alt" id="loadc">Load this code</button><button class="go alt" id="newc">New character</button>';
-  document.getElementById('print').onclick=function(){ window.print(); };
-  document.getElementById('save').onclick=function(){ var all=getSaved(); all[S.name||'Unnamed']=S; try{localStorage.setItem('lotm_chars',JSON.stringify(all));}catch(e){} savedList(); alert('Saved on this device.'); };
-  document.getElementById('dl').onclick=function(){ var b=new Blob([JSON.stringify(S)],{type:'application/json'}); var a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=(S.name||'character')+'.json'; a.click(); };
-  document.getElementById('code').onclick=function(){ document.getElementById('codebox').value=btoa(unescape(encodeURIComponent(JSON.stringify(S)))); };
-  document.getElementById('loadc').onclick=function(){ try{ var o=JSON.parse(decodeURIComponent(escape(atob(document.getElementById('codebox').value.trim())))); S=Object.assign(fresh(),o); prune(); form(); sheet(); window.scrollTo(0,0); }catch(e){ alert('That code did not work.'); } };
-  document.getElementById('newc').onclick=function(){ if(confirm('Start a new character? Unsaved changes are lost.')){ S=fresh(); form(); sheet(); window.scrollTo(0,0); } };
-  savedList();
+function all(){renderControls();render()}
+
+/* ---------- presets ---------- */
+function recommended(){
+  const g=sub(),order=[];
+  let hs=g.hit==='STR or DEX'?(g.key==='g_asura'||g.key==='g_mahiru'?'STR':'DEX'):g.hit;
+  if(g.hit==='STR or DEX'&&S.cls==='vamp')hs='DEX';
+  order.push(hs);if(!order.includes(g.demon))order.push(g.demon);
+  ['CON','WIS','DEX','STR','CHA','INT'].forEach(a=>{if(!order.includes(a))order.push(a)});
+  S.method='standard';S.pool=STD.slice();S.assign={};S.poolIdx={};order.forEach((a,i)=>{S.assign[a]=STD[i];S.poolIdx[a]=i});
 }
-function getSaved(){ try{ return JSON.parse(localStorage.getItem('lotm_chars')||'{}'); }catch(e){ return {}; } }
-function savedList(){
-  var all=getSaved(), ks=Object.keys(all), el=document.getElementById('saved');
-  el.innerHTML=ks.length?'<h3>Saved on this device</h3>'+ks.map(function(k,i){return '<div class="row"><b style="flex:1">'+esc(k)+'</b><button class="go alt" data-l="'+i+'">Open</button><button class="go alt" data-x="'+i+'">Delete</button></div>';}).join(''):'';
-  el.querySelectorAll('[data-l]').forEach(function(b){ b.onclick=function(){ S=Object.assign(fresh(),all[ks[+b.dataset.l]]); prune(); form(); sheet(); window.scrollTo(0,0); }; });
-  el.querySelectorAll('[data-x]').forEach(function(b){ b.onclick=function(){ if(confirm('Delete this saved character?')){ delete all[ks[+b.dataset.x]]; localStorage.setItem('lotm_chars',JSON.stringify(all)); savedList(); } }; });
-}
-form(); sheet(); tools();
-</script></body></html>
+function roll4d6(){const r=[1,2,3,4].map(()=>1+Math.floor(Math.random()*6)).sort((a,b)=>a-b);return r[1]+r[2]+r[3]}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const c=e.target.closest('[data-k]');
+  if(c&&c.closest('#subpick')){S.sub=c.dataset.k;all();return}
+  const p=e.target.closest('[data-p]');if(p){S.pers=p.dataset.p;all();return}
+  const s=e.target.closest('[data-s]');
+  if(s&&!s.classList.contains('dis')){const k=s.dataset.s;if(S.sk.includes(k))S.sk=S.sk.filter(x=>x!==k);else if(S.sk.length<2)S.sk.push(k);all();return}
+  const m=e.target.closest('#method .b');
+  if(m){const v=m.dataset.m;
+    if(v==='standard'){S.method='standard';S.pool=STD.slice();S.poolIdx={};AB.forEach((a,i)=>{S.assign[a]=STD[i];S.poolIdx[a]=i});recommended();}
+    if(v==='rec')recommended();
+    if(v==='point')S.method='point';
+    if(v==='roll'){S.method='roll';S.pool=[0,0,0,0,0,0].map(roll4d6).sort((a,b)=>b-a);S.poolIdx={};AB.forEach((a,i)=>{S.assign[a]=S.pool[i];S.poolIdx[a]=i})}
+    all();return}
+  if(e.target.id==='reroll'){S.pool=[0,0,0,0,0,0].map(roll4d6).sort((a,b)=>b-a);AB.forEach(a=>S.assign[a]=S.pool[S.poolIdx[a]]);all();return}
+  const pb=e.target.closest('[data-pb]');
+  if(pb){const a=pb.dataset.pb,d=+pb.dataset.d,v=S.point[a]+d;
+    if(v>=8&&v<=15){const used=AB.reduce((t,x)=>t+COST[x===a?v:S.point[x]],0);if(used<=27)S.point[a]=v}all();return}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='cls'){S.cls=t.value;S.sub=subs()[0].key;recommended();all();return}
+  if(t.id==='lvl'){S.lvl=+t.value;all();return}
+  if(t.id==='arm'){S.arm=t.value;render();return}
+  if(t.dataset.as){const a=t.dataset.as,i=+t.value;S.poolIdx=S.poolIdx||{};
+    const other=AB.find(b=>b!==a&&S.poolIdx[b]===i);if(other){S.poolIdx[other]=S.poolIdx[a];S.assign[other]=S.pool[S.poolIdx[other]]}
+    S.poolIdx[a]=i;S.assign[a]=S.pool[i];all();return}
+  if(t.dataset.asi){const l=t.dataset.asi;S.asi[l]=S.asi[l]||{};S.asi[l][t.dataset.k]=t.value;all();return}
+});
+$('name').addEventListener('input',e=>{S.name=e.target.value;render()});
+const msg=t=>{$('msg').textContent=t;setTimeout(()=>{$('msg').textContent=''},3500)};
+$('save').onclick=()=>{try{localStorage.setItem('seraph_char',JSON.stringify(S));msg('Saved in this browser.')}catch(err){msg('This browser could not save. Use the share link instead.')}};
+$('load').onclick=()=>{try{const d=localStorage.getItem('seraph_char');if(d){S=Object.assign(fresh(),JSON.parse(d));all();msg('Loaded.')}else msg('Nothing saved yet.')}catch(err){msg('Could not load.')}};
+$('link').onclick=()=>{const code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));const url=location.href.split('#')[0]+'#c='+code;
+  (navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(()=>msg('Share link copied.'),()=>{location.hash='c='+code;msg('Link is in the address bar: copy it from there.')})};
+$('print').onclick=()=>window.print();
+$('reset').onclick=()=>{S=fresh();recommended();all();msg('Started over.')};
+
+buildStatic();
+recommended();
+try{const h=location.hash.match(/c=([^&]+)/);if(h)S=Object.assign(fresh(),JSON.parse(decodeURIComponent(escape(atob(h[1])))))}catch(err){}
+all();
+</script>
+</body>
+</html>

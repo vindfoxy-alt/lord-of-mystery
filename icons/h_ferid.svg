@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100" viewBox="0 0 100 100">
+<path fill="none" stroke-width="4.3" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(49.803162%, 46.273804%, 72.155762%)" stroke-opacity="1" stroke-miterlimit="10" d="M -38.699219 10.320312 C -17.199219 -15.480469 17.199219 -15.480469 38.699219 10.320312 " transform="matrix(1, 0, 0, -1, 50, 50)"/>
+<path fill-rule="evenodd" fill="rgb(49.803162%, 46.273804%, 72.155762%)" fill-opacity="1" d="M 28.5 51.71875 L 42.261719 51.71875 L 35.378906 80.960938 Z M 28.5 51.71875 "/>
+<path fill-rule="evenodd" fill="rgb(49.803162%, 46.273804%, 72.155762%)" fill-opacity="1" d="M 57.738281 51.71875 L 71.5 51.71875 L 64.621094 80.960938 Z M 57.738281 51.71875 "/>
+<path fill-rule="evenodd" fill="rgb(78.430176%, 6.274414%, 18.03894%)" fill-opacity="1" d="M 67.628906 86.121094 C 67.628906 84.457031 66.28125 83.109375 64.621094 83.109375 C 62.957031 83.109375 61.609375 84.457031 61.609375 86.121094 C 61.609375 87.78125 62.957031 89.128906 64.621094 89.128906 C 66.28125 89.128906 67.628906 87.78125 67.628906 86.121094 "/>
+</svg>
