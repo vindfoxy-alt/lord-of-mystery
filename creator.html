@@ -68,10 +68,26 @@ input[type=text],select{width:100%;background:#0f0e12;color:var(--text);border:1
 .feat .lv{font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--c2,#aaa)}
 .feat .nm{font-weight:700;display:block}
 .boost{display:block;margin-top:4px}.boost b.bl{color:var(--boost)}
+.feat{position:relative}.feat.hu{padding-right:78px}
+.cost{display:inline-block;margin-left:8px;font-size:11px;font-weight:800;letter-spacing:.05em;padding:1px 8px;border-radius:10px;background:var(--cbg,#2a0d14);border:1px solid var(--acc);color:var(--acc2,#ff5a70);vertical-align:2px;white-space:nowrap}
+.use{position:absolute;right:10px;top:10px;padding:5px 12px;font-size:13px;border-color:var(--acc)}
+.trkv{font-family:Georgia,serif;font-size:34px;font-weight:700;color:var(--acc2,#ff5a70)}
+.meter{position:relative;height:28px;background:#0f0e12;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:6px 0 4px}
+.meter .fill{position:absolute;top:0;bottom:0;left:0;background:linear-gradient(90deg,var(--acc),var(--acc2,#ff5a70));transition:width .25s,left .25s}
+.meter .fill.over{background:var(--boost)}
+.meter .mx{position:absolute;top:0;bottom:0;width:3px;background:#fff}
+.dots{margin:4px 0 8px}.dots span{display:inline-block;width:20px;height:20px;border-radius:50%;border:2px solid var(--acc2,#ff5a70);margin-right:6px;vertical-align:middle}
+.dots span.f{background:var(--acc2,#ff5a70)}
+.chip{display:inline-block;padding:4px 12px;border-radius:14px;background:var(--cbg,#2a0d14);border:1px solid var(--boost);color:var(--boost);font-size:14px;margin:6px 8px 6px 0}
+.trk .btns{margin:6px 0}.trk .b[disabled]{opacity:.35;cursor:not-allowed}
+.trk input[type=number]{width:90px;background:#0f0e12;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:16px}
+#trkpanel{scroll-margin-top:130px}
+#trkmsg{font-size:14px;color:var(--boost);min-height:20px;margin-top:6px}
+.sticky a{color:var(--boost);margin-left:auto}
 .weap{background:#121116;border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-size:15px}
 #msg{font-size:13px;color:var(--boost);min-height:18px;margin-top:8px}
 @media(max-width:900px){.cols{grid-template-columns:1fr}.tiles{grid-template-columns:1fr 1fr}.saves{grid-template-columns:1fr 1fr}}
-@media print{body{background:#fff;color:#000}header.top,.sticky,.controls,#msg,.explain{display:none}.cols{display:block;margin:0}.panel{border:1px solid #999;background:#fff;color:#000}
+@media print{body{background:#fff;color:#000}header.top,.sticky,.controls,#msg,.explain,.use,.trk .btns,#trkmsg{display:none}.cols{display:block;margin:0}.panel{border:1px solid #999;background:#fff;color:#000}
 .stat,.sv,.tile,.feat,.weap,.ab{background:#fff;color:#000;border-color:#999}.stat .v{color:#000}.feat{break-inside:avoid}}
 </style>
 </head>
@@ -106,6 +122,7 @@ input[type=text],select{width:100%;background:#0f0e12;color:var(--text);border:1
   <div class="panel"><h1 class="name" id="sname"></h1><div class="sub" id="ssub"></div>
     <div class="stats" id="stats"></div>
     <div class="explain" id="explain">Tap any box above to see how that number works.</div></div>
+  <div class="panel trk" id="trkpanel"><h2 id="trkh">Charge tracker</h2><div id="trk"></div><div id="trkmsg"></div></div>
   <div class="panel"><h2>Abilities and saves</h2><div class="saves" id="saves"></div><div class="note" id="savenote"></div></div>
   <div class="panel"><h2>Weapon</h2><div class="weap" id="weap"></div></div>
   <div class="panel"><h2>Skills</h2><div class="tiles" id="skills"></div></div>
@@ -126,7 +143,7 @@ function light(hex,t){const n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&2
 function dark(hex,t){const n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;const m=(v,bg)=>Math.round(v*t+bg*(1-t));return `rgb(${m(r,12)},${m(g,11)},${m(b,14)})`}
 
 function fresh(){return {name:'',cls:'cu',lvl:1,arm:'vest',sub:'g_asura',pers:'p_firebrand',sk:[],method:'standard',
-  assign:{STR:15,DEX:12,CON:13,INT:8,WIS:14,CHA:10},pool:STD.slice(),point:{STR:8,DEX:8,CON:8,INT:8,WIS:8,CHA:8},asi:{}}}
+  assign:{STR:15,DEX:12,CON:13,INT:8,WIS:14,CHA:10},pool:STD.slice(),point:{STR:8,DEX:8,CON:8,INT:8,WIS:8,CHA:8},asi:{},trk:{}}}
 let S=fresh();
 
 function subs(){return S.cls==='cu'?DATA.gear:DATA.houses}
@@ -194,6 +211,74 @@ function renderASI(){
     return `<div class="asi"><span>Level ${l}</span><select data-asi="${l}" data-k="a">${opt(c.a)}</select><select data-asi="${l}" data-k="b">${opt(c.b)}</select></div>`}).join('');
 }
 
+/* ---------- tracker ---------- */
+let tmsgT=null;
+function tmsg(t){const m=$('trkmsg');if(!m)return;m.textContent=t;clearTimeout(tmsgT);tmsgT=setTimeout(()=>{m.textContent=''},4000)}
+function T(){if(!S.trk)S.trk={};return S.trk}
+function hpCost(kind){let c=kind==='full'?S.lvl:Math.max(1,Math.floor(S.lvl/2));if(S.lvl>=18)c=Math.max(1,Math.floor(c/2));return c}
+function costOf(f){
+  const plain=(f.text||'').replace(/<[^>]+>/g,'');
+  if(S.cls==='cu'){const m=/(\d+) Charge/.exec(plain);if(!m)return null;return {n:+m[1],each:/Each .{0,40}costs/.test(plain)}}
+  const v=/pay HP\s*[:=]\s*(half your level|your level)/i.exec(plain);if(!v)return null;return {hp:hpCost(/half/i.test(v[1])?'half':'full')}}
+function renderTrk(maxHp,con){
+  const t=T(),dots=(left,all)=>Array.from({length:all},(_,i)=>`<span class="${i<left?'f':''}"></span>`).join('');
+  if(S.cls==='cu'){
+    const mx=maxCharge(),top=mx+40,pl=pills(),need=S.lvl>=20?1:2;
+    if(t.c==null)t.c=mx;t.c=Math.max(0,Math.min(top,t.c));t.pu=Math.min(t.pu||0,pl);
+    if(S.lvl<11)t.poss=false;
+    const left=pl-t.pu,pct=v=>v/top*100;
+    $('trkh').textContent='Charge tracker';
+    $('trk').innerHTML=`<div><span class="trkv">${t.c}</span> <span class="note">Charge · max ${mx}</span></div>
+      <div class="meter"><div class="fill" style="width:${pct(Math.min(t.c,mx))}%"></div><div class="fill over" style="left:${pct(mx)}%;width:${pct(Math.max(0,t.c-mx))}%"></div><div class="mx" style="left:${pct(mx)}%"></div></div>
+      <div class="note">White line = your max. Gold = extra Charge from a pill. A pill fills you to <b>${mx+20}</b>${S.lvl>=11?`, Double Dose to <b>${mx+40}</b>`:''}.</div>
+      <div class="btns">${[10,20,40].map(n=>`<button class="b" data-t="sp" data-n="${n}">Spend ${n}</button>`).join('')}<button class="b" data-t="sp" data-n="-10">+10</button></div>
+      <label class="l">Demon Pills: ${left} of ${pl} left today</label><div class="dots">${dots(left,pl)}</div>
+      <div class="btns"><button class="b" data-t="pill" ${left<1||t.pill?'disabled':''}>Take a pill</button>${S.lvl>=11?`<button class="b" data-t="dd" ${left<need||t.pill?'disabled':''}>Double Dose (${need} pill${need>1?'s':''})</button>`:''}</div>
+      ${t.poss?`<div><span class="chip">POSSESSED · Control save DC <b>${t.dc}</b></span></div><div class="btns"><button class="b" data-t="turn">New turn: DC +2</button><button class="b" data-t="endp">Possession over</button></div>`
+        :t.pill?`<div><span class="chip">PILL ACTIVE · +${pdmg()} damage · powers Boosted</span></div><div class="btns"><button class="b" data-t="endp">Pill over (1 minute)</button></div>`:''}
+      <div class="btns"><button class="b" data-t="sr">Short rest: +${Math.floor(mx/2)}</button><button class="b" data-t="lr">Long rest: full + pills back</button></div>`;
+    return}
+  const fr=pills();
+  if(t.hp==null)t.hp=maxHp;t.hp=Math.max(0,Math.min(maxHp,t.hp));t.hdu=Math.min(t.hdu||0,S.lvl);t.fu=Math.min(t.fu||0,fr);
+  const hdl=S.lvl-t.hdu,fl=fr-t.fu;
+  $('trkh').textContent='HP tracker';
+  $('trk').innerHTML=`<div><span class="trkv">${t.hp}</span> <span class="note">HP · max ${maxHp}</span></div>
+    <div class="meter"><div class="fill" style="width:${t.hp/maxHp*100}%"></div></div>
+    <div class="note">Your powers cost HP. You can never pay below 1 HP.</div>
+    <div class="btns"><input type="number" id="hpn" min="1" value="5" aria-label="Amount"><button class="b" data-t="dmg">Take damage</button><button class="b" data-t="heal">Heal</button></div>
+    <label class="l">Hit Dice: ${hdl} of ${S.lvl} left (d12 ${sg(con)})</label>
+    <div class="btns"><button class="b" data-t="mend" ${hdl<1?'disabled':''}>Blood Mend: roll 1d12${sg(con)}</button><button class="b" data-t="hdmax" ${hdl<1?'disabled':''}>Short rest die: heal ${12+con}</button></div>
+    <label class="l">Blood Frenzy: ${fl} of ${fr} left today</label><div class="dots">${dots(fl,fr)}</div>
+    <div class="btns"><button class="b" data-t="fr" ${fl<1||t.fr?'disabled':''}>Start a Frenzy</button></div>
+    ${t.fr?`<div><span class="chip">FRENZY · +${pdmg()} damage · powers Boosted</span></div><div class="btns"><button class="b" data-t="endf">Frenzy over (1 minute)</button></div>`:''}
+    <div class="btns"><button class="b" data-t="lr">Long rest: all HP, Hit Dice and Frenzies back</button></div>`;
+}
+function trkAction(a,n,nm){
+  const t=T();
+  if(S.cls==='cu'){
+    const mx=maxCharge(),top=mx+40,pl=pills(),need=S.lvl>=20?1:2;
+    if(a==='sp'){if(n>0&&t.c<n){tmsg(`Not enough Charge: ${nm?nm+' needs':'you need'} ${n}, you have ${t.c}.${pl-t.pu>0&&!t.pill?' Take a pill?':''}`);return}
+      t.c=Math.min(top,t.c-n);tmsg(n>0?`Spent ${n} Charge${nm?' on '+nm:''}. ${t.c} left.`:`+${-n} Charge.`)}
+    if(a==='pill'&&pl-t.pu>0&&!t.pill){t.pu++;t.pill=true;t.c=mx+20;tmsg(`Pill taken: Charge is now ${t.c}. Boosted for 1 minute.`)}
+    if(a==='dd'&&pl-t.pu>=need&&!t.pill){t.pu+=need;t.pill=true;t.poss=true;t.dc=10;t.c=mx+40;tmsg(`Double Dose! Charge is now ${t.c}. You are Possessed for 1 minute.`)}
+    if(a==='turn'){t.dc+=2;tmsg(`Control save (WIS) at DC ${t.dc} this turn.`)}
+    if(a==='endp'){t.pill=false;t.poss=false;tmsg('Pill and Possession are over.')}
+    if(a==='sr'){const b=t.c;t.c=Math.max(t.c,Math.min(mx,t.c+Math.floor(mx/2)));tmsg(`Short rest: +${t.c-b} Charge.`)}
+    if(a==='lr'){t.c=mx;t.pu=0;t.pill=false;t.poss=false;tmsg('Long rest: full Charge and all pills back.')}
+  } else {
+    const max=+$('trk').dataset.max,con=+$('trk').dataset.con,amt=Math.max(0,+($('hpn')?$('hpn').value:0)||0);
+    if(a==='pay'){if(t.hp-n<1){tmsg(`Can't pay ${n} HP: you would drop below 1 HP.`);return}t.hp-=n;tmsg(`Paid ${n} HP${nm?' for '+nm:''}. ${t.hp} HP left.`)}
+    if(a==='dmg'){t.hp=Math.max(0,t.hp-amt);tmsg(`Took ${amt} damage.`)}
+    if(a==='heal'){t.hp=Math.min(max,t.hp+amt);tmsg(`Healed ${amt}.`)}
+    if((a==='mend'||a==='hdmax')&&S.lvl-t.hdu>0){const r=a==='hdmax'||S.lvl>=13?12:1+Math.floor(Math.random()*12),h=Math.max(0,r+con);t.hdu++;const b=t.hp;t.hp=Math.min(max,t.hp+h);
+      tmsg(a==='hdmax'?`Short rest Hit Die: +${t.hp-b} HP.`:`Blood Mend: rolled ${r}${S.lvl>=13?' (Endless Blood: max)':''}, +${t.hp-b} HP.`)}
+    if(a==='fr'&&pills()-t.fu>0&&!t.fr){t.fu++;t.fr=true;tmsg('Blood Frenzy for 1 minute.')}
+    if(a==='endf'){t.fr=false}
+    if(a==='lr'){t.hp=max;t.hdu=0;t.fu=0;t.fr=false;tmsg('Long rest: all HP, Hit Dice and Frenzies back.')}
+  }
+  render()
+}
+
 /* ---------- sheet ---------- */
 function render(){
   const cu=S.cls==='cu',g=sub(),p=pers(),sc=scores(),pb=prof(),hs=hitStat(sc),ds=g.demon;
@@ -233,9 +318,13 @@ function render(){
   const cf=(cu?DATA.cuFeats:DATA.vFeats).filter(f=>f.lv<=S.lvl).map(f=>({...f,cls:1}));
   const sf=g.feats.filter(f=>f.lv<=S.lvl);
   const all=[...cf,...sf].sort((a,b)=>a.lv-b.lv||(b.cls?1:0)-(a.cls?1:0));
-  $('feats').innerHTML=all.map(f=>f.cls?`<div class="feat" style="--c:#555;--c2:#aaa"><span class="lv">LEVEL ${f.lv} · CLASS</span><span class="nm">${f.name}</span>${f.text}</div>`
-    :`<div class="feat" style="--c:${g.color};--c2:${light(g.color,.5)}"><span class="lv">LEVEL ${f.lv} · ${g.name.toUpperCase()}</span><span class="nm">${f.name}</span>${f.text}${f.boost?`<span class="boost"><b class="bl">BOOSTED:</b> ${f.boost}</span>`:''}</div>`).join('');
-  $('sticky').innerHTML=`<b>${nm}</b><span>Level ${S.lvl} ${cu?'Cursed User':'Vampire'} (${g.name})</span><span>HP <b>${hp}</b></span><span>AC <b>${A}</b></span><span>Attack <b>${sg(atk)}</b></span>${cu?`<span>Charge <b>${maxCharge()}</b></span>`:''}<span>${cu?'Pills':'Frenzies'} <b>${pills()}</b></span>`;
+  renderTrk(hp,con);$('trk').dataset.max=hp;$('trk').dataset.con=con;
+  const badge=f=>{const c=costOf(f);if(!c)return ['',''];
+    return c.hp?[`<span class="cost">PAY ${c.hp} HP</span>`,`<button class="b use" data-pay="${c.hp}" data-nm="${f.name}">Pay</button>`]
+      :[`<span class="cost">${c.n} CHARGE${c.each?' EACH':''}</span>`,`<button class="b use" data-use="${c.n}" data-nm="${f.name}">Use</button>`]};
+  $('feats').innerHTML=all.map(f=>{const [bd,bt]=badge(f);return f.cls?`<div class="feat ${bt?'hu':''}" style="--c:#555;--c2:#aaa">${bt}<span class="lv">LEVEL ${f.lv} · CLASS</span><span class="nm">${f.name}${bd}</span>${f.text}</div>`
+    :`<div class="feat ${bt?'hu':''}" style="--c:${g.color};--c2:${light(g.color,.5)}">${bt}<span class="lv">LEVEL ${f.lv} · ${g.name.toUpperCase()}</span><span class="nm">${f.name}${bd}</span>${f.text}${f.boost?`<span class="boost"><b class="bl">BOOSTED:</b> ${f.boost}</span>`:''}</div>`}).join('');
+  $('sticky').innerHTML=`<b>${nm}</b><span>Level ${S.lvl} ${cu?'Cursed User':'Vampire'} (${g.name})</span><span>HP <b>${cu?hp:T().hp+'/'+hp}</b></span><span>AC <b>${A}</b></span><span>Attack <b>${sg(atk)}</b></span>${cu?`<span>Charge <b>${T().c}/${maxCharge()}</b></span>`:''}<span>${cu?'Pills':'Frenzies'} <b>${pills()-(cu?T().pu||0:T().fu||0)}/${pills()}</b></span><a href="#trkpanel">Tracker ↓</a>`;
 }
 function all(){renderControls();render()}
 
@@ -252,6 +341,9 @@ function roll4d6(){const r=[1,2,3,4].map(()=>1+Math.floor(Math.random()*6)).sort
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
+  const ub=e.target.closest('[data-use],[data-pay]');
+  if(ub){if(ub.dataset.use)trkAction('sp',+ub.dataset.use,ub.dataset.nm);else trkAction('pay',+ub.dataset.pay,ub.dataset.nm);return}
+  const tb=e.target.closest('[data-t]');if(tb&&!tb.disabled){trkAction(tb.dataset.t,+(tb.dataset.n||0));return}
   const c=e.target.closest('[data-k]');
   if(c&&c.closest('#subpick')){S.sub=c.dataset.k;if(!S.custom&&S.method!=='point'&&S.method!=='roll')recommended();all();return}
   const p=e.target.closest('[data-p]');if(p){S.pers=p.dataset.p;all();return}
