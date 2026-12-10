@@ -122,17 +122,16 @@ input[type=text],select{width:100%;background:#0f0e12;color:var(--text);border:1
     <label class="l">Level</label><select id="lvl"></select>
     <label class="l">Armor</label><select id="arm"></select>
   </div>
-  <div class="panel"><h2 id="subtitle">2. Cursed Gear</h2><div class="btns" id="modewrap" style="margin-bottom:10px"></div><div class="choices" id="subpick"></div><div id="custom"></div><div class="note" id="subinfo"></div></div>
-  <div class="panel"><h2>3. Personality</h2><div class="choices" id="perspick"></div>
+  <div class="panel"><h2>2. Personality</h2><div class="choices" id="perspick"></div>
     <label class="l">Pick 2 skills</label><div class="tiles" id="skpick"></div><div class="note" id="skinfo"></div></div>
-  <div class="panel"><h2>4. Ability scores</h2>
+  <div class="panel"><h2>3. Ability scores</h2>
     <div class="btns" id="method"><button class="b" data-m="standard">Standard</button><button class="b" data-m="point">Point buy</button><button class="b" data-m="roll">Roll dice</button><button class="b" data-m="rec">Recommended</button></div>
     <div class="pts" id="pts"></div>
     <div class="abil" id="abil"></div>
     <div class="note"><span class="mark">★</span> hit stat &nbsp; <span class="mark">◆</span> powers stat. The personality boost (+2) is added for you. At level 1 no score can go above 17.</div>
   </div>
-  <div class="panel" id="asipanel"><h2>5. Level-ups</h2><div id="asi"></div><div class="note">Ability Score Improvement: pick the same stat twice for +2, or two stats for +1 each. Max 20.</div></div>
-  <div class="panel"><h2>6. Save and share</h2>
+  <div class="panel" id="asipanel"><h2>4. Level-ups</h2><div id="asi"></div><div class="note">Ability Score Improvement: pick the same stat twice for +2, or two stats for +1 each. Max 20.</div></div>
+  <div class="panel"><h2>5. Save and share</h2>
     <div class="btns"><button class="b" id="save">Save in this browser</button><button class="b" id="load">Load</button><button class="b" id="link">Copy share link</button><button class="b" id="print">Print / PDF</button><button class="b" id="reset">Start over</button></div>
     <div id="msg"></div></div>
 </div>
@@ -140,6 +139,7 @@ input[type=text],select{width:100%;background:#0f0e12;color:var(--text);border:1
   <div class="panel"><h1 class="name" id="sname"></h1><div class="sub" id="ssub"></div>
     <div class="stats" id="stats"></div>
     <div class="explain" id="explain">Tap any box above to see how that number works.</div></div>
+  <div class="panel controls" id="gearpanel"><h2 id="subtitle">2. Cursed Gear</h2><div class="btns" id="modewrap" style="margin-bottom:10px"></div><div class="choices" id="subpick"></div><div id="custom"></div><div class="note" id="subinfo"></div></div>
   <div class="panel trk" id="trkpanel"><h2 id="trkh">Charge tracker</h2><div id="trk"></div><div id="trkmsg"></div></div>
   <div class="panel"><h2>Abilities and saves</h2><div class="saves" id="saves"></div><div class="note" id="savenote"></div></div>
   <div class="panel"><h2>Weapon</h2><div class="weap" id="weap"></div></div>
@@ -203,7 +203,7 @@ function renderControls(){
   $('clsnote').innerHTML=cu?'The main class of the game.':'An <b>optional</b> class: ask your GM first. Rules in the <a href="Seraph_of_the_End_Vampire_Class.pdf">Vampire book</a>.';
   const al=armorList();if(!al.find(a=>a[0]===S.arm))S.arm='uniform';
   $('arm').innerHTML=al.map(a=>`<option value="${a[0]}">${a[1]}</option>`).join('');$('arm').value=S.arm;
-  $('subtitle').textContent=cu?'2. Cursed Gear':'2. House';
+  $('subtitle').textContent=cu?'Cursed Gear':'House';
   const custom=cu&&S.mode==='custom';
   $('modewrap').style.display=cu?'':'none';
   $('modewrap').innerHTML=`<button class="b ${custom?'':'on'}" data-mode="canon">Famous weapon</button><button class="b ${custom?'on':''}" data-mode="custom">Make your own</button>`;
