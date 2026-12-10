@@ -86,12 +86,12 @@ input[type=text],select{width:100%;background:#0f0e12;color:var(--text);border:1
 .sticky a{color:var(--boost);margin-left:auto}
 .stats.bases{grid-template-columns:repeat(3,1fr);gap:8px}.stat.base{padding:8px 10px}.stat.base .v{font-size:22px}.stat.base.on{border-color:var(--acc);background:var(--cbg,#2a0d14)}.stat.base.off{opacity:.3;cursor:not-allowed}
 .skywrap{position:relative;display:flex;align-items:center;gap:6px}
-.sky{flex:1;display:flex;flex-wrap:nowrap;justify-content:space-between;gap:0;overflow:visible;padding:26px 16px 10px;border-radius:8px;scrollbar-width:none;
+.sky{touch-action:pan-y;user-select:none;flex:1;display:flex;flex-wrap:nowrap;justify-content:space-between;gap:0;overflow:visible;padding:26px 16px 10px;border-radius:8px;scrollbar-width:none;
  background:radial-gradient(1px 1px at 12% 20%,#fff,transparent),radial-gradient(1px 1px at 70% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 40% 75%,#fff,transparent),radial-gradient(1px 1px at 88% 65%,#fff,transparent),radial-gradient(1px 1px at 25% 55%,#ddd,transparent),radial-gradient(1px 1px at 55% 12%,#ddd,transparent),
  radial-gradient(ellipse at 30% 40%,rgba(90,140,110,.35),transparent 60%),radial-gradient(ellipse at 75% 60%,rgba(120,60,90,.3),transparent 55%),#07080b;border:1px solid var(--line)}
 .sky::-webkit-scrollbar{display:none}
 .star{flex:1 1 0;min-width:0;padding-top:4px;text-align:center;cursor:pointer;opacity:.5;transform:scale(.82);transition:transform .25s,opacity .25s}
-.star img{width:100%;max-width:34px;height:auto;aspect-ratio:1;filter:grayscale(1) brightness(1.8) drop-shadow(0 0 3px rgba(255,255,255,.6))}
+.star img{pointer-events:none;-webkit-user-drag:none;width:100%;max-width:34px;height:auto;aspect-ratio:1;filter:grayscale(1) brightness(1.8) drop-shadow(0 0 3px rgba(255,255,255,.6))}
 .star .sn{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#ddd;margin-top:6px;line-height:1.2;min-height:26px}
 .star .sval{font-family:Georgia,serif;font-size:15px;color:#fff}
 .star .bar{height:4px;margin:5px 10px 0;border-radius:2px;background:linear-gradient(90deg,#666,#ccc,#666);opacity:.5}
@@ -385,6 +385,16 @@ function recommended(){
 function roll4d6(){const r=[1,2,3,4].map(()=>1+Math.floor(Math.random()*6)).sort((a,b)=>a-b);return r[1]+r[2]+r[3]}
 
 /* ---------- events ---------- */
+function skyStep(w,d){const cs=DATA.gear.find(g=>g.key===S.curse);
+  if(w==='b'){const ok=DATA.bases.filter(b=>curseOk(cs,b));let k=ok.findIndex(b=>b.key===S.base);S.base=ok[(k+ +d+ok.length)%ok.length].key}
+  else{let k=DATA.gear.findIndex(g=>g.key===S.curse);S.curse=DATA.gear[(k+ +d+DATA.gear.length)%DATA.gear.length].key}
+  if(!S.custom&&S.method!=='point'&&S.method!=='roll')recommended();all()}
+let swX=null,swY=null,swEl=null,swiped=false;
+document.addEventListener('pointerdown',e=>{const sk=e.target.closest('.sky');swEl=sk;swiped=false;if(sk){swX=e.clientX;swY=e.clientY}});
+document.addEventListener('pointerup',e=>{if(!swEl)return;const dx=e.clientX-swX,dy=e.clientY-swY;
+  if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)){swiped=true;skyStep(swEl.id==='skyB'?'b':'c',dx<0?1:-1)}swEl=null});
+document.addEventListener('click',e=>{if(swiped&&e.target.closest('.sky')){e.stopImmediatePropagation();e.preventDefault();swiped=false}},true);
+
 document.addEventListener('click',e=>{
   const ub=e.target.closest('[data-use],[data-pay]');
   if(ub){if(ub.dataset.use)trkAction('sp',+ub.dataset.use,ub.dataset.nm);else trkAction('pay',+ub.dataset.pay,ub.dataset.nm);return}
@@ -392,10 +402,7 @@ document.addEventListener('click',e=>{
   const c=e.target.closest('[data-k]');
   if(c&&c.closest('#subpick')){S.sub=c.dataset.k;if(!S.custom&&S.method!=='point'&&S.method!=='roll')recommended();all();return}
   const md=e.target.closest('[data-mode]');if(md){S.mode=md.dataset.mode;if(!S.custom&&S.method!=='point'&&S.method!=='roll')recommended();all();return}
-  const ar=e.target.closest('[data-sky]');if(ar){const [w,d]=ar.dataset.sky.split(',');const cs=DATA.gear.find(g=>g.key===S.curse);
-    if(w==='b'){const ok=DATA.bases.filter(b=>curseOk(cs,b));let k=ok.findIndex(b=>b.key===S.base);S.base=ok[(k+ +d+ok.length)%ok.length].key}
-    else{let k=DATA.gear.findIndex(g=>g.key===S.curse);S.curse=DATA.gear[(k+ +d+DATA.gear.length)%DATA.gear.length].key}
-    if(!S.custom&&S.method!=='point'&&S.method!=='roll')recommended();all();return}
+  const ar=e.target.closest('[data-sky]');if(ar){skyStep(...ar.dataset.sky.split(','));return}
   const bb=e.target.closest('[data-b]');if(bb){if(bb.dataset.b){S.base=bb.dataset.b;if(!S.custom&&S.method!=='point'&&S.method!=='roll')recommended();all()}return}
   const cc=e.target.closest('[data-c]');if(cc){S.curse=cc.dataset.c;if(!S.custom&&S.method!=='point'&&S.method!=='roll')recommended();all();return}
   const p=e.target.closest('[data-p]');if(p){S.pers=p.dataset.p;all();return}
