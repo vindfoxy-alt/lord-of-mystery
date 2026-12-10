@@ -86,11 +86,11 @@ input[type=text],select{width:100%;background:#0f0e12;color:var(--text);border:1
 .sticky a{color:var(--boost);margin-left:auto}
 .stats.bases{grid-template-columns:repeat(3,1fr);gap:8px}.stat.base{padding:8px 10px}.stat.base .v{font-size:22px}.stat.base.on{border-color:var(--acc);background:var(--cbg,#2a0d14)}.stat.base.off{opacity:.3;cursor:not-allowed}
 .skywrap{position:relative;display:flex;align-items:center;gap:6px;min-width:0;width:100%}
-.sky{position:relative;flex:1 1 0;min-width:0;display:flex;gap:4px;overflow-x:auto;scroll-snap-type:x proximity;scroll-behavior:smooth;padding:28px 8px 14px;border-radius:8px;scrollbar-width:none;
+.sky{position:relative;flex:1 1 0;min-width:0;display:flex;gap:4px;overflow-x:auto;padding:28px 8px 14px;border-radius:8px;scrollbar-width:none;
  background:radial-gradient(1px 1px at 12% 20%,#fff,transparent),radial-gradient(1px 1px at 70% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 40% 75%,#fff,transparent),radial-gradient(1px 1px at 88% 65%,#fff,transparent),radial-gradient(1px 1px at 25% 55%,#ddd,transparent),radial-gradient(1px 1px at 55% 12%,#ddd,transparent),
  radial-gradient(ellipse at 30% 40%,rgba(90,140,110,.35),transparent 60%),radial-gradient(ellipse at 75% 60%,rgba(120,60,90,.3),transparent 55%),#07080b;border:1px solid var(--line)}
 .sky::-webkit-scrollbar{display:none}
-.star{flex:0 0 96px;scroll-snap-align:start;text-align:center;cursor:pointer;opacity:.5;transform:scale(.82);transition:transform .25s,opacity .25s}
+.star{flex:0 0 96px;text-align:center;cursor:pointer;opacity:.5;transform:scale(.82);transition:transform .25s,opacity .25s}
 .star img{width:60px;height:60px;filter:grayscale(1) brightness(1.8) drop-shadow(0 0 3px rgba(255,255,255,.6));pointer-events:none;-webkit-user-drag:none}
 .star .sn{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#ddd;margin-top:6px;line-height:1.2;min-height:26px}
 .star .sval{font-family:Georgia,serif;font-size:15px;color:#fff}
@@ -223,7 +223,10 @@ function renderControls(){
       <label class="l">Its wish</label><select id="wish"><option value="">Pick or leave empty</option>${DATA.wishes.map(w=>`<option ${S.wish===w?'selected':''}>${w}</option>`).join('')}</select>`;
     }
   else $('custom').innerHTML='';
-  requestAnimationFrame(()=>document.querySelectorAll('.sky').forEach(sk=>{const on=sk.querySelector('.star.on');if(!on)return;const prev=window['_sk_'+sk.id];sk.style.scrollBehavior='auto';if(prev!=null)sk.scrollLeft=prev;sk.style.scrollBehavior='';const r=on.getBoundingClientRect(),q=sk.getBoundingClientRect();sk.scrollLeft=sk.scrollLeft+(r.left+r.width/2)-(q.left+q.width/2);window['_sk_'+sk.id]=sk.scrollLeft}));
+  requestAnimationFrame(()=>document.querySelectorAll('.sky').forEach(sk=>{const prev=window['_sk_'+sk.id];sk.style.scrollBehavior='auto';if(prev!=null)sk.scrollLeft=prev;
+    const on=sk.querySelector('.star.on');if(on){const r=on.getBoundingClientRect(),q=sk.getBoundingClientRect();
+      if(r.left<q.left)sk.scrollLeft-=q.left-r.left+8;else if(r.right>q.right)sk.scrollLeft+=r.right-q.right+8}
+    sk.style.scrollBehavior='';window['_sk_'+sk.id]=sk.scrollLeft;sk.onscroll=()=>{window['_sk_'+sk.id]=sk.scrollLeft}}));
   $('subpick').innerHTML=subs().map(g=>`<div class="choice ${g.key===S.sub?'on':''}" data-k="${g.key}" style="--c:${g.color};--cbg:${dark(g.color,.22)}">
     <img src="icons/${g.key}.svg" alt=""><div class="n">${g.name}</div><div class="s">${g.weapon} · Hit ${g.hit} · Powers ${g.demon}</div></div>`).join('');
   const g=sub();$('subinfo').innerHTML=`${g.note}<br><b>Role:</b> ${g.role}. <b>Skills:</b> ${g.skills.join(' and ')}.`;
