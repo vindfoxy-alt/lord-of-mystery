@@ -84,6 +84,7 @@ input[type=text],select{width:100%;background:#0f0e12;color:var(--text);border:1
 #trkpanel{scroll-margin-top:130px}
 #trkmsg{font-size:14px;color:var(--boost);min-height:20px;margin-top:6px}
 .sticky a{color:var(--boost);margin-left:auto}
+.stats.bases{grid-template-columns:repeat(3,1fr);gap:8px}.stat.base{padding:8px 10px}.stat.base .v{font-size:22px}.stat.base.on{border-color:var(--acc);background:var(--cbg,#2a0d14)}.stat.base.off{opacity:.3;cursor:not-allowed}
 .weap{background:#121116;border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-size:15px}
 #msg{font-size:13px;color:var(--boost);min-height:18px;margin-top:8px}
 @media(max-width:900px){.cols{grid-template-columns:1fr}.tiles{grid-template-columns:1fr 1fr}.saves{grid-template-columns:1fr 1fr}}
@@ -191,12 +192,12 @@ function renderControls(){
   $('modewrap').innerHTML=`<button class="b ${custom?'':'on'}" data-mode="canon">Famous weapon</button><button class="b ${custom?'on':''}" data-mode="custom">Make your own</button>`;
   $('subpick').style.display=custom?'none':'';
   if(custom){const cs=DATA.gear.find(g=>g.key===S.curse)||DATA.gear[0];
-    $('custom').innerHTML=`<label class="l">Step 1: Base weapon</label><select id="base">${DATA.bases.map(b=>`<option value="${b.key}" ${curseOk(cs,b)?'':'disabled'}>${b.name}: ${b.stats} (hit ${b.hit})</option>`).join('')}</select>
+    $('custom').innerHTML=`<label class="l">Step 1: Base weapon</label><div class="stats bases">${DATA.bases.map(b=>{const ok=curseOk(cs,b);return `<div class="stat base ${b.key===S.base?'on':''} ${ok?'':'off'}" data-b="${ok?b.key:''}" title="${b.stats}"><div class="k">${b.name}</div><div class="v">${b.die}</div><div class="x">Hit ${b.hit}</div></div>`}).join('')}</div><div class="note" id="basenote">${(DATA.bases.find(b=>b.key===S.base)||{}).stats||''}</div>
       <label class="l">Step 2: Curse (the demon's powers)</label><div class="choices">${DATA.gear.map(g=>`<div class="choice ${g.key===S.curse?'on':''}" data-c="${g.key}" style="--c:${g.color};--cbg:${dark(g.color,.22)}">
       <img src="icons/${g.key}.svg" alt=""><div class="n">${g.curse}</div><div class="s">Powers of ${g.name} · ${g.demon}${g.needs!=='Any'?' · '+(g.needs==='Ranged'?'bow or rifle':'melee only'):''}</div></div>`).join('')}</div>
       <label class="l">Step 3: Name your demon</label><input type="text" id="demon" placeholder="Your demon's name" value="${(S.demon||'').replace(/"/g,'&quot;')}">
       <label class="l">Its wish</label><select id="wish"><option value="">Pick or leave empty</option>${DATA.wishes.map(w=>`<option ${S.wish===w?'selected':''}>${w}</option>`).join('')}</select>`;
-    $('base').value=S.base}
+    }
   else $('custom').innerHTML='';
   $('subpick').innerHTML=subs().map(g=>`<div class="choice ${g.key===S.sub?'on':''}" data-k="${g.key}" style="--c:${g.color};--cbg:${dark(g.color,.22)}">
     <img src="icons/${g.key}.svg" alt=""><div class="n">${g.name}</div><div class="s">${g.weapon} · Hit ${g.hit} · Powers ${g.demon}</div></div>`).join('');
@@ -366,6 +367,7 @@ document.addEventListener('click',e=>{
   const c=e.target.closest('[data-k]');
   if(c&&c.closest('#subpick')){S.sub=c.dataset.k;if(!S.custom&&S.method!=='point'&&S.method!=='roll')recommended();all();return}
   const md=e.target.closest('[data-mode]');if(md){S.mode=md.dataset.mode;if(!S.custom&&S.method!=='point'&&S.method!=='roll')recommended();all();return}
+  const bb=e.target.closest('[data-b]');if(bb){if(bb.dataset.b){S.base=bb.dataset.b;if(!S.custom&&S.method!=='point'&&S.method!=='roll')recommended();all()}return}
   const cc=e.target.closest('[data-c]');if(cc){S.curse=cc.dataset.c;if(!S.custom&&S.method!=='point'&&S.method!=='roll')recommended();all();return}
   const p=e.target.closest('[data-p]');if(p){S.pers=p.dataset.p;all();return}
   const s=e.target.closest('[data-s]');
