@@ -155,6 +155,24 @@ input[type=text]:focus,select:focus{outline:none;border-color:var(--acc);box-sha
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#2a2329;border-radius:6px}::-webkit-scrollbar-track{background:#0b0a0d}
 @media(max-width:640px){.sheet .name{font-size:28px;padding-right:80px}.sheet .sub{padding-right:80px}#sicon{width:66px;height:66px;right:14px}.panel{padding:16px 14px;border-radius:10px}.stat .v{font-size:22px}.stats{grid-template-columns:repeat(3,1fr);gap:8px}.stat{padding:8px 9px}.stat .k{font-size:10px}.cols{padding:0 12px;gap:18px}}
 @media print{body{background:#fff}#hero .rings,#sicon,.foot{display:none}}
+
+/* keep the weapon rows perfectly still */
+.sky{height:196px;box-sizing:border-box;align-items:flex-start}
+.star .sn{height:30px;min-height:30px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.star.on .sn{font-size:11px}
+.skyarr{align-self:center;height:44px;width:30px;flex:0 0 30px;transform:none!important;transition:none}
+#basenote{min-height:64px}
+#custom .note{min-height:44px}
+
+.stat{min-height:104px}
+.stat .x{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
+.sheet .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#basenote{min-height:86px}
+#custom .note{min-height:64px}
+@media(max-width:640px){.stat{min-height:96px}#basenote{min-height:110px}#custom .note{min-height:84px}}
+
+.stat .v{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat .x{height:2.6em;min-height:0;line-height:1.3em}
 </style>
 </head>
 <body>
@@ -385,8 +403,8 @@ function render(){
   let init=mod(sc.DEX);if(S.sub==='h_krul'&&S.lvl>=3)init+=con;
   const A=ac(sc),wm=mod(sc[hs]);
   const vers=/versatile \((\d+d\d+)\)/.exec(g.stats);
-  const dmg=`${g.die}${sg(wm)}`+(/ each/.test(g.stats)?' each':'');
-  const dmg2=(vers?`${vers[1]}${sg(wm)} two hands · `:'')+g.stats.split(' ')[1];
+  const dmg=`${g.die}${sg(wm)}`+'';
+  const dmg2=(vers?`${vers[1]}${sg(wm)} two hands · `:'')+(/ each/.test(g.stats)?'each blade · ':'')+g.stats.split(' ')[1];
   const nm=S.name||'Unnamed soldier';
   $('sname').textContent=nm;$('sicon').src='icons/'+g.key+'.svg';
   $('ssub').textContent=`Level ${S.lvl} ${cu?'Cursed User':'Vampire'} · ${g.name}${g.custom?` (${g.baseName} + ${g.curse})`:''} · ${p.name}`;
