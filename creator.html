@@ -18,8 +18,8 @@ header.top a{color:var(--mute);text-decoration:none;font-size:15px}
 header.top a:hover{color:#fff}
 .sticky{position:sticky;top:0;z-index:20;background:rgba(12,11,14,.96);border-bottom:2px solid var(--acc);padding:8px 14px;font-size:13px;display:flex;gap:16px;flex-wrap:wrap}
 .sticky b{color:var(--acc2,#ff5a70)}
-.cols{display:grid;grid-template-columns:420px 1fr;gap:26px;max-width:1180px;margin:24px auto;padding:0 20px}
-.panel{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--acc);border-radius:8px;padding:18px 18px 16px;margin-bottom:22px}
+.cols{display:grid;grid-template-columns:420px minmax(0,1fr);gap:26px;max-width:1180px;margin:24px auto;padding:0 20px}
+.panel{min-width:0;background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--acc);border-radius:8px;padding:18px 18px 16px;margin-bottom:22px}
 .panel h2{font-size:22px}
 label.l{display:block;font-size:12px;letter-spacing:.1em;color:var(--mute);text-transform:uppercase;margin:12px 0 5px}
 input[type=text],select{width:100%;background:#0f0e12;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-size:16px}
@@ -85,8 +85,8 @@ input[type=text],select{width:100%;background:#0f0e12;color:var(--text);border:1
 #trkmsg{font-size:14px;color:var(--boost);min-height:20px;margin-top:6px}
 .sticky a{color:var(--boost);margin-left:auto}
 .stats.bases{grid-template-columns:repeat(3,1fr);gap:8px}.stat.base{padding:8px 10px}.stat.base .v{font-size:22px}.stat.base.on{border-color:var(--acc);background:var(--cbg,#2a0d14)}.stat.base.off{opacity:.3;cursor:not-allowed}
-.skywrap{position:relative;display:flex;align-items:center;gap:6px}
-.sky{position:relative;flex:1;display:flex;gap:4px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:28px 0 14px;border-radius:8px;scrollbar-width:none;
+.skywrap{position:relative;display:flex;align-items:center;gap:6px;min-width:0;width:100%}
+.sky{position:relative;flex:1 1 0;min-width:0;display:flex;gap:4px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:28px 0 14px;border-radius:8px;scrollbar-width:none;
  background:radial-gradient(1px 1px at 12% 20%,#fff,transparent),radial-gradient(1px 1px at 70% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 40% 75%,#fff,transparent),radial-gradient(1px 1px at 88% 65%,#fff,transparent),radial-gradient(1px 1px at 25% 55%,#ddd,transparent),radial-gradient(1px 1px at 55% 12%,#ddd,transparent),
  radial-gradient(ellipse at 30% 40%,rgba(90,140,110,.35),transparent 60%),radial-gradient(ellipse at 75% 60%,rgba(120,60,90,.3),transparent 55%),#07080b;border:1px solid var(--line)}
 .sky::-webkit-scrollbar{display:none}
@@ -104,7 +104,7 @@ input[type=text],select{width:100%;background:#0f0e12;color:var(--text);border:1
 .skyarr{padding:8px 6px;font-size:12px}
 .weap{background:#121116;border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-size:15px}
 #msg{font-size:13px;color:var(--boost);min-height:18px;margin-top:8px}
-@media(max-width:900px){.cols{grid-template-columns:1fr}.tiles{grid-template-columns:1fr 1fr}.saves{grid-template-columns:1fr 1fr}}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:1fr 1fr}.saves{grid-template-columns:1fr 1fr}}
 @media print{body{background:#fff;color:#000}header.top,.sticky,.controls,#msg,.explain,.use,.trk .btns,#trkmsg{display:none}.cols{display:block;margin:0}.panel{border:1px solid #999;background:#fff;color:#000}
 .stat,.sv,.tile,.feat,.weap,.ab{background:#fff;color:#000;border-color:#999}.stat .v{color:#000}.feat{break-inside:avoid}}
 </style>
