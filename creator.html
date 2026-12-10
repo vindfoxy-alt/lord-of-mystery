@@ -284,7 +284,7 @@ function renderControls(){
       <div class="note" id="basenote">${b0?`<b>${b0.name}:</b> ${b0.stats} · hit ${b0.hit}<br><b>${b0.trait[0]}:</b> ${b0.trait[1]}`:''}</div>
       <label class="l">Step 2: Your demon (the curse)</label>
       <div class="skywrap"><button class="b skyarr" data-sky="c,-1">◀</button><div class="sky" id="skyC">${DATA.gear.map(g=>`<div class="star ${g.key===S.curse?'on':''}" data-c="${g.key}" style="--c:${g.color}">
-        <img src="icons/${g.key}.svg" alt=""><div class="sn">${g.curse}</div><div class="sval">${g.demon}</div><div class="bar"></div></div>`).join('')}</div><button class="b skyarr" data-sky="c,1">▶</button></div></div>
+        <img src="icons/c_${g.key.slice(2)}.svg" alt=""><div class="sn">${g.curse}</div><div class="sval">${g.demon}</div><div class="bar"></div></div>`).join('')}</div><button class="b skyarr" data-sky="c,1">▶</button></div></div>
       <div class="note">${`<b>${cs.curse}:</b> the powers of ${cs.name}. ${cs.role}.`+(cs.needs!=='Any'?` Only with ${cs.needs==='Ranged'?'a bow or rifle':'melee weapons'}.`:'')}</div>
       <label class="l">Step 3: Name your demon</label><input type="text" id="demon" placeholder="Your demon's name" value="${(S.demon||'').replace(/"/g,'&quot;')}">
       <label class="l">Its wish</label><select id="wish"><option value="">Pick or leave empty</option>${DATA.wishes.map(w=>`<option ${S.wish===w?'selected':''}>${w}</option>`).join('')}</select>`;
