@@ -286,7 +286,8 @@ function renderControls(){
         <img src="icons/c_${g.key.slice(2)}.svg" alt=""><div class="sn">${g.curse}</div><div class="sval">${g.demon}</div><div class="bar"></div></div>`).join('')}</div><button class="b skyarr" data-sky="c,1">▶</button></div></div>
       <div class="note">${`<b>${cs.curse}:</b> ${cs.cdesc} <span style="opacity:.7">(Powers from ${cs.name}'s page.)</span>`+(cs.needs!=='Any'?` Only with ${cs.needs==='Ranged'?'a bow or rifle':'melee weapons'}.`:'')}</div>
       <label class="l">Step 3: Name your demon</label><input type="text" id="demon" placeholder="Your demon's name" value="${(S.demon||'').replace(/"/g,'&quot;')}">
-      <label class="l">Its wish</label><select id="wish"><option value="">Pick or leave empty</option>${DATA.wishes.map(w=>`<option ${S.wish===w?'selected':''}>${w}</option>`).join('')}</select>`;
+      <label class="l">Its wish</label><select id="wish"><option value="">Pick or leave empty</option>${DATA.wishes.map(w=>`<option ${!S.wishOwn&&S.wish===w?'selected':''}>${w}</option>`).join('')}<option value="__own" ${S.wishOwn?'selected':''}>Write your own...</option></select>
+      ${S.wishOwn?`<input type="text" id="wishtxt" placeholder="What does your demon want?" value="${(S.wish||'').replace(/"/g,'&quot;')}" style="margin-top:8px">`:''}`;
     }
   else $('custom').innerHTML='';
   requestAnimationFrame(()=>document.querySelectorAll('.sky').forEach(sk=>{const prev=window['_sk_'+sk.id];sk.style.scrollBehavior='auto';if(prev!=null)sk.scrollLeft=prev;
@@ -490,14 +491,14 @@ document.addEventListener('change',e=>{
   if(t.id==='lvl'){S.lvl=+t.value;all();return}
   if(t.id==='arm'){S.arm=t.value;render();return}
   if(t.id==='base'){S.base=t.value;if(!S.custom&&S.method!=='point'&&S.method!=='roll')recommended();all();return}
-  if(t.id==='wish'){S.wish=t.value;render();return}
+  if(t.id==='wish'){if(t.value==='__own'){S.wishOwn=true;S.wish='';all();const w=$('wishtxt');if(w)w.focus()}else{S.wishOwn=false;S.wish=t.value;all()}return}
   if(t.dataset.as){S.custom=true;const a=t.dataset.as,i=+t.value;S.poolIdx=S.poolIdx||{};
     const other=AB.find(b=>b!==a&&S.poolIdx[b]===i);if(other){S.poolIdx[other]=S.poolIdx[a];S.assign[other]=S.pool[S.poolIdx[other]]}
     S.poolIdx[a]=i;S.assign[a]=S.pool[i];all();return}
   if(t.dataset.asi){const l=t.dataset.asi;S.asi[l]=S.asi[l]||{};S.asi[l][t.dataset.k]=t.value;all();return}
 });
 $('name').addEventListener('input',e=>{S.name=e.target.value;render()});
-document.addEventListener('input',e=>{if(e.target.id==='demon'){S.demon=e.target.value;render()}});
+document.addEventListener('input',e=>{if(e.target.id==='demon'){S.demon=e.target.value;render()}if(e.target.id==='wishtxt'){S.wish=e.target.value;render()}});
 const msg=t=>{$('msg').textContent=t;setTimeout(()=>{$('msg').textContent=''},3500)};
 $('save').onclick=()=>{try{localStorage.setItem('seraph_char',JSON.stringify(S));msg('Saved in this browser.')}catch(err){msg('This browser could not save. Use the share link instead.')}};
 $('load').onclick=()=>{try{const d=localStorage.getItem('seraph_char');if(d){S=Object.assign(fresh(),JSON.parse(d));all();msg('Loaded.')}else msg('Nothing saved yet.')}catch(err){msg('Could not load.')}};
