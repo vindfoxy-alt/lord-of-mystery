@@ -173,6 +173,8 @@ input[type=text]:focus,select:focus{outline:none;border-color:var(--acc);box-sha
 
 .stat .v{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stat .x{height:2.6em;min-height:0;line-height:1.3em}
+.stat .v.long{font-size:23px;line-height:36px}
+@media(max-width:640px){.stat .v.long{font-size:18px;line-height:29px}}
 </style>
 </head>
 <body>
@@ -422,7 +424,7 @@ function render(){
     [cu?'Pill damage':'Frenzy damage','+'+pdmg(),'',`Added to your weapon hits while a ${cu?'pill':'Frenzy'} is active: +2, +3 from level 9, +4 from level 16.`],
     ['Hit Dice',`${S.lvl}d${hd}`,'',cu?'Spend them on a short rest to heal (roll + CON).':'Spend them in a fight with Blood Mend. Short rest: they heal the maximum. Long rest: all back.'],
   ];
-  $('stats').innerHTML=stats.map((s,i)=>`<div class="stat" data-i="${i}"><div class="k">${s[0]}</div><div class="v">${s[1]}</div><div class="x">${s[2]}</div></div>`).join('');
+  $('stats').innerHTML=stats.map((s,i)=>`<div class="stat" data-i="${i}"><div class="k">${s[0]}</div><div class="v${String(s[1]).replace(/<[^>]+>/g,'').length>5?' long':''}">${s[1]}</div><div class="x">${s[2]}</div></div>`).join('');
   $('stats').onclick=e=>{const d=e.target.closest('.stat');if(d){const s=stats[+d.dataset.i];$('explain').innerHTML=`<b>${s[0]}:</b> ${s[3]}`}};
   const saveP=cu?['CON','WIS']:['STR','CON'];
   $('saves').innerHTML=AB.map(a=>{const pr=saveP.includes(a);return `<div class="sv ${pr?'p':''}"><span>${ABN[a]} ${sc[a]} ${a===hs?'<span class="mark">★</span>':''}${a===ds?'<span class="mark">◆</span>':''}</span><b>${sg(mod(sc[a])+(pr?pb:0))}</b></div>`}).join('');
