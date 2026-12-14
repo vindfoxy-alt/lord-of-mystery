@@ -502,6 +502,8 @@ function featHTML(f,g,withUse){const c=costOf(f);let bd='',bt='';
 
 function render(){
   const cu=S.cls==='cu',g=sub(),p=pers(),sc=scores(),pb=prof(),hs=hitStat(sc),ds=g.demon,t=T();
+  const col=S.theme==='red'?'#c8102e':g.color,rs_=document.documentElement.style;
+  rs_.setProperty('--acc',col);rs_.setProperty('--acc2',light(col,.45));rs_.setProperty('--cbg',dark(col,.28));
   const hd=cu?10:12,avg=cu?6:7,con=mod(sc.CON),hp=hd+con+(S.lvl-1)*(avg+con);
   const foc=(cu&&/spell focus/.test(g.stats))?1:0,atk=pb+mod(sc[hs]),dc=8+pb+mod(sc[ds])+foc;
   let init=mod(sc.DEX);if(S.sub==='h_krul'&&S.lvl>=3)init+=con;
@@ -563,7 +565,7 @@ function render(){
   $('ps').innerHTML=`
   <div class="panel phead ${poss?'possessed':''}">${pic}
     <div class="who"><h1>${nm}</h1><div class="sub">Level ${S.lvl} ${cu?'Cursed User':'Vampire'} · ${g.name}${g.custom?` (${g.baseName} + ${g.curse})`:''} · ${p.name}</div></div>
-    <div class="acts"><button class="b" data-rest="sr">Short rest</button><button class="b" data-rest="lr">Long rest</button>
+    <div class="acts"><button class="b" id="theme" title="Switch the sheet colour">Colour: ${S.theme==='red'?'Red':'Demon'}</button><button class="b" data-rest="sr">Short rest</button><button class="b" data-rest="lr">Long rest</button>
       <select id="pick" aria-label="Switch character"><option value="auto" ${SRC==='auto'?'selected':''}>Creator's current character</option>${all_.map(([id,c])=>`<option value="${id}" ${id===SRC?'selected':''}>${(c.d.name||'Unnamed soldier').replace(/</g,'&lt;')} (level ${c.d.lvl})</option>`).join('')}</select></div></div>
   <div class="prow">
     ${AB.map(a=>`<div class="box roll" data-roll="ab:${a}"><div class="k">${ABN[a]}</div><div class="big">${sg(mod(sc[a]))}</div><span class="sm">${sc[a]}</span></div>`).join('')}
@@ -579,7 +581,7 @@ function render(){
   <div class="pmain">
     <div>
       <div class="panel"><h2>Saving throws</h2><div class="svgrid">${AB.map(a=>{const pr=saveP.includes(a),v=mod(sc[a])+(pr?pb:0);return `<div class="svr ${pr?'p':''}" data-roll="sv:${a}"><span><span class="dot"></span>${a}</span><b>${sg(v)}</b></div>`}).join('')}</div>
-        <div class="note">Red dot = proficient.${cu?' Control saves are Wisdom saves.':''}</div></div>
+        <div class="note">Filled dot = proficient.${cu?' Control saves are Wisdom saves.':''}</div></div>
       <div class="panel"><h2>Senses</h2>
         <div class="sense"><b>${10+skb('Perception')}</b>Passive Perception</div><div class="sense"><b>${10+skb('Investigation')}</b>Passive Investigation</div><div class="sense"><b>${10+skb('Insight')}</b>Passive Insight</div>
         ${cu?'':'<div class="note">Darkvision 120 ft (vampire).</div>'}</div>
@@ -628,6 +630,7 @@ document.addEventListener('click',e=>{
     render();return}
   if(e.target.closest('#tmp')){const v=prompt('Temporary hit points:',t.tmp||'');if(v!==null){t.tmp=Math.max(0,+v||0);render()}return}
   if(e.target.closest('#dform')){S.dshow=!S.dshow;render();return}
+  if(e.target.closest('#theme')){S.theme=S.theme==='red'?'':'red';render();toast('Sheet colour',S.theme==='red'?'Red':'Demon colour',S.theme==='red'?'The classic red for everyone.':'Matches your demon, like the creator.');return}
   if(e.target.closest('#frbox')){trkAction(t.fr?'endf':'fr');return}
   const c=e.target.closest('[data-cond]');if(c){const L=S.cond||(S.cond=[]),i=L.indexOf(c.dataset.cond);i<0?L.push(c.dataset.cond):L.splice(i,1);render();return}
   const rs=e.target.closest('[data-rest]');if(rs){
