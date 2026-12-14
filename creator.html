@@ -136,10 +136,10 @@ input[type=text]:focus,select:focus{outline:none;border-color:var(--acc);box-sha
 #hero .rings{position:absolute;right:-60px;top:-70px;width:300px;height:300px;border-radius:50%;border:1px solid var(--acc);opacity:.18;box-shadow:0 0 0 30px rgba(255,255,255,.015),0 0 0 60px rgba(255,255,255,.01)}
 #sicon{position:absolute;right:22px;top:16px;width:96px;height:96px;filter:drop-shadow(0 0 14px var(--acc))}
 #sicon.pfp{width:86px;height:86px;top:14px;object-fit:cover;border-radius:14px;border:2px solid var(--acc);filter:none;box-shadow:0 0 18px -4px var(--acc)}
-.pfpwrap{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:start}
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:14px}.pic .pfpbox{width:100%;height:auto;aspect-ratio:1}.pic .btns{margin-top:8px}
+#sicon.pfp{cursor:pointer}
 .pfpbox{width:96px;height:96px;border-radius:12px;border:1px dashed #4a4450;display:flex;align-items:center;justify-content:center;color:#6f6a78;font-size:11px;text-align:center;overflow:hidden;background:#141116}
 .pfpbox img{width:100%;height:100%;object-fit:cover}
-#pfpframe iframe{width:100%;height:620px;border:1px solid #3a343f;border-radius:10px;margin-top:12px;background:#fff}
 a.b{text-decoration:none;display:inline-block}
 .sheet .name{font-size:38px;padding-right:120px}
 .sheet .sub{padding-right:120px;font-size:15px;color:#b3aeb9}
@@ -201,12 +201,19 @@ a.b{text-decoration:none;display:inline-block}
     <label class="l">Level</label><select id="lvl"></select>
     <label class="l">Armor</label><div class="choices armc" id="armpick"></div>
   </div>
-  <div class="panel"><h2>Portrait</h2>
-    <div class="pfpwrap"><div class="pfpbox" id="pfpbox"></div><div>
-      <div class="note" style="margin-top:0">Make a picture of your soldier on <b>Picrew</b> (it opens in a new tab), download it, then come back and upload it here. It shows on your character sheet.</div>
-      <div class="btns"><a class="b" href="https://picrew.me/en/" target="_blank" rel="noopener" id="pfptab">Make one on Picrew ↗</a></div>
-      <div class="btns"><button class="b" id="pfpup">Upload picture</button><button class="b" id="pfpdel">Remove</button><input type="file" id="pfpfile" accept="image/*" style="display:none"></div>
-    </div></div>
+  <div class="panel"><h2>Pictures</h2>
+    <div class="pics">
+      <div class="pic"><label class="l" style="margin-top:0">You</label><div class="pfpbox" id="pfpbox"></div>
+        <div class="btns"><button class="b" data-up="pfp">Upload</button><button class="b" data-rm="pfp">Remove</button></div></div>
+      <div class="pic" id="dpicwrap"><label class="l" style="margin-top:0">Your demon</label><div class="pfpbox" id="dpfpbox"></div>
+        <div class="btns"><button class="b" data-up="dpfp">Upload</button><button class="b" data-rm="dpfp">Remove</button></div></div>
+    </div>
+    <input type="file" id="pfpfile" accept="image/*" style="display:none">
+    <div id="pshowwrap"><label class="l">Show on the sheet</label>
+      <div class="btns" style="margin-bottom:0"><button class="b" data-show="me">You</button><button class="b" data-show="demon">Your demon</button></div>
+      <div class="note">You can also tap the picture on your sheet to switch.</div></div>
+    <div class="note">Make a picture on <b>Picrew</b> (opens in a new tab), download it, then upload it here. Any picture works, like fan art or a drawing.</div>
+    <div class="btns"><a class="b" href="https://picrew.me/en/" target="_blank" rel="noopener">Make one on Picrew ↗</a></div>
     <div class="note">Each Picrew maker has its own rules from the artist, shown on its page. Most allow personal use, like a game character.</div></div>
   <div class="panel"><h2>2. Personality</h2><div class="choices" id="perspick"></div>
     <label class="l">Pick 2 skills</label><div class="tiles" id="skpick"></div><div class="note" id="skinfo"></div></div>
@@ -431,8 +438,13 @@ function render(){
   const dmg=`${g.die}${sg(wm)}`+'';
   const dmg2=(vers?`${vers[1]}${sg(wm)} two hands · `:'')+(/ each/.test(g.stats)?'each blade · ':'')+g.stats.split(' ')[1];
   const nm=S.name||'Unnamed soldier';
-  $('sname').textContent=nm;const si=$('sicon');if(S.pfp){si.src=S.pfp;si.className='pfp'}else{si.src='icons/'+g.key+'.svg';si.className=''}
+  $('sname').textContent=nm;const si=$('sicon');const cuP=S.cls==='cu',dp=cuP?S.dpfp:'';
+  const shown=(S.pshow==='demon'&&dp)?dp:(S.pfp||dp||'');
+  if(shown){si.src=shown;si.className='pfp';si.title=(S.pfp&&dp)?'Tap to switch picture':''}else{si.src='icons/'+g.key+'.svg';si.className='';si.title=''}
   $('pfpbox').innerHTML=S.pfp?`<img src="${S.pfp}" alt="">`:'No picture yet';
+  $('dpfpbox').innerHTML=S.dpfp?`<img src="${S.dpfp}" alt="">`:'No picture yet';
+  $('dpicwrap').style.display=cuP?'':'none';$('pshowwrap').style.display=cuP?'':'none';
+  const cur=(shown&&shown===dp&&dp)?'demon':'me';document.querySelectorAll('[data-show]').forEach(x=>x.classList.toggle('on',x.dataset.show===cur));
   $('ssub').textContent=`Level ${S.lvl} ${cu?'Cursed User':'Vampire'} · ${g.name}${g.custom?` (${g.baseName} + ${g.curse})`:''} · ${p.name}`;
   const stats=[
     ['Hit points',hp,'',`${hd} + CON modifier (${sg(con)}) at level 1, then ${avg} + CON for each level after.${cu?'':' Vampires: d12 Hit Die.'}`],
@@ -556,17 +568,21 @@ $('dl').onclick=()=>{const blob=new Blob([JSON.stringify(S,null,1)],{type:'appli
   a.href=URL.createObjectURL(blob);a.download=((S.name||'seraph-character').replace(/[^\w\- ]+/g,'').trim()||'seraph-character')+'.json';document.body.appendChild(a);a.click();a.remove();msg('Downloaded. Open it later with "Open file".')};
 $('ul').onclick=()=>$('file').click();
 $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);S=Object.assign(fresh(),d);S.id=null;all();msg('Opened '+(S.name||'the character')+' from the file.')}catch(err){msg('That file is not a character file.')}};r.readAsText(f);e.target.value=''};
-$('link').onclick=()=>{const code=btoa(unescape(encodeURIComponent(JSON.stringify(Object.assign({},S,{id:null,pfp:''})))));const url=location.href.split('#')[0]+'#c='+code;
+$('link').onclick=()=>{const code=btoa(unescape(encodeURIComponent(JSON.stringify(Object.assign({},S,{id:null,pfp:'',dpfp:''})))));const url=location.href.split('#')[0]+'#c='+code;
   $('linkbox').innerHTML=`<input type="text" id="linktxt" readonly value="${url}" style="margin-top:8px">`;const lt=$('linktxt');lt.select();
-  const np=S.pfp?' The portrait is too big for a link, so it is not included.':'';
+  const np=(S.pfp||S.dpfp)?' Pictures are too big for a link, so they are not included.':'';
   (navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(()=>msg('Share link copied. It is also in the box above.'+np),()=>{msg('Copy the link from the box above.'+np)})};
 $('print').onclick=()=>window.print();
-$('pfpup').onclick=()=>$('pfpfile').click();
-$('pfpdel').onclick=()=>{S.pfp='';render();msg('Portrait removed.')};
+let picSlot='pfp';
+document.addEventListener('click',e=>{const u=e.target.closest('[data-up]'),rm=e.target.closest('[data-rm]'),sh=e.target.closest('[data-show]');
+  if(u){picSlot=u.dataset.up;$('pfpfile').click()}
+  if(rm){S[rm.dataset.rm]='';render();msg('Picture removed.')}
+  if(sh){S.pshow=sh.dataset.show;if(S.pshow==='demon'&&!S.dpfp)msg('Upload a demon picture first.');if(S.pshow==='me'&&!S.pfp)msg('Upload a picture of you first.');render()}
+  if(e.target.id==='sicon'&&S.pfp&&S.dpfp&&S.cls==='cu'){S.pshow=S.pshow==='demon'?'me':'demon';render()}});
 $('pfpfile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
   r.onload=()=>{const im=new Image();im.onload=()=>{const n=320,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');
     const m=Math.min(im.width,im.height);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,n,n);
-    S.pfp=c.toDataURL('image/jpeg',.86);render();msg('Portrait added.')};im.onerror=()=>msg('That file is not a picture.');im.src=r.result};
+    S[picSlot]=c.toDataURL('image/jpeg',.86);S.pshow=picSlot==='dpfp'?'demon':'me';render();msg(picSlot==='dpfp'?'Demon picture added.':'Picture added.')};im.onerror=()=>msg('That file is not a picture.');im.src=r.result};
   r.readAsDataURL(f);e.target.value=''};
 
 
