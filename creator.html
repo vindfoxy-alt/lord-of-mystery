@@ -203,11 +203,10 @@ a.b{text-decoration:none;display:inline-block}
   </div>
   <div class="panel"><h2>Portrait</h2>
     <div class="pfpwrap"><div class="pfpbox" id="pfpbox"></div><div>
-      <div class="note" style="margin-top:0">Make a picture of your soldier on <b>Picrew</b>, download it, then upload it here. It shows on your character sheet.</div>
-      <div class="btns"><button class="b" id="pfpembed">Make one here</button><a class="b" href="https://picrew.me/en/" target="_blank" rel="noopener" id="pfptab">Open Picrew in a new tab</a></div>
+      <div class="note" style="margin-top:0">Make a picture of your soldier on <b>Picrew</b> (it opens in a new tab), download it, then come back and upload it here. It shows on your character sheet.</div>
+      <div class="btns"><a class="b" href="https://picrew.me/en/" target="_blank" rel="noopener" id="pfptab">Make one on Picrew ↗</a></div>
       <div class="btns"><button class="b" id="pfpup">Upload picture</button><button class="b" id="pfpdel">Remove</button><input type="file" id="pfpfile" accept="image/*" style="display:none"></div>
     </div></div>
-    <div id="pfpframe"></div>
     <div class="note">Each Picrew maker has its own rules from the artist, shown on its page. Most allow personal use, like a game character.</div></div>
   <div class="panel"><h2>2. Personality</h2><div class="choices" id="perspick"></div>
     <label class="l">Pick 2 skills</label><div class="tiles" id="skpick"></div><div class="note" id="skinfo"></div></div>
@@ -569,9 +568,7 @@ $('pfpfile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new Fil
     const m=Math.min(im.width,im.height);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,n,n);
     S.pfp=c.toDataURL('image/jpeg',.86);render();msg('Portrait added.')};im.onerror=()=>msg('That file is not a picture.');im.src=r.result};
   r.readAsDataURL(f);e.target.value=''};
-$('pfpembed').onclick=()=>{const fr=$('pfpframe');if(fr.innerHTML){fr.innerHTML='';$('pfpembed').textContent='Make one here';return}
-  fr.innerHTML='<iframe src="https://picrew.me/en/" title="Picrew" allow="clipboard-write"></iframe><div class="note">If this box stays empty or shows an error, Picrew does not allow being shown inside other sites. Use "Open Picrew in a new tab" instead.</div>';
-  $('pfpembed').textContent='Close Picrew'};
+
 
 buildStatic();
 recommended();
