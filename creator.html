@@ -26,7 +26,7 @@ input[type=text],select{width:100%;background:#0f0e12;color:var(--text);border:1
 .note{font-size:13px;color:var(--mute);margin-top:6px}
 .choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .choices.armc{grid-template-columns:repeat(3,minmax(0,1fr))}
-.choices.armc .n{font-size:15px;white-space:nowrap}.choices.armc .s{white-space:nowrap;line-height:1.45}
+.choices.armc .n{font-size:15px;white-space:nowrap}.choices.armc .s{white-space:normal;line-height:1.45}
 .choice{cursor:pointer;border:1px solid var(--line);border-left:5px solid #444;background:#121116;border-radius:6px;padding:8px 10px;position:relative;min-height:62px;filter:grayscale(1);opacity:.75}
 .choice:hover{opacity:1}
 .choice.on{filter:none;opacity:1;border-left-color:var(--c);background:var(--cbg)}
@@ -304,8 +304,10 @@ function pills(){return 1+(S.lvl>=3)+(S.lvl>=15)}
 function maxCharge(){return 10*(prof()+2)}
 function pdmg(){return 2+(S.lvl>=9)+(S.lvl>=16)}
 function subSkills(){return sub().skills}
-function armorList(){const U=['uniform','Army uniform (light): 12 + DEX, speed 35 ft','Uniform','Light<br>AC 12 + DEX<br>Speed 35','#5b93bd'];
-  return S.cls==='cu'?[U,['vest','Combat vest (medium): 13 + DEX (max +2), Padding: take 1 less damage from every hit (2 at level 9, 3 at level 15)','Combat vest','Medium<br>AC 13 + DEX<br>−1 dmg per hit','#2f9461'],['heavy','Heavy coat (heavy): 17, +1 at STR 18, +1 at STR 21. Speed 25 ft (15 ft without STR 15), disadvantage on Stealth','Heavy coat','Heavy<br>AC 17–19<br>Speed 25','#c8102e']]
+function armorList(){const G=t=>`<span style="color:#7fd89a">▲ ${t}</span>`,R=t=>`<span style="color:#ff7b8a">▼ ${t}</span>`;
+  const U=['uniform','Army uniform (light): 12 + DEX, speed 35 ft','Uniform',`Light<br>AC 12 + DEX<br>${G('Speed 35 ft')}`,'#5b93bd'];
+  return S.cls==='cu'?[U,['vest','Combat vest (medium): 13 + DEX (max +2), Padding: take 1 less damage from every hit (2 at level 9, 3 at level 15)','Combat vest',`Medium<br>AC 13 + DEX (max 2)<br>${G('−'+(1+(S.lvl>=9)+(S.lvl>=15))+' dmg per hit')}`,'#2f9461'],
+    ['heavy','Heavy coat (heavy): 17, +1 at STR 18, +1 at STR 21. Speed 25 ft (15 ft without STR 15), disadvantage on Stealth','Heavy coat',`Heavy<br>AC 17–19 · STR 15<br>${R('Speed 25 ft')}<br>${R('Stealth')}`,'#c8102e']]
   :[U,['none','No armor: 10 + DEX','No armor','None<br>AC 10 + DEX','#8a8590']]}
 function ac(sc){const d=mod(sc.DEX);return {uniform:12+d,vest:13+Math.min(2,d),heavy:17+(sc.STR>=18)+(sc.STR>=21),none:10+d}[S.arm]}
 function speed(sc){return S.arm==='uniform'?35:S.arm==='heavy'?(sc.STR<15?15:25):30}
