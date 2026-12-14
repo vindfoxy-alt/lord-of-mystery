@@ -259,6 +259,17 @@ textarea.note2{width:100%;min-height:180px;resize:vertical;background:#141116;co
 .story{display:grid;grid-template-columns:200px 1fr;gap:16px;align-items:start}
 .pfpbox{width:100%;aspect-ratio:1;border-radius:12px;border:1px dashed #4a4450;display:flex;align-items:center;justify-content:center;color:#6f6a78;font-size:12px;text-align:center;overflow:hidden;background:#141116}
 .pfpbox img{width:100%;height:100%;object-fit:cover}
+.dsv .row{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.dsv .row span.lb{width:92px}
+.dsv .pip{width:24px;height:24px;border-radius:50%;border:2px solid #555;cursor:pointer;display:inline-block}
+.dsv .pip.s.on{background:#3fd18a;border-color:#3fd18a}.dsv .pip.f.on{background:#ff2b47;border-color:#ff2b47}
+.dsv .state{font-family:Georgia,serif;font-size:20px;margin:4px 0 8px}
+.dsv{border-top-color:#ff2b47}
+.dlog{list-style:none;margin:0;padding:0;font-size:13.5px}
+.dlog li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:6px 2px}
+.dlog li b{font-family:Georgia,serif;font-size:17px;color:var(--acc2,#ff5a70)}
+.dlog li small{display:block;color:var(--mute);font-size:12px}
+.dlog li.crit b{color:var(--boost)}
 #toast{position:fixed;right:18px;bottom:18px;z-index:50;background:linear-gradient(180deg,#1d1418,#140f13);border:1px solid var(--acc);border-left:5px solid var(--acc);border-radius:12px;padding:12px 16px;min-width:230px;box-shadow:0 10px 30px rgba(0,0,0,.6);display:none}
 #toast .t{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
 #toast .r{font-family:Georgia,serif;font-size:34px;font-weight:700;color:#fff}
@@ -474,16 +485,18 @@ function saveNow(){if(!store.ok)return;
   if(SRC!=='auto'){const a=slots();a[SRC]={t:Date.now(),d:S};store.set(SLOTS,a);const au=store.get(AUTO);if(au&&au.id===SRC)store.set(AUTO,S)}
   else store.set(AUTO,S)}
 window.addEventListener('pagehide',()=>{clearTimeout(saveT);saveNow()});
-function tmsg(t){toast('',t,'')}
+function tmsg(t){toast('',t,'');if(/rolled/.test(t))addLog('Blood Mend',t.replace(/.*,\s*/,''),t)}
 
 /* ---------- dice ---------- */
 let toastT=null;
 function toast(title,big,detail,cls){const el=$('toast');$('tt').textContent=title;$('tr').textContent=big;$('td').innerHTML=detail||'';
   el.className=cls||'';el.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>{el.style.display='none'},5000)}
 const d=n=>1+Math.floor(Math.random()*n);
-function rollD20(title,bonus){const r=d(20),tot=r+bonus;toast(title,tot,`🎲 ${r} ${bonus>=0?'+':'−'} ${Math.abs(bonus)}${r===20?' · <b style="color:var(--boost)">Natural 20!</b>':r===1?' · Natural 1':''}`,r===20?'crit':r===1?'fail':'')}
+function addLog(title,total,detail,cls){S.log=[{t:title,v:String(total),d:detail.replace(/<[^>]+>/g,''),c:cls||''},...(S.log||[])].slice(0,12);renderLog();save()}
+function renderLog(){const e=$('dlog');if(!e)return;const L=S.log||[];e.innerHTML=L.length?L.map(x=>`<li class="${x.c}"><span>${x.t}<small>${x.d}</small></span><b>${x.v}</b></li>`).join(''):'<li><span class="note" style="margin:0">No rolls yet. Tap any number to roll.</span></li>'}
+function rollD20(title,bonus){const r=d(20),tot=r+bonus;addLog(title,tot,`🎲 ${r} ${bonus>=0?'+':'−'} ${Math.abs(bonus)}${r===20?' · Natural 20!':r===1?' · Natural 1':''}`,r===20?'crit':'');toast(title,tot,`🎲 ${r} ${bonus>=0?'+':'−'} ${Math.abs(bonus)}${r===20?' · <b style="color:var(--boost)">Natural 20!</b>':r===1?' · Natural 1':''}`,r===20?'crit':r===1?'fail':'')}
 function rollDmg(title,expr){const m=/(\d+)d(\d+)\s*([+-]\s*\d+)?/.exec(expr);if(!m)return;const n=+m[1],f=+m[2],b=m[3]?+m[3].replace(/\s/g,''):0;
-  const rs=Array.from({length:n},()=>d(f));const tot=rs.reduce((a,c)=>a+c,0)+b;toast(title,tot,`🎲 ${rs.join(' + ')}${b?` ${b>=0?'+':'−'} ${Math.abs(b)}`:''}`)}
+  const rs=Array.from({length:n},()=>d(f));const tot=rs.reduce((a,c)=>a+c,0)+b;addLog(title,tot,`🎲 ${rs.join(' + ')}${b?` ${b>=0?'+':'−'} ${Math.abs(b)}`:''}`);toast(title,tot,`🎲 ${rs.join(' + ')}${b?` ${b>=0?'+':'−'} ${Math.abs(b)}`:''}`)}
 
 /* ---------- sheet ---------- */
 let TAB='actions';
@@ -515,7 +528,8 @@ function render(){
   const A=ac(sc),wm=mod(sc[hs]),vers=/versatile \((\d+d\d+)\)/.exec(g.stats),dtype=g.stats.split(' ')[1];
   const active=cu?!!t.pill:!!t.fr,pd=active?pdmg():0,dmg=`${g.die}${sg(wm+pd)}`;
   if(t.hp==null)t.hp=hp;t.hp=Math.max(0,Math.min(hp,t.hp));t.tmp=Math.max(0,t.tmp||0);
-  if(cu){const mx=maxCharge();if(t.c==null)t.c=mx;t.c=Math.max(0,Math.min(mx+40,t.c));t.pu=Math.min(t.pu||0,pills())}
+  if(cu){const mx=maxCharge();if(t.c==null)t.c=mx;t.c=Math.max(0,Math.min(mx+40,t.c));t.pu=Math.min(t.pu||0,pills());t.hdu=Math.min(t.hdu||0,S.lvl)}
+  if(!t.ds)t.ds={s:0,f:0};if(t.hp>0)t.ds={s:0,f:0};
   else{t.hdu=Math.min(t.hdu||0,S.lvl);t.fu=Math.min(t.fu||0,pills())}
   $('trk').dataset.max=hp;$('trk').dataset.con=con;
   const poss=cu&&!!S.dshow,dp=cu?S.dpfp:'',shown=(poss&&dp)?dp:(S.pfp||'');
@@ -538,6 +552,8 @@ function render(){
       <div class="btns trk">${[10,20,40].map(n=>`<button class="b" data-t="sp" data-n="${n}">Spend ${n}</button>`).join('')}<button class="b" data-t="sp" data-n="-10">+10</button></div>
       <label class="l">Demon Pills: ${pillsLeft} of ${pills()} left</label><div class="dots">${dots(pillsLeft,pills())}</div>
       <div class="btns trk"><button class="b" data-t="pill" ${pillsLeft<1||t.pill?'disabled':''}>Take a pill</button>${S.lvl>=11?`<button class="b" data-t="dd" ${pillsLeft<need||t.pill?'disabled':''}>Double Dose (${need} pill${need>1?'s':''})</button>`:''}</div>
+      <label class="l">Hit Dice: ${S.lvl-(t.hdu||0)} of ${S.lvl} left (d10 ${sg(con)})</label>
+      <div class="btns trk"><button class="b" id="hdcu" ${S.lvl-(t.hdu||0)<1?'disabled':''}>Spend a Hit Die: heal 1d10${sg(con)}</button></div>
       ${t.poss?`<div><span class="chip">POSSESSED · Control save DC <b>${t.dc}</b></span></div><div class="btns trk"><button class="b" data-roll="ctrl">Roll Control save</button><button class="b" data-t="turn">New turn: DC +2</button><button class="b" data-t="endp">Possession over</button></div>`
         :t.pill?`<div><span class="chip">PILL ACTIVE · +${pdmg()} damage · powers Boosted</span></div><div class="btns trk"><button class="b" data-t="endp">Pill over</button></div>`:''}</div>`}
   else{const hdl=S.lvl-t.hdu,fr=pills();
@@ -590,6 +606,7 @@ function render(){
       <div class="panel"><h2>Senses</h2>
         <div class="sense"><b>${10+skb('Perception')}</b>Passive Perception</div><div class="sense"><b>${10+skb('Investigation')}</b>Passive Investigation</div><div class="sense"><b>${10+skb('Insight')}</b>Passive Insight</div>
         ${cu?'':'<div class="note">Darkvision 120 ft (vampire).</div>'}</div>
+      <div class="panel"><h2>Dice log</h2><ul class="dlog" id="dlog"></ul>${(S.log||[]).length?'<div class="btns" style="margin-top:8px"><button class="b" id="logclr">Clear</button></div>':''}</div>
       <div class="panel plist"><h2>Proficiencies</h2>
         <div class="k">Armor</div>${armorList().find(a=>a[0]===S.arm)[2]} (${cu?'light, medium and heavy':'light'})
         <div class="k">Weapon</div>${g.weapon}: ${g.stats}
@@ -602,11 +619,18 @@ function render(){
       <div class="trio"><div class="box roll" data-roll="init"><div class="k">Initiative</div><div class="big">${sg(init)}</div></div>
         <div class="box"><div class="k">Armor class</div><div class="big">${A}</div><div class="k">${armorList().find(a=>a[0]===S.arm)[2]}</div></div>
         <div class="box conds"><div class="k">Conditions</div><div class="chips">${CONDS.map(c=>`<span class="chipb ${(S.cond||[]).includes(c)?'on':''}" data-cond="${c}">${c}</span>`).join('')}</div></div></div>
+      ${t.hp===0?`<div class="panel dsv"><h2>Death saves</h2>
+        <div class="state">${t.ds.f>=3?'💀 You have died.':t.ds.s>=3?'You are stable (still at 0 HP).':'You are unconscious and dying.'}</div>
+        <div class="row"><span class="lb">Successes</span>${[0,1,2].map(i=>`<span class="pip s ${i<t.ds.s?'on':''}" data-ds="s:${i}"></span>`).join('')}</div>
+        <div class="row"><span class="lb">Failures</span>${[0,1,2].map(i=>`<span class="pip f ${i<t.ds.f?'on':''}" data-ds="f:${i}"></span>`).join('')}</div>
+        <div class="btns trk"><button class="b on" id="dsroll" ${t.ds.s>=3||t.ds.f>=3?'disabled':''}>Roll death save</button><button class="b" id="dsstab" ${t.ds.s>=3||t.ds.f>=3?'disabled':''}>Medkit: stable</button><button class="b" id="dsreset">Reset</button></div>
+        <div class="note">Roll at the start of each of your turns. 10+ = success. Natural 20 = wake up with 1 HP. Natural 1 = two failures. Any healing wakes you up.</div></div>`:''}
       ${resource}
       <div class="panel"><div class="tabs">${tabs.map(([k,n])=>`<span class="tab ${TAB===k?'on':''}" data-tab="${k}">${n}</span>`).join('')}</div>${body}</div>
     </div>
   </div>`;
   if($('story'))$('story').value=S.story||'';if($('inv'))$('inv').value=S.inv||'';if($('notes'))$('notes').value=S.notes||'';
+  renderLog();
   window._R={atk,dmg,vers:vers?`${vers[1]}${sg(wm+pd)}`:'',init,sc,pb,saveP,skb,hp,g};
   save();
 }
@@ -631,16 +655,28 @@ document.addEventListener('click',e=>{
   const py=e.target.closest('[data-pay]');if(py){trkAction('pay',+py.dataset.pay,py.dataset.nm);return}
   const hb=e.target.closest('[data-hp]');if(hb){const n=Math.max(0,+$('hpamt').value||0);if(!n){toast('','Type a number','Write how much in the box first.');return}
     if(hb.dataset.hp==='heal'){t.hp=Math.min(R.hp,t.hp+n);toast('Healed','+'+n,`${t.hp} / ${R.hp} HP`)}
-    else{let left=n;if(t.tmp){const u2=Math.min(t.tmp,left);t.tmp-=u2;left-=u2}t.hp=Math.max(0,t.hp-left);toast('Damage','−'+n,`${t.hp} / ${R.hp} HP${t.hp===0?' · <b style="color:var(--boost)">You are down!</b>':''}`)}
+    else{const was0=t.hp===0;let left=n;if(t.tmp){const u2=Math.min(t.tmp,left);t.tmp-=u2;left-=u2}t.hp=Math.max(0,t.hp-left);if(was0&&left>0){t.ds.f=Math.min(3,t.ds.f+1)}toast('Damage','−'+n,`${t.hp} / ${R.hp} HP${t.hp===0?(was0?' · Damage at 0 HP: one death save failure.':' · <b style="color:var(--boost)">You are down! Roll death saves.</b>'):''}`)}
     render();return}
+  if(e.target.closest('#logclr')){S.log=[];render();return}
+  if(e.target.closest('#hdcu')){const left=S.lvl-(t.hdu||0);if(left<1)return;const con=mod(R.sc.CON),r=d(10),h=Math.max(0,r+con),b0=t.hp;t.hdu=(t.hdu||0)+1;t.hp=Math.min(R.hp,t.hp+h);
+    addLog('Hit Die',h,`🎲 ${r} ${con>=0?'+':'−'} ${Math.abs(con)} · +${t.hp-b0} HP`);toast('Hit Die','+'+(t.hp-b0)+' HP',`🎲 ${r} ${con>=0?'+':'−'} ${Math.abs(con)} · ${left-1} Hit Dice left`);render();return}
+  const dsp=e.target.closest('[data-ds]');if(dsp){const [k,i]=dsp.dataset.ds.split(':');t.ds[k]=(+i<t.ds[k])?+i:+i+1;render();return}
+  if(e.target.closest('#dsreset')){t.ds={s:0,f:0};render();return}
+  if(e.target.closest('#dsstab')){t.ds.s=3;toast('Medkit','Stable','You are stable at 0 HP.');render();return}
+  if(e.target.closest('#dsroll')){const r=d(20);let msg2;
+    if(r===20){t.hp=1;t.ds={s:0,f:0};msg2='Natural 20! You wake up with 1 HP.'}
+    else if(r===1){t.ds.f=Math.min(3,t.ds.f+2);msg2='Natural 1: two failures.'}
+    else if(r>=10){t.ds.s=Math.min(3,t.ds.s+1);msg2='Success.'}else{t.ds.f=Math.min(3,t.ds.f+1);msg2='Failure.'}
+    if(t.hp===0&&t.ds.s>=3)msg2+=' You are stable.';if(t.ds.f>=3)msg2+=' You have died.';
+    addLog('Death save',r,msg2,r===20?'crit':'');toast('Death save',r,msg2,r===20?'crit':r===1?'fail':'');render();return}
   if(e.target.closest('#tmp')){const v=prompt('Temporary hit points:',t.tmp||'');if(v!==null){t.tmp=Math.max(0,+v||0);render()}return}
   if(e.target.closest('#dform')){S.dshow=!S.dshow;render();return}
   if(e.target.closest('#theme')){S.theme=S.theme==='red'?'':'red';render();toast('Sheet colour',S.theme==='red'?'Red':'Demon colour',S.theme==='red'?'Classic red. It gets brighter in pill form.':'Your demon\'s colour. It gets brighter in pill form.');return}
   if(e.target.closest('#frbox')){trkAction(t.fr?'endf':'fr');return}
   const c=e.target.closest('[data-cond]');if(c){const L=S.cond||(S.cond=[]),i=L.indexOf(c.dataset.cond);i<0?L.push(c.dataset.cond):L.splice(i,1);render();return}
   const rs=e.target.closest('[data-rest]');if(rs){
-    if(rs.dataset.rest==='lr'){trkAction('lr');t.hp=R.hp;t.tmp=0;S.cond=[];render();toast('Long rest','Rested','Full HP'+(S.cls==='cu'?', full Charge and all pills back.':', Hit Dice and Frenzies back.'))}
-    else{if(S.cls==='cu')trkAction('sr');toast('Short rest','Rested',S.cls==='cu'?'Half your Charge back. Spend Hit Dice for HP if you need to.':'Use "Short rest die" to heal with your Hit Dice.')}
+    if(rs.dataset.rest==='lr'){trkAction('lr');t.hp=R.hp;t.tmp=0;S.cond=[];t.ds={s:0,f:0};if(S.cls==='cu')t.hdu=Math.max(0,(t.hdu||0)-Math.max(1,Math.floor(S.lvl/2)));render();toast('Long rest','Rested','Full HP'+(S.cls==='cu'?', full Charge, all pills and half your Hit Dice back.':', Hit Dice and Frenzies back.'))}
+    else{if(S.cls==='cu')trkAction('sr');toast('Short rest','Rested',S.cls==='cu'?'Half your Charge back. Spend Hit Dice in the Charge panel to heal.':'Use "Short rest die" to heal with your Hit Dice.')}
     return}
 });
 document.addEventListener('change',e=>{if(e.target.id==='pick'){saveNow();SRC=e.target.value;history.replaceState(null,'',SRC==='auto'?'sheet.html':'sheet.html?c='+SRC);load();TAB='actions';render()}});
