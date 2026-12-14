@@ -52,7 +52,7 @@ input[type=text],select{width:100%;background:#0f0e12;color:var(--text);border:1
 .ab .tot{font-family:Georgia,serif;font-size:20px;font-weight:700;margin-left:auto}
 .mark{color:var(--boost)}
 .pts{font-size:14px;margin:8px 0}
-.asi{display:grid;grid-template-columns:70px 1fr 1fr;gap:6px;align-items:center;margin:6px 0}
+.asi{display:grid;grid-template-columns:100px 1fr 1fr;gap:6px;align-items:center;margin:6px 0}
 .asi select{padding:6px 8px;font-size:14px}
 .sheet .name{font-size:34px;margin-bottom:4px}
 .sheet .sub{color:var(--mute);font-size:14px;margin-bottom:14px}
@@ -232,7 +232,7 @@ a.b{text-decoration:none;display:inline-block}
     <div class="abil" id="abil"></div>
     <div class="note"><span class="mark">★</span> hit stat &nbsp; <span class="mark">◆</span> powers stat. The personality boost (+2) is added for you. At level 1 no score can go above 17.</div>
   </div>
-  <div class="panel" id="asipanel"><h2>4. Level-ups</h2><div id="asi"></div><div class="note">Ability Score Improvement: pick the same stat twice for +2, or two stats for +1 each. Max 20.</div></div>
+  <div class="panel" id="asipanel"><h2>4. Level-ups</h2><div id="asi"></div><div class="note"><b>Stat growth:</b> every level from 2 you get <b>+1</b> to one score. <b>Ability Score Improvement</b> (levels 4, 8, 12, 16, 19): +2 to one score, or +1 to two. Max 20. <b>Rule:</b> your 3 highest scores can never be more than 2 apart, so stats marked ✕ can't be picked right now.</div></div>
   <div class="panel"><h2>5. Save and share</h2>
     <div class="note" id="savestate">Your character is saved automatically in this browser.</div>
     <div class="btns"><button class="b" id="save">Save as a new character</button><button class="b" id="newc">New character</button><button class="b" id="print">Print / PDF</button><a class="b on" id="playlink" href="sheet.html" style="text-decoration:none">Open play sheet ↗</a></div>
@@ -274,7 +274,7 @@ function light(hex,t){const n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&2
 function dark(hex,t){const n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;const m=(v,bg)=>Math.round(v*t+bg*(1-t));return `rgb(${m(r,12)},${m(g,11)},${m(b,14)})`}
 
 function fresh(){return {name:'',cls:'cu',lvl:1,arm:'vest',sub:'g_asura',pers:'p_firebrand',sk:[],method:'standard',
-  assign:{STR:15,DEX:12,CON:13,INT:8,WIS:14,CHA:10},pool:STD.slice(),point:{STR:8,DEX:8,CON:8,INT:8,WIS:8,CHA:8},asi:{},trk:{},mode:'canon',base:'b_katana',curse:'g_asura',demon:'',wish:''}}
+  assign:{STR:15,DEX:12,CON:13,INT:8,WIS:14,CHA:10},pool:STD.slice(),point:{STR:8,DEX:8,CON:8,INT:8,WIS:8,CHA:8},asi:{},lup:{},trk:{},mode:'canon',base:'b_katana',curse:'g_asura',demon:'',wish:''}}
 let S=fresh();
 
 function subs(){return S.cls==='cu'?DATA.gear:DATA.houses}
@@ -289,11 +289,16 @@ function sub(){
 function pers(){return DATA.pers.find(p=>p.key===S.pers)}
 function hitStat(sc){const g=sub();if(g.hit==='STR or DEX')return sc.STR>=sc.DEX?'STR':'DEX';if(g.hit==='Powers')return g.demon;return g.hit}
 function base(){return S.method==='point'?S.point:S.assign}
-function scores(){
-  const b=base(),p=pers(),sc={};
+function topGap(sc){const v=AB.map(a=>sc[a]).sort((x,y)=>y-x);return v[0]-v[2]}
+function canAdd(sc,a){if(!a||sc[a]>=20)return false;const t=Object.assign({},sc);t[a]++;const g=topGap(t);return g<=2||g<=topGap(sc)}
+function scoreSteps(maxL){
+  maxL=maxL||S.lvl;const b=base(),p=pers(),sc={},allow={},bad=[];
   AB.forEach(a=>{let v=b[a]+(p.boost===a?2:0);sc[a]=Math.min(17,v)});
-  ASI_LV.filter(l=>l<=S.lvl).forEach(l=>{const c=S.asi[l]||{};['a','b'].forEach(k=>{if(c[k])sc[c[k]]=Math.min(20,sc[c[k]]+1)})});
-  return sc}
+  const add=(l,k,a)=>{allow[l][k]=AB.filter(x=>canAdd(sc,x));if(!a)return;if(canAdd(sc,a))sc[a]++;else bad.push(l)};
+  for(let l=2;l<=maxL;l++){allow[l]={};add(l,'u',(S.lup||{})[l]);
+    if(ASI_LV.includes(l)){const c=S.asi[l]||{};add(l,'a',c.a);add(l,'b',c.b)}}
+  return {sc,allow,bad}}
+function scores(){return scoreSteps().sc}
 function prof(){return 2+Math.floor((S.lvl-1)/4)}
 function pills(){return 1+(S.lvl>=3)+(S.lvl>=15)}
 function maxCharge(){return 10*(prof()+2)}
@@ -368,9 +373,15 @@ function renderAbil(){
   }
 }
 function renderASI(){
-  const lv=ASI_LV.filter(l=>l<=S.lvl);$('asipanel').style.display=lv.length?'':'none';
-  $('asi').innerHTML=lv.map(l=>{const c=S.asi[l]||{};const opt=v=>`<option value="">-</option>`+AB.map(a=>`<option ${v===a?'selected':''}>${a}</option>`).join('');
-    return `<div class="asi"><span>Level ${l}</span><select data-asi="${l}" data-k="a">${opt(c.a)}</select><select data-asi="${l}" data-k="b">${opt(c.b)}</select></div>`}).join('');
+  $('asipanel').style.display=S.lvl>=2?'':'none';if(S.lvl<2){$('asi').innerHTML='';return}
+  const st=scoreSteps(),rows=[];
+  const opt=(v,ok)=>`<option value="">-</option>`+AB.map(a=>`<option value="${a}" ${v===a?'selected':''} ${ok.includes(a)||v===a?'':'disabled'}>${a}${ok.includes(a)?'':' ✕'}</option>`).join('');
+  for(let l=2;l<=S.lvl;l++){const al=st.allow[l],bad=st.bad.includes(l)?' style="border-color:var(--red,#c8102e)"':'';
+    rows.push(`<div class="asi"><span>Level ${l}</span><select data-lup="${l}"${bad}>${opt((S.lup||{})[l],al.u)}</select><span class="note" style="margin:0">+1</span></div>`);
+    if(ASI_LV.includes(l)){const c=S.asi[l]||{};rows.push(`<div class="asi"><span>Level ${l} ASI</span><select data-asi="${l}" data-k="a"${bad}>${opt(c.a,al.a)}</select><select data-asi="${l}" data-k="b"${bad}>${opt(c.b,al.b)}</select></div>`)}}
+  const sc=st.sc;
+  $('asi').innerHTML=(st.bad.length?`<div class="note" style="color:#ff6b7a">Some picks break the rule and are not counted (levels ${[...new Set(st.bad)].join(', ')}). Pick another stat.</div>`:'')+rows.join('')+
+    `<div class="note">Top 3 scores now: ${AB.map(a=>sc[a]).sort((x,y)=>y-x).slice(0,3).join(', ')} (gap ${topGap(sc)})</div>`;
 }
 
 /* ---------- tracker ---------- */
@@ -553,6 +564,7 @@ document.addEventListener('change',e=>{
   if(t.dataset.as){S.custom=true;const a=t.dataset.as,i=+t.value;S.poolIdx=S.poolIdx||{};
     const other=AB.find(b=>b!==a&&S.poolIdx[b]===i);if(other){S.poolIdx[other]=S.poolIdx[a];S.assign[other]=S.pool[S.poolIdx[other]]}
     S.poolIdx[a]=i;S.assign[a]=S.pool[i];all();return}
+  if(t.dataset.lup){S.lup=S.lup||{};S.lup[t.dataset.lup]=t.value;all();return}
   if(t.dataset.asi){const l=t.dataset.asi;S.asi[l]=S.asi[l]||{};S.asi[l][t.dataset.k]=t.value;all();return}
 });
 $('name').addEventListener('input',e=>{S.name=e.target.value;render()});
