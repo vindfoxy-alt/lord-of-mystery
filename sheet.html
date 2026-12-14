@@ -365,11 +365,11 @@ function maxCharge(){return 10*(prof()+2)}
 function pdmg(){return 2+(S.lvl>=9)+(S.lvl>=16)}
 function subSkills(){return sub().skills}
 function armorList(){const U=['uniform','Army uniform (light): 12 + DEX, speed 35 ft','Uniform','Light<br>AC 12 + DEX<br>Speed 35','#5b93bd'];
-  return S.cls==='cu'?[U,['vest','Combat vest (medium): 13 + DEX (max +2), Padding: take 1 less damage from every hit (2 at level 9, 3 at level 15, 4 at level 17)','Combat vest','Medium<br>AC 13 + DEX<br>−1 dmg per hit','#2f9461'],['heavy','Heavy coat (heavy): 17, +1 at STR 18, +1 at STR 21. Speed 25 ft (15 ft without STR 15), disadvantage on Stealth','Heavy coat','Heavy<br>AC 17–19<br>Speed 25','#c8102e']]
+  return S.cls==='cu'?[U,['vest','Combat vest (medium): 13 + DEX (max +2), Padding: take 1 less damage from every hit (2 at level 9, 3 at level 15)','Combat vest','Medium<br>AC 13 + DEX<br>−1 dmg per hit','#2f9461'],['heavy','Heavy coat (heavy): 17, +1 at STR 18, +1 at STR 21. Speed 25 ft (15 ft without STR 15), disadvantage on Stealth','Heavy coat','Heavy<br>AC 17–19<br>Speed 25','#c8102e']]
   :[U,['none','No armor: 10 + DEX','No armor','None<br>AC 10 + DEX','#8a8590']]}
 function ac(sc){const d=mod(sc.DEX);return {uniform:12+d,vest:13+Math.min(2,d),heavy:17+(sc.STR>=18)+(sc.STR>=21),none:10+d}[S.arm]}
 function speed(sc){return S.arm==='uniform'?35:S.arm==='heavy'?(sc.STR<15?15:25):30}
-function padding(){return S.arm==='vest'?1+(S.lvl>=9)+(S.lvl>=15)+(S.lvl>=17):0}
+function padding(){return S.arm==='vest'?1+(S.lvl>=9)+(S.lvl>=15):0}
 
 /* ---------- controls ---------- */
 function buildStatic(){
