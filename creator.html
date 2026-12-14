@@ -211,9 +211,9 @@ a.b{text-decoration:none;display:inline-block}
         <div class="btns"><button class="b" data-up="dpfp">Upload</button><button class="b" data-rm="dpfp">Remove</button></div></div>
     </div>
     <input type="file" id="pfpfile" accept="image/*" style="display:none">
-    <div id="pshowwrap"><label class="l">Possession</label>
+    <div id="pshowwrap"><label class="l">When your demon shows</label>
       <div class="btns" style="margin-bottom:0"><button class="b" id="posstog">Possessed: OFF</button></div>
-      <div class="note">Turn it on when your demon takes over: your sheet shows your demon's picture instead of yours. A Double Dose turns it on for you, and "Possession over" turns it off.</div></div>
+      <div class="note">Turn it on whenever your demon comes out, like when you take a pill or are Possessed. Taking a pill or a Double Dose turns it on for you, and "Pill over" or "Possession over" turns it off.</div></div>
     <div class="note">Make a picture on <b>Picrew</b> (opens in a new tab), download it, then upload it here. Any picture works, like fan art or a drawing.</div>
     <div class="btns"><a class="b" href="https://picrew.me/en/" target="_blank" rel="noopener">Make one on Picrew ↗</a></div>
     <div class="note">Each Picrew maker has its own rules from the artist, shown on its page. Most allow personal use, like a game character.</div></div>
@@ -408,12 +408,12 @@ function trkAction(a,n,nm){
     const mx=maxCharge(),top=mx+40,pl=pills(),need=S.lvl>=20?1:2;
     if(a==='sp'){if(n>0&&t.c<n){tmsg(`Not enough Charge: ${nm?nm+' needs':'you need'} ${n}, you have ${t.c}.${pl-t.pu>0&&!t.pill?' Take a pill?':''}`);return}
       t.c=Math.min(top,t.c-n);tmsg(n>0?`Spent ${n} Charge${nm?' on '+nm:''}. ${t.c} left.${nm==='Burning Strike'?' Press Use again to pour in 10 more.':''}`:`+${-n} Charge.`)}
-    if(a==='pill'&&pl-t.pu>0&&!t.pill){t.pu++;t.pill=true;t.c=mx+20;tmsg(`Pill taken: Charge is now ${t.c}. Boosted for 1 minute.`)}
-    if(a==='dd'&&pl-t.pu>=need&&!t.pill){t.pu+=need;t.pill=true;t.poss=true;t.dc=10;t.c=mx+40;tmsg(`Double Dose! Charge is now ${t.c}. You are Possessed for 1 minute.`)}
+    if(a==='pill'&&pl-t.pu>0&&!t.pill){t.pu++;t.pill=true;S.dshow=true;t.c=mx+20;tmsg(`Pill taken: Charge is now ${t.c}. Boosted for 1 minute.`)}
+    if(a==='dd'&&pl-t.pu>=need&&!t.pill){t.pu+=need;t.pill=true;S.dshow=true;t.poss=true;t.dc=10;t.c=mx+40;tmsg(`Double Dose! Charge is now ${t.c}. You are Possessed for 1 minute.`)}
     if(a==='turn'){t.dc+=2;tmsg(`Control save (WIS) at DC ${t.dc} this turn.`)}
-    if(a==='endp'){t.pill=false;t.poss=false;tmsg('Pill and Possession are over.')}
+    if(a==='endp'){t.pill=false;t.poss=false;S.dshow=false;tmsg('Pill and Possession are over.')}
     if(a==='sr'){const b=t.c;t.c=Math.max(t.c,Math.min(mx,t.c+Math.floor(mx/2)));tmsg(`Short rest: +${t.c-b} Charge.`)}
-    if(a==='lr'){t.c=mx;t.pu=0;t.pill=false;t.poss=false;tmsg('Long rest: full Charge and all pills back.')}
+    if(a==='lr'){t.c=mx;t.pu=0;t.pill=false;t.poss=false;S.dshow=false;tmsg('Long rest: full Charge and all pills back.')}
   } else {
     const max=+$('trk').dataset.max,con=+$('trk').dataset.con,amt=Math.max(0,+($('hpn')?$('hpn').value:0)||0);
     if(a==='pay'){if(t.hp-n<1){tmsg(`Can't pay ${n} HP: you would drop below 1 HP.`);return}t.hp-=n;tmsg(`Paid ${n} HP${nm?' for '+nm:''}. ${t.hp} HP left.`)}
@@ -440,14 +440,14 @@ function render(){
   const dmg=`${g.die}${sg(wm)}`+'';
   const dmg2=(vers?`${vers[1]}${sg(wm)} two hands · `:'')+(/ each/.test(g.stats)?'each blade · ':'')+g.stats.split(' ')[1];
   const nm=S.name||'Unnamed soldier';
-  $('sname').textContent=nm;const si=$('sicon');const cuP=S.cls==='cu',poss=cuP&&S.lvl>=11&&!!T().poss,dp=cuP?S.dpfp:'';
+  $('sname').textContent=nm;const si=$('sicon');const cuP=S.cls==='cu',poss=cuP&&!!S.dshow,dp=cuP?S.dpfp:'';
   const shown=(poss&&dp)?dp:(S.pfp||'');
   if(shown){si.src=shown;si.className='pfp'+(poss&&dp?' poss':'')}else{si.src='icons/'+g.key+'.svg';si.className=''}
   $('hero').classList.toggle('possessed',poss);
   $('pfpbox').innerHTML=S.pfp?`<img src="${S.pfp}" alt="">`:'No picture yet';
   $('dpfpbox').innerHTML=S.dpfp?`<img src="${S.dpfp}" alt="">`:'No picture yet';
   $('dpicwrap').style.display=cuP?'':'none';$('pshowwrap').style.display=cuP?'':'none';
-  $('posstog').textContent=S.lvl>=11?'Possessed: '+(poss?'ON':'OFF'):'Possession unlocks at level 11';$('posstog').disabled=S.lvl<11;$('posstog').classList.toggle('on',poss);
+  $('posstog').textContent='Demon picture: '+(poss?'ON':'OFF');$('posstog').classList.toggle('on',poss);
   $('ssub').textContent=`Level ${S.lvl} ${cu?'Cursed User':'Vampire'} · ${g.name}${g.custom?` (${g.baseName} + ${g.curse})`:''} · ${p.name}`;
   const stats=[
     ['Hit points',hp,'',`${hd} + CON modifier (${sg(con)}) at level 1, then ${avg} + CON for each level after.${cu?'':' Vampires: d12 Hit Die.'}`],
@@ -581,11 +581,11 @@ let picSlot='pfp';
 document.addEventListener('click',e=>{const u=e.target.closest('[data-up]'),rm=e.target.closest('[data-rm]');
   if(u){picSlot=u.dataset.up;$('pfpfile').click()}
   if(rm){S[rm.dataset.rm]='';render();msg('Picture removed.')}
-  if(e.target.id==='posstog'&&S.lvl>=11){const t=T();t.poss=!t.poss;if(t.poss&&!t.dc)t.dc=10;if(t.poss&&!S.dpfp)msg('Possessed. Upload a demon picture to show it on your sheet.');render()}});
+  if(e.target.id==='posstog'){S.dshow=!S.dshow;if(S.dshow&&!S.dpfp)msg('Upload a demon picture to show it on your sheet.');render()}});
 $('pfpfile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
   r.onload=()=>{const im=new Image();im.onload=()=>{const n=320,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');
     const m=Math.min(im.width,im.height);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,n,n);
-    S[picSlot]=c.toDataURL('image/jpeg',.86);render();msg(picSlot==='dpfp'?'Demon picture added. It shows while you are Possessed.':'Picture added.')};im.onerror=()=>msg('That file is not a picture.');im.src=r.result};
+    S[picSlot]=c.toDataURL('image/jpeg',.86);render();msg(picSlot==='dpfp'?'Demon picture added. It shows when you take a pill or turn it on.':'Picture added.')};im.onerror=()=>msg('That file is not a picture.');im.src=r.result};
   r.readAsDataURL(f);e.target.value=''};
 
 
