@@ -567,7 +567,7 @@ function slots(){return store.get(SLOTS)||{}}
 function newId(){return 'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function charLabel(d){const g=d.cls==='cu'?(d.mode==='custom'?(d.demon||'own demon'):(DATA.gear.find(x=>x.key===d.sub)||{}).name):(DATA.houses.find(x=>x.key===d.sub)||{}).name;return `${d.name||'Unnamed soldier'} · level ${d.lvl} ${d.cls==='cu'?'Cursed User':'Vampire'}${g?' · '+g:''}`}
 function renderSlots(){const all_=slots(),ids=Object.keys(all_).sort((a,b)=>all_[b].t-all_[a].t);$('playlink').href='sheet.html'+(S.id?'?c='+S.id:'');
-  $('slots').innerHTML=ids.length?ids.map(id=>`<div class="slot ${id===S.id?'on':''}"><span>${charLabel(all_[id].d).replace(/</g,'&lt;')}</span><span class="btns" style="margin:0"><button class="b" data-slot="${id}">${id===S.id?'Open now':'Open'}</button><a class="b" style="text-decoration:none" href="sheet.html?c=${id}">Play</a><button class="b" data-del="${id}">Delete</button></span></div>`).join('')
+  $('slots').innerHTML=ids.length?ids.map(id=>`<div class="slot ${id===S.id?'on':''}"><span>${charLabel(all_[id].d).replace(/</g,'&lt;')}</span><span class="btns" style="margin:0">${id===S.id?'<span class="note" style="margin:0;align-self:center;color:var(--boost)">Editing now</span>':`<button class="b" data-slot="${id}">Open</button>`}<a class="b" style="text-decoration:none" href="sheet.html?c=${id}">Play</a><button class="b" data-del="${id}">Delete</button></span></div>`).join('')
     :'<div class="note">No saved characters yet. Your current one is kept automatically.</div>'}
 let saveT=null;
 function autosave(){clearTimeout(saveT);saveT=setTimeout(()=>{
