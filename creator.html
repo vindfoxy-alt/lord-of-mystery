@@ -304,9 +304,12 @@ function pills(){return 1+(S.lvl>=3)+(S.lvl>=15)}
 function maxCharge(){return 10*(prof()+2)}
 function pdmg(){return 2+(S.lvl>=9)+(S.lvl>=16)}
 function subSkills(){return sub().skills}
-function armorList(){return S.cls==='cu'?[['uniform','Army uniform (light): 11 + DEX','Uniform','Light<br>AC 11 + DEX','#5b93bd'],['vest','Combat vest (medium): 13 + DEX, max +2','Combat vest','Medium<br>AC 13 + DEX','#2f9461'],['heavy','Heavy coat (heavy): 17, needs STR 15','Heavy coat','Heavy<br>AC 17, STR 15','#c8102e']]
-  :[['uniform','Army uniform (light): 11 + DEX','Uniform','Light<br>AC 11 + DEX','#5b93bd'],['none','No armor: 10 + DEX','No armor','None<br>AC 10 + DEX','#8a8590']]}
-function ac(sc){const d=mod(sc.DEX);return {uniform:11+d,vest:13+Math.min(2,d),heavy:17,none:10+d}[S.arm]}
+function armorList(){const U=['uniform','Army uniform (light): 12 + DEX, speed 35 ft','Uniform','Light<br>AC 12 + DEX<br>Speed 35','#5b93bd'];
+  return S.cls==='cu'?[U,['vest','Combat vest (medium): 13 + DEX (max +2), Padding: take 1 less damage from every hit (2 at level 9, 3 at level 15)','Combat vest','Medium<br>AC 13 + DEX<br>−1 dmg per hit','#2f9461'],['heavy','Heavy coat (heavy): 17, +1 at STR 18, +1 at STR 21. Needs STR 15, disadvantage on Stealth','Heavy coat','Heavy<br>AC 17–19<br>STR 15','#c8102e']]
+  :[U,['none','No armor: 10 + DEX','No armor','None<br>AC 10 + DEX','#8a8590']]}
+function ac(sc){const d=mod(sc.DEX);return {uniform:12+d,vest:13+Math.min(2,d),heavy:17+(sc.STR>=18)+(sc.STR>=21),none:10+d}[S.arm]}
+function speed(sc){return S.arm==='uniform'?35:(S.arm==='heavy'&&sc.STR<15?20:30)}
+function padding(){return S.arm==='vest'?1+(S.lvl>=9)+(S.lvl>=15):0}
 
 /* ---------- controls ---------- */
 function buildStatic(){
@@ -477,10 +480,10 @@ function render(){
   $('ssub').textContent=`Level ${S.lvl} ${cu?'Cursed User':'Vampire'} · ${g.name}${g.custom?` (${g.baseName} + ${g.curse})`:''} · ${p.name}`;
   const stats=[
     ['Hit points',hp,'',`${hd} + CON modifier (${sg(con)}) at level 1, then ${avg} + CON for each level after.${cu?'':' Vampires: d12 Hit Die.'}`],
-    ['Armor class',A,S.arm==='heavy'?'Stealth disadv.':'',armorList().find(a=>a[0]===S.arm)[1]+'.'],
+    ['Armor class',A,S.arm==='heavy'?'Stealth disadv.':(padding()?'Padding −'+padding():''),armorList().find(a=>a[0]===S.arm)[1]+'.'],
     ['Initiative',sg(init),'',`DEX modifier${S.sub==='h_krul'&&S.lvl>=3?' + CON modifier (Queen\'s Pride)':''}.`],
     ['Proficiency',sg(pb),'',`+2 at level 1, +1 every 4 levels. Added to attacks, ${cu?'Demon':'Blood'} DC, trained skills and proficient saves.`],
-    (S.arm==='heavy'&&sc.STR<15)?['Speed','20 ft','Heavy coat','Your STR is under 15, so the heavy coat slows you down by 10 feet.']:['Speed','30 ft','','Every soldier moves 30 feet.'],
+    (S.arm==='heavy'&&sc.STR<15)?['Speed','20 ft','Heavy coat','Your STR is under 15, so the heavy coat slows you down by 10 feet.']:S.arm==='uniform'?['Speed','35 ft','Uniform','The light uniform lets you move 35 feet instead of 30.']:['Speed','30 ft','','Every soldier moves 30 feet.'],
     ['Attack',sg(atk),hs+' ★',`Proficiency (${sg(pb)}) + ${hs} modifier (${sg(wm)}). ${g.hit==='STR or DEX'?'Your weapon can use STR or DEX, so the higher one is used.':''}`],
     ['Damage',dmg,dmg2,`Weapon die + ${hs} modifier.${vers?' Versatile: a bigger die when you use two hands.':''}`],
     [cu?'Demon DC':'Blood DC',dc,ds+' ◆',`8 + proficiency (${sg(pb)}) + ${ds} modifier (${sg(mod(sc[ds]))})${foc?' + 1 (Smoke pipe: Focus)':''}. Enemies roll their saves against this.`],

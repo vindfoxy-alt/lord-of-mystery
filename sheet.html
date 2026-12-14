@@ -364,9 +364,12 @@ function pills(){return 1+(S.lvl>=3)+(S.lvl>=15)}
 function maxCharge(){return 10*(prof()+2)}
 function pdmg(){return 2+(S.lvl>=9)+(S.lvl>=16)}
 function subSkills(){return sub().skills}
-function armorList(){return S.cls==='cu'?[['uniform','Army uniform (light): 11 + DEX','Uniform','Light<br>AC 11 + DEX','#5b93bd'],['vest','Combat vest (medium): 13 + DEX, max +2','Combat vest','Medium<br>AC 13 + DEX','#2f9461'],['heavy','Heavy coat (heavy): 17, needs STR 15','Heavy coat','Heavy<br>AC 17, STR 15','#c8102e']]
-  :[['uniform','Army uniform (light): 11 + DEX','Uniform','Light<br>AC 11 + DEX','#5b93bd'],['none','No armor: 10 + DEX','No armor','None<br>AC 10 + DEX','#8a8590']]}
-function ac(sc){const d=mod(sc.DEX);return {uniform:11+d,vest:13+Math.min(2,d),heavy:17,none:10+d}[S.arm]}
+function armorList(){const U=['uniform','Army uniform (light): 12 + DEX, speed 35 ft','Uniform','Light<br>AC 12 + DEX<br>Speed 35','#5b93bd'];
+  return S.cls==='cu'?[U,['vest','Combat vest (medium): 13 + DEX (max +2), Padding: take 1 less damage from every hit (2 at level 9, 3 at level 15)','Combat vest','Medium<br>AC 13 + DEX<br>−1 dmg per hit','#2f9461'],['heavy','Heavy coat (heavy): 17, +1 at STR 18, +1 at STR 21. Needs STR 15, disadvantage on Stealth','Heavy coat','Heavy<br>AC 17–19<br>STR 15','#c8102e']]
+  :[U,['none','No armor: 10 + DEX','No armor','None<br>AC 10 + DEX','#8a8590']]}
+function ac(sc){const d=mod(sc.DEX);return {uniform:12+d,vest:13+Math.min(2,d),heavy:17+(sc.STR>=18)+(sc.STR>=21),none:10+d}[S.arm]}
+function speed(sc){return S.arm==='uniform'?35:(S.arm==='heavy'&&sc.STR<15?20:30)}
+function padding(){return S.arm==='vest'?1+(S.lvl>=9)+(S.lvl>=15):0}
 
 /* ---------- controls ---------- */
 function buildStatic(){
@@ -660,7 +663,7 @@ function render(){
   <div class="prow">
     ${AB.map(a=>`<div class="box roll" data-roll="ab:${a}"><div class="k">${ABN[a]}</div><div class="big">${sg(mod(sc[a]))}</div><span class="sm">${sc[a]}</span></div>`).join('')}
     <div class="box ex"><div class="k">Proficiency</div><div class="big">${sg(pb)}</div><div class="k">bonus</div></div>
-    <div class="box ex"><div class="k">Speed</div><div class="big">${S.arm==='heavy'&&sc.STR<15?20:30}<small style="font-size:14px"> ft</small></div><div class="k">walking</div></div>
+    <div class="box ex"><div class="k">Speed</div><div class="big">${speed(sc)}<small style="font-size:14px"> ft</small></div><div class="k">${padding()?'padding −'+padding()+' dmg':'walking'}</div></div>
     ${cu?`<div class="box tog ex ${poss?'on':''}" id="dform"><div class="k">Demon form</div><div class="big">${poss?'ON':'OFF'}</div></div>`
        :`<div class="box tog ex ${t.fr?'on':''}" id="frbox"><div class="k">Blood Frenzy</div><div class="big">${t.fr?'ON':'OFF'}</div></div>`}
     <div class="box hpbox"><div class="ctl"><button class="b heal" data-hp="heal">HEAL</button><input type="number" id="hpamt" min="0" value="" placeholder="0" aria-label="Amount"><button class="b dmg" data-hp="dmg">DAMAGE</button></div>
