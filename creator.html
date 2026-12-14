@@ -146,6 +146,9 @@ input[type=text]:focus,select:focus{outline:none;border-color:var(--acc);box-sha
 
 .pfpbox{width:96px;height:96px;border-radius:12px;border:1px dashed #4a4450;display:flex;align-items:center;justify-content:center;color:#6f6a78;font-size:11px;text-align:center;overflow:hidden;background:#141116}
 .pfpbox img{width:100%;height:100%;object-fit:cover}
+.pfpbox.ph{border-style:solid;color:rgba(255,255,255,.55);font-size:12px;letter-spacing:.06em}
+.pfpbox.ph-me{background:linear-gradient(180deg,#b3132e 0%,#5a1220 55%,#1d1116 100%);border-color:#6b2131}
+.pfpbox.ph-demon{background:linear-gradient(180deg,#3a6fd8 0%,#22407c 55%,#111522 100%);border-color:#2e4b85}
 a.b{text-decoration:none;display:inline-block}
 .sheet .name{font-size:38px;padding-right:120px}
 .sheet .sub{padding-right:120px;font-size:15px;color:#b3aeb9}
@@ -196,7 +199,7 @@ a.b{text-decoration:none;display:inline-block}
 </head>
 <body>
 <header class="top"><b><img src="icons/logo.svg" alt="">SERAPH OF THE END · CHARACTER CREATOR</b>
-<a href="index.html">Home</a><a href="Seraph_of_the_End_Players_Handbook.pdf">Handbook (PDF)</a><a href="Seraph_of_the_End_Vampire_Class.pdf">Vampire (PDF)</a><a href="Seraph_of_the_End_GM_Guide.pdf">GM Guide (PDF)</a></header>
+<a href="index.html">Home</a><a href="sheet.html">Character Sheet</a><a href="Seraph_of_the_End_Players_Handbook.pdf">Handbook (PDF)</a><a href="Seraph_of_the_End_Vampire_Class.pdf">Vampire (PDF)</a><a href="Seraph_of_the_End_GM_Guide.pdf">GM Guide (PDF)</a></header>
 <div class="sticky" id="sticky"></div>
 <div class="cols">
 <div class="controls">
@@ -232,7 +235,8 @@ a.b{text-decoration:none;display:inline-block}
   <div class="panel" id="asipanel"><h2>4. Level-ups</h2><div id="asi"></div><div class="note">Ability Score Improvement: pick the same stat twice for +2, or two stats for +1 each. Max 20.</div></div>
   <div class="panel"><h2>5. Save and share</h2>
     <div class="note" id="savestate">Your character is saved automatically in this browser.</div>
-    <div class="btns"><button class="b" id="save">Save as a new character</button><button class="b" id="newc">New character</button><button class="b" id="print">Print / PDF</button></div>
+    <div class="btns"><button class="b" id="save">Save as a new character</button><button class="b" id="newc">New character</button><button class="b" id="print">Print / PDF</button><a class="b on" id="playlink" href="sheet.html" style="text-decoration:none">Open play sheet ↗</a></div>
+    <div class="note">The play sheet is for game night: roll dice, track HP, Charge and pills, and write notes. It uses the same saved character.</div>
     <label class="l">My characters</label><div id="slots"></div>
     <label class="l">Backup and sharing</label>
     <div class="btns"><button class="b" id="dl">Download file</button><button class="b" id="ul">Open file</button><button class="b" id="link">Share link</button><input type="file" id="file" accept=".json,application/json" style="display:none"></div>
@@ -453,9 +457,9 @@ function render(){
   const shown=(poss&&dp)?dp:(S.pfp||'');
   if(shown){si.src=shown;si.className='pfp'+(poss&&dp?' poss':'')}else{si.src='icons/'+g.key+'.svg';si.className=''}
   $('hero').classList.toggle('possessed',poss);
-  $('pfpbox').innerHTML=S.pfp?`<img src="${S.pfp}" alt="">`:'No picture yet';
-  $('dpfpbox').innerHTML=S.dpfp?`<img src="${S.dpfp}" alt="">`:'No picture yet';
-  $('dembox').innerHTML=S.dempic?`<img src="${S.dempic}" alt="">`:'No picture yet';$('stpicwrap').style.display=cuP?'':'none';
+  const phb=(id,v,c)=>{const e=$(id);e.innerHTML=v?`<img src="${v}" alt="">`:'No picture yet';e.className='pfpbox'+(v?'':' ph '+c)};
+  phb('pfpbox',S.pfp,'ph-me');phb('dpfpbox',S.dpfp,'ph-demon');
+  phb('dembox',S.dempic,'ph-demon');$('stpicwrap').style.display=cuP?'':'none';
   {const dn=cuP?(S.mode==='custom'?(S.demon||''):(g&&g.name)||''):'';$('demlbl').textContent=dn?'Your demon: '+dn:'Your demon';}
   $('dpicwrap').style.display=cuP?'':'none';$('pshowwrap').style.display=cuP?'':'none';
   $('posstog').textContent='Demon form: '+(poss?'ON':'OFF');$('posstog').classList.toggle('on',poss);
@@ -491,7 +495,8 @@ function render(){
       :[`<span class="cost">${c.n}${c.each?'+':''} CHARGE</span>`,`<button class="b use" data-use="${c.n}" data-nm="${f.name}">Use</button>`]};
   $('feats').innerHTML=all.map(f=>{const [bd,bt]=badge(f);return f.cls?`<div class="feat ${bt?'hu':''}" style="--c:#555;--c2:#aaa">${bt}<span class="lv">LEVEL ${f.lv} · CLASS</span><span class="nm">${f.name}${bd}</span>${f.text}</div>`
     :`<div class="feat ${bt?'hu':''}" style="--c:${g.color};--c2:${light(g.color,.5)}">${bt}<span class="lv">LEVEL ${f.lv} · ${g.name.toUpperCase()}</span><span class="nm">${f.name}${bd}</span>${f.text}${f.boost?`<span class="boost"><b class="bl">BOOSTED:</b> ${f.boost}</span>`:''}</div>`}).join('');
-  $('sticky').innerHTML=`<b>${nm}</b><span>Level ${S.lvl} ${cu?'Cursed User':'Vampire'} (${g.name})</span><span>HP <b>${cu?hp:T().hp+'/'+hp}</b></span><span>AC <b>${A}</b></span><span>Attack <b>${sg(atk)}</b></span>${cu?`<span>Charge <b>${T().c}/${maxCharge()}</b></span>`:''}<span>${cu?'Pills':'Frenzies'} <b>${pills()-(cu?T().pu||0:T().fu||0)}/${pills()}</b></span><a href="#trkpanel">Tracker ↓</a>`;
+  $('sticky').innerHTML=`<b>${nm}</b><span>Level ${S.lvl} ${cu?'Cursed User':'Vampire'} (${g.name})</span><span>HP <b>${cu?hp:T().hp+'/'+hp}</b></span><span>AC <b>${A}</b></span><span>Attack <b>${sg(atk)}</b></span>${cu?`<span>Charge <b>${T().c}/${maxCharge()}</b></span>`:''}<span>${cu?'Pills':'Frenzies'} <b>${pills()-(cu?T().pu||0:T().fu||0)}/${pills()}</b></span><a href="#trkpanel">Tracker ↓</a><a href="sheet.html${S.id?'?c='+S.id:''}" style="margin-left:0">Play sheet ↗</a>`;
+  $('playlink').href='sheet.html'+(S.id?'?c='+S.id:'');
 }
 function all(){renderControls();render()}
 
@@ -561,8 +566,8 @@ const SLOTS='seraph_chars',AUTO='seraph_autosave';
 function slots(){return store.get(SLOTS)||{}}
 function newId(){return 'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function charLabel(d){const g=d.cls==='cu'?(d.mode==='custom'?(d.demon||'own demon'):(DATA.gear.find(x=>x.key===d.sub)||{}).name):(DATA.houses.find(x=>x.key===d.sub)||{}).name;return `${d.name||'Unnamed soldier'} · level ${d.lvl} ${d.cls==='cu'?'Cursed User':'Vampire'}${g?' · '+g:''}`}
-function renderSlots(){const all_=slots(),ids=Object.keys(all_).sort((a,b)=>all_[b].t-all_[a].t);
-  $('slots').innerHTML=ids.length?ids.map(id=>`<div class="slot ${id===S.id?'on':''}"><span>${charLabel(all_[id].d).replace(/</g,'&lt;')}</span><span class="btns" style="margin:0"><button class="b" data-slot="${id}">${id===S.id?'Open now':'Open'}</button><button class="b" data-del="${id}">Delete</button></span></div>`).join('')
+function renderSlots(){const all_=slots(),ids=Object.keys(all_).sort((a,b)=>all_[b].t-all_[a].t);$('playlink').href='sheet.html'+(S.id?'?c='+S.id:'');
+  $('slots').innerHTML=ids.length?ids.map(id=>`<div class="slot ${id===S.id?'on':''}"><span>${charLabel(all_[id].d).replace(/</g,'&lt;')}</span><span class="btns" style="margin:0"><button class="b" data-slot="${id}">${id===S.id?'Open now':'Open'}</button><a class="b" style="text-decoration:none" href="sheet.html?c=${id}">Play</a><button class="b" data-del="${id}">Delete</button></span></div>`).join('')
     :'<div class="note">No saved characters yet. Your current one is kept automatically.</div>'}
 let saveT=null;
 function autosave(){clearTimeout(saveT);saveT=setTimeout(()=>{
@@ -604,7 +609,7 @@ buildStatic();
 recommended();
 let fromLink=false;
 try{const h=location.hash.match(/c=([^&]+)/);if(h){S=Object.assign(fresh(),JSON.parse(decodeURIComponent(escape(atob(h[1])))));S.id=null;fromLink=true}}catch(err){}
-if(!fromLink){const a=store.get(AUTO);if(a)S=Object.assign(fresh(),a)}
+if(!fromLink){const q=new URLSearchParams(location.search).get('c'),sl=q&&slots()[q];if(sl){S=Object.assign(fresh(),sl.d);S.id=q}else{const a=store.get(AUTO);if(a)S=Object.assign(fresh(),a)}}
 all();renderSlots();
 if(fromLink)msg('Opened a shared character. Press "Save as a new character" to keep it.');
 </script>
