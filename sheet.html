@@ -202,8 +202,8 @@ a.b{text-decoration:none;display:inline-block}
 .phead .pic{width:86px;height:86px;border-radius:14px;object-fit:cover;border:2px solid var(--acc);background:#0d0c10;flex:0 0 auto;box-shadow:0 0 18px -6px var(--acc)}
 .phead .pic.icon{object-fit:contain;padding:8px;filter:drop-shadow(0 0 10px var(--acc))}
 .phead .pic.poss{border-color:var(--acc);animation:pulse 1.6s ease-in-out infinite}
-@keyframes pulse{0%,100%{box-shadow:0 0 10px -2px var(--acc)}50%{box-shadow:0 0 26px 2px var(--acc)}}
-.phead.possessed{box-shadow:0 0 0 1px var(--acc),0 0 40px -6px var(--acc)}
+@keyframes pulse{0%,100%{box-shadow:0 0 6px -2px var(--acc)}50%{box-shadow:0 0 16px 0 var(--acc)}}
+.phead.possessed{box-shadow:0 0 0 1px var(--acc),0 0 22px -10px var(--acc)}
 .phead .who{flex:1 1 260px;min-width:0}
 .phead .who h1{font-size:30px;margin:0 0 2px}
 .phead .who .sub{color:var(--mute);font-size:14px}
@@ -554,7 +554,7 @@ function render(){
       <tr><td><b>${g.weapon}</b><small>${kind}</small></td><td>${rng}</td><td><span class="rb" data-roll="atk">${sg(atk)}</span></td>
         <td><span class="rb" data-roll="dmg">${dmg}</span>${vers?`<br><span class="rb" data-roll="dmg2" style="margin-top:4px">${vers[1]}${sg(wm+pd)}</span><small>two hands</small>`:''}</td>
         <td><small>${dtype}${/ each/.test(g.stats)?', each blade':''}${active?`, +${pd} from ${cu?'pill':'Frenzy'}`:''}<br>${g.stats.split('·')[1]||''}</small></td></tr></table>
-      <p class="note">Tap a red box to roll it. ${cu?'Demon':'Blood'} DC: <b>${dc}</b> (enemies roll saves against this).</p>
+      <p class="note">Tap a coloured box to roll it. ${cu?'Demon':'Blood'} DC: <b>${dc}</b> (enemies roll saves against this).</p>
       <label class="l">Bonus action</label><div class="feat" style="--c:#555">${cu?'<b>Demon Pill:</b> refill your Charge to max + 20. For 1 minute: +'+pdmg()+' damage and your powers are Boosted.':'<b>Blood Frenzy:</b> for 1 minute, +'+pdmg()+' damage and your powers are Boosted.'}</div>
       <label class="l">Powers you can use</label>${powers.map(f=>featHTML(f,g,true)).join('')||'<div class="note">None yet.</div>'}
       <label class="l">Actions in combat</label><div class="note" style="font-size:14px">Attack, Dash, Disengage, Dodge, Grapple, Help, Hide, Ready, Search, Shove, Use an Object.</div>`}
