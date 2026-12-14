@@ -354,9 +354,9 @@ function canAdd(sc,a){if(!a||sc[a]>=24)return false;const t=Object.assign({},sc)
 function scoreSteps(maxL){
   maxL=maxL||S.lvl;const b=base(),p=pers(),sc={},allow={},bad=[];
   AB.forEach(a=>{let v=b[a]+(p.boost===a?2:0);sc[a]=Math.min(17,v)});
-  const add=(l,k,a)=>{allow[l][k]=AB.filter(x=>canAdd(sc,x));if(!a)return;if(canAdd(sc,a))sc[a]++;else bad.push(l)};
+  const add=(l,k,a,free)=>{const ok=x=>free?sc[x]<24:canAdd(sc,x);allow[l][k]=AB.filter(ok);if(!a)return;if(ok(a))sc[a]++;else bad.push(l)};
   for(let l=2;l<=maxL;l++){allow[l]={};add(l,'u',(S.lup||{})[l]);
-    if(ASI_LV.includes(l)){const c=S.asi[l]||{};add(l,'a',c.a);add(l,'b',c.b)}}
+    if(ASI_LV.includes(l)){const c=S.asi[l]||{};add(l,'a',c.a,1);add(l,'b',c.b,1)}}
   return {sc,allow,bad}}
 function scores(){return scoreSteps().sc}
 function prof(){return 2+Math.floor((S.lvl-1)/4)}

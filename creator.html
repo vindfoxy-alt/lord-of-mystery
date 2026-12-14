@@ -232,7 +232,7 @@ a.b{text-decoration:none;display:inline-block}
     <div class="abil" id="abil"></div>
     <div class="note"><span class="mark">★</span> hit stat &nbsp; <span class="mark">◆</span> powers stat. The personality boost (+2) is added for you. At level 1 no score can go above 17.</div>
   </div>
-  <div class="panel" id="asipanel"><h2>4. Level-ups</h2><div id="asi"></div><div class="note"><b>Stat growth:</b> every level from 2 you get <b>+1</b> to one score. <b>Ability Score Improvement</b> (levels 4, 8, 12, 16, 19): +2 to one score, or +1 to two. Max <b>24</b>. <b>Rule:</b> your 3 highest scores can never be more than 2 apart, so stats marked ✕ can't be picked right now.</div></div>
+  <div class="panel" id="asipanel"><h2>4. Level-ups</h2><div id="asi"></div><div class="note"><b>Stat growth:</b> every level from 2 you get <b>+1</b> to one score. <b>Ability Score Improvement</b> (levels 4, 8, 12, 16, 19): +2 to one score, or +1 to two. Max <b>24</b>. <b>Rule:</b> for the +1 each level, your 3 highest scores can never be more than 2 apart, so stats marked ✕ can't be picked right now. The ASI ignores this rule.</div></div>
   <div class="panel"><h2>5. Save and share</h2>
     <div class="note" id="savestate">Your character is saved automatically in this browser.</div>
     <div class="btns"><button class="b" id="save">Save as a new character</button><button class="b" id="newc">New character</button><button class="b" id="print">Print / PDF</button><a class="b on" id="playlink" href="sheet.html" style="text-decoration:none">Open play sheet ↗</a></div>
@@ -294,9 +294,9 @@ function canAdd(sc,a){if(!a||sc[a]>=24)return false;const t=Object.assign({},sc)
 function scoreSteps(maxL){
   maxL=maxL||S.lvl;const b=base(),p=pers(),sc={},allow={},bad=[];
   AB.forEach(a=>{let v=b[a]+(p.boost===a?2:0);sc[a]=Math.min(17,v)});
-  const add=(l,k,a)=>{allow[l][k]=AB.filter(x=>canAdd(sc,x));if(!a)return;if(canAdd(sc,a))sc[a]++;else bad.push(l)};
+  const add=(l,k,a,free)=>{const ok=x=>free?sc[x]<24:canAdd(sc,x);allow[l][k]=AB.filter(ok);if(!a)return;if(ok(a))sc[a]++;else bad.push(l)};
   for(let l=2;l<=maxL;l++){allow[l]={};add(l,'u',(S.lup||{})[l]);
-    if(ASI_LV.includes(l)){const c=S.asi[l]||{};add(l,'a',c.a);add(l,'b',c.b)}}
+    if(ASI_LV.includes(l)){const c=S.asi[l]||{};add(l,'a',c.a,1);add(l,'b',c.b,1)}}
   return {sc,allow,bad}}
 function scores(){return scoreSteps().sc}
 function prof(){return 2+Math.floor((S.lvl-1)/4)}
