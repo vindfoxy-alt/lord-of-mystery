@@ -350,7 +350,7 @@ function pers(){return DATA.pers.find(p=>p.key===S.pers)}
 function hitStat(sc){const g=sub();if(g.hit==='STR or DEX')return sc.STR>=sc.DEX?'STR':'DEX';if(g.hit==='Powers')return g.demon;return g.hit}
 function base(){return S.method==='point'?S.point:S.assign}
 function topGap(sc){const v=AB.map(a=>sc[a]).sort((x,y)=>y-x);return v[0]-v[2]}
-function canAdd(sc,a){if(!a||sc[a]>=20)return false;const t=Object.assign({},sc);t[a]++;const g=topGap(t);return g<=2||g<=topGap(sc)}
+function canAdd(sc,a){if(!a||sc[a]>=24)return false;const t=Object.assign({},sc);t[a]++;const g=topGap(t);return g<=2||g<=topGap(sc)}
 function scoreSteps(maxL){
   maxL=maxL||S.lvl;const b=base(),p=pers(),sc={},allow={},bad=[];
   AB.forEach(a=>{let v=b[a]+(p.boost===a?2:0);sc[a]=Math.min(17,v)});

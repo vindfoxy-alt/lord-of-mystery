@@ -232,7 +232,7 @@ a.b{text-decoration:none;display:inline-block}
     <div class="abil" id="abil"></div>
     <div class="note"><span class="mark">★</span> hit stat &nbsp; <span class="mark">◆</span> powers stat. The personality boost (+2) is added for you. At level 1 no score can go above 17.</div>
   </div>
-  <div class="panel" id="asipanel"><h2>4. Level-ups</h2><div id="asi"></div><div class="note"><b>Stat growth:</b> every level from 2 you get <b>+1</b> to one score. <b>Ability Score Improvement</b> (levels 4, 8, 12, 16, 19): +2 to one score, or +1 to two. Max 20. <b>Rule:</b> your 3 highest scores can never be more than 2 apart, so stats marked ✕ can't be picked right now.</div></div>
+  <div class="panel" id="asipanel"><h2>4. Level-ups</h2><div id="asi"></div><div class="note"><b>Stat growth:</b> every level from 2 you get <b>+1</b> to one score. <b>Ability Score Improvement</b> (levels 4, 8, 12, 16, 19): +2 to one score, or +1 to two. Max <b>24</b>. <b>Rule:</b> your 3 highest scores can never be more than 2 apart, so stats marked ✕ can't be picked right now.</div></div>
   <div class="panel"><h2>5. Save and share</h2>
     <div class="note" id="savestate">Your character is saved automatically in this browser.</div>
     <div class="btns"><button class="b" id="save">Save as a new character</button><button class="b" id="newc">New character</button><button class="b" id="print">Print / PDF</button><a class="b on" id="playlink" href="sheet.html" style="text-decoration:none">Open play sheet ↗</a></div>
@@ -290,7 +290,7 @@ function pers(){return DATA.pers.find(p=>p.key===S.pers)}
 function hitStat(sc){const g=sub();if(g.hit==='STR or DEX')return sc.STR>=sc.DEX?'STR':'DEX';if(g.hit==='Powers')return g.demon;return g.hit}
 function base(){return S.method==='point'?S.point:S.assign}
 function topGap(sc){const v=AB.map(a=>sc[a]).sort((x,y)=>y-x);return v[0]-v[2]}
-function canAdd(sc,a){if(!a||sc[a]>=20)return false;const t=Object.assign({},sc);t[a]++;const g=topGap(t);return g<=2||g<=topGap(sc)}
+function canAdd(sc,a){if(!a||sc[a]>=24)return false;const t=Object.assign({},sc);t[a]++;const g=topGap(t);return g<=2||g<=topGap(sc)}
 function scoreSteps(maxL){
   maxL=maxL||S.lvl;const b=base(),p=pers(),sc={},allow={},bad=[];
   AB.forEach(a=>{let v=b[a]+(p.boost===a?2:0);sc[a]=Math.min(17,v)});
