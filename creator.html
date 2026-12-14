@@ -138,6 +138,10 @@ input[type=text]:focus,select:focus{outline:none;border-color:var(--acc);box-sha
 #sicon.pfp{width:86px;height:86px;top:14px;object-fit:cover;border-radius:14px;border:2px solid var(--acc);filter:none;box-shadow:0 0 18px -4px var(--acc)}
 #hero.possessed{box-shadow:0 0 0 1px #c8102e,0 0 40px -6px #c8102e}#sicon.poss{border-color:#ff2b47;animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{0%,100%{box-shadow:0 0 10px -2px #ff2b47}50%{box-shadow:0 0 26px 2px #ff2b47}}
+.story{display:grid;grid-template-columns:200px 1fr;gap:16px;align-items:start}.stpic .pfpbox{width:100%;height:auto;aspect-ratio:1}.stpic .btns{margin-top:8px}
+#story{width:100%;box-sizing:border-box;min-height:200px;resize:vertical;background:#141116;color:#ecebef;border:1px solid #3a343f;border-radius:10px;padding:12px;font:inherit;font-size:16px;line-height:1.55}
+@media(max-width:640px){.story{grid-template-columns:1fr}.stpic{max-width:220px}}
+@media print{#story{border:none;resize:none}#stpicwrap .btns,#storypanel .note{display:none}}
 .pics{display:grid;grid-template-columns:1fr 1fr;gap:14px}.pic .pfpbox{width:100%;height:auto;aspect-ratio:1}.pic .btns{margin-top:8px}
 
 .pfpbox{width:96px;height:96px;border-radius:12px;border:1px dashed #4a4450;display:flex;align-items:center;justify-content:center;color:#6f6a78;font-size:11px;text-align:center;overflow:hidden;background:#141116}
@@ -207,13 +211,13 @@ a.b{text-decoration:none;display:inline-block}
     <div class="pics">
       <div class="pic"><label class="l" style="margin-top:0">You</label><div class="pfpbox" id="pfpbox"></div>
         <div class="btns"><button class="b" data-up="pfp">Upload</button><button class="b" data-rm="pfp">Remove</button></div></div>
-      <div class="pic" id="dpicwrap"><label class="l" style="margin-top:0">Your demon</label><div class="pfpbox" id="dpfpbox"></div>
+      <div class="pic" id="dpicwrap"><label class="l" style="margin-top:0">Demon form</label><div class="pfpbox" id="dpfpbox"></div>
         <div class="btns"><button class="b" data-up="dpfp">Upload</button><button class="b" data-rm="dpfp">Remove</button></div></div>
     </div>
     <input type="file" id="pfpfile" accept="image/*" style="display:none">
-    <div id="pshowwrap"><label class="l">When your demon shows</label>
+    <div id="pshowwrap"><label class="l">Demon form</label>
       <div class="btns" style="margin-bottom:0"><button class="b" id="posstog">Possessed: OFF</button></div>
-      <div class="note">Turn it on whenever your demon comes out, like when you take a pill or are Possessed. Taking a pill or a Double Dose turns it on for you, and "Pill over" or "Possession over" turns it off.</div></div>
+      <div class="note">Your <b>demon form</b> is you when the demon's power shows: glowing eyes, horns, black marks, whatever fits. It turns on by itself <b>every time you take a pill</b> (and with a Double Dose), and turns off with "Pill over" or "Possession over". You can also switch it here.</div></div>
     <div class="note">Make a picture on <b>Picrew</b> (opens in a new tab), download it, then upload it here. Any picture works, like fan art or a drawing.</div>
     <div class="btns"><a class="b" href="https://picrew.me/en/" target="_blank" rel="noopener">Make one on Picrew ↗</a></div>
     <div class="note">Each Picrew maker has its own rules from the artist, shown on its page. Most allow personal use, like a game character.</div></div>
@@ -245,6 +249,11 @@ a.b{text-decoration:none;display:inline-block}
   <div class="panel"><h2>Weapon</h2><div class="weap" id="weap"></div></div>
   <div class="panel"><h2>Skills</h2><div class="tiles" id="skills"></div></div>
   <div class="panel"><h2>Features</h2><div id="feats"></div></div>
+  <div class="panel" id="storypanel"><h2>Backstory</h2>
+    <div class="story"><div class="stpic" id="stpicwrap"><label class="l" style="margin-top:0" id="demlbl">Your demon</label><div class="pfpbox" id="dembox"></div>
+      <div class="btns"><button class="b" data-up="dempic">Upload</button><button class="b" data-rm="dempic">Remove</button></div></div>
+      <div class="sttxt"><label class="l" style="margin-top:0">Your story</label><textarea id="story" rows="9" placeholder="Who were you before the end of the world? Who did you lose? Why did you join the Demon Army? What does your demon whisper to you?"></textarea>
+      <div class="note">Saved with your character. It also goes into the share link.</div></div></div></div>
 </div>
 </div>
 <script>
@@ -299,7 +308,7 @@ function renderControls(){
   document.documentElement.style.setProperty('--acc',sub().color);
   document.documentElement.style.setProperty('--acc2',light(sub().color,.45));
   document.documentElement.style.setProperty('--cbg',dark(sub().color,.28));
-  $('name').value=S.name;$('cls').value=S.cls;$('lvl').value=S.lvl;
+  $('name').value=S.name;$('story').value=S.story||'';$('cls').value=S.cls;$('lvl').value=S.lvl;
   $('clsnote').innerHTML=cu?'The main class of the game.':'An <b>optional</b> class: ask your GM first. Rules in the <a href="Seraph_of_the_End_Vampire_Class.pdf">Vampire book</a>.';
   const al=armorList();if(S.arm==='coat')S.arm='vest';if(!al.find(a=>a[0]===S.arm))S.arm='uniform';
   $('armpick').innerHTML=al.map(a=>`<div class="choice ${a[0]===S.arm?'on':''}" data-a="${a[0]}" style="--c:${a[4]};--cbg:${dark(a[4],.22)}"><div class="n" style="padding-right:0">${a[2]}</div><div class="s" style="padding-right:0">${a[3]}</div></div>`).join('');
@@ -446,8 +455,10 @@ function render(){
   $('hero').classList.toggle('possessed',poss);
   $('pfpbox').innerHTML=S.pfp?`<img src="${S.pfp}" alt="">`:'No picture yet';
   $('dpfpbox').innerHTML=S.dpfp?`<img src="${S.dpfp}" alt="">`:'No picture yet';
+  $('dembox').innerHTML=S.dempic?`<img src="${S.dempic}" alt="">`:'No picture yet';$('stpicwrap').style.display=cuP?'':'none';
+  {const dn=cuP?(S.mode==='custom'?(S.demon||''):(g&&g.name)||''):'';$('demlbl').textContent=dn?'Your demon: '+dn:'Your demon';}
   $('dpicwrap').style.display=cuP?'':'none';$('pshowwrap').style.display=cuP?'':'none';
-  $('posstog').textContent='Demon picture: '+(poss?'ON':'OFF');$('posstog').classList.toggle('on',poss);
+  $('posstog').textContent='Demon form: '+(poss?'ON':'OFF');$('posstog').classList.toggle('on',poss);
   $('ssub').textContent=`Level ${S.lvl} ${cu?'Cursed User':'Vampire'} · ${g.name}${g.custom?` (${g.baseName} + ${g.curse})`:''} · ${p.name}`;
   const stats=[
     ['Hit points',hp,'',`${hd} + CON modifier (${sg(con)}) at level 1, then ${avg} + CON for each level after.${cu?'':' Vampires: d12 Hit Die.'}`],
@@ -540,7 +551,7 @@ document.addEventListener('change',e=>{
   if(t.dataset.asi){const l=t.dataset.asi;S.asi[l]=S.asi[l]||{};S.asi[l][t.dataset.k]=t.value;all();return}
 });
 $('name').addEventListener('input',e=>{S.name=e.target.value;render()});
-document.addEventListener('input',e=>{if(e.target.id==='demon'){S.demon=e.target.value;render()}if(e.target.id==='wishtxt'){S.wish=e.target.value;render()}});
+document.addEventListener('input',e=>{if(e.target.id==='story'){S.story=e.target.value;autosave()}if(e.target.id==='demon'){S.demon=e.target.value;render()}if(e.target.id==='wishtxt'){S.wish=e.target.value;render()}});
 const msg=t=>{$('msg').textContent=t;clearTimeout(msg.t);msg.t=setTimeout(()=>{$('msg').textContent=''},4500)};
 /* ---------- saving ---------- */
 const store={ok:(()=>{try{localStorage.setItem('_t','1');localStorage.removeItem('_t');return true}catch(e){return false}})(),
@@ -572,20 +583,20 @@ $('dl').onclick=()=>{const blob=new Blob([JSON.stringify(S,null,1)],{type:'appli
   a.href=URL.createObjectURL(blob);a.download=((S.name||'seraph-character').replace(/[^\w\- ]+/g,'').trim()||'seraph-character')+'.json';document.body.appendChild(a);a.click();a.remove();msg('Downloaded. Open it later with "Open file".')};
 $('ul').onclick=()=>$('file').click();
 $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);S=Object.assign(fresh(),d);S.id=null;all();msg('Opened '+(S.name||'the character')+' from the file.')}catch(err){msg('That file is not a character file.')}};r.readAsText(f);e.target.value=''};
-$('link').onclick=()=>{const code=btoa(unescape(encodeURIComponent(JSON.stringify(Object.assign({},S,{id:null,pfp:'',dpfp:''})))));const url=location.href.split('#')[0]+'#c='+code;
+$('link').onclick=()=>{const code=btoa(unescape(encodeURIComponent(JSON.stringify(Object.assign({},S,{id:null,pfp:'',dpfp:'',dempic:''})))));const url=location.href.split('#')[0]+'#c='+code;
   $('linkbox').innerHTML=`<input type="text" id="linktxt" readonly value="${url}" style="margin-top:8px">`;const lt=$('linktxt');lt.select();
-  const np=(S.pfp||S.dpfp)?' Pictures are too big for a link, so they are not included.':'';
+  const np=(S.pfp||S.dpfp||S.dempic)?' Pictures are too big for a link, so they are not included.':'';
   (navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(()=>msg('Share link copied. It is also in the box above.'+np),()=>{msg('Copy the link from the box above.'+np)})};
 $('print').onclick=()=>window.print();
 let picSlot='pfp';
 document.addEventListener('click',e=>{const u=e.target.closest('[data-up]'),rm=e.target.closest('[data-rm]');
   if(u){picSlot=u.dataset.up;$('pfpfile').click()}
   if(rm){S[rm.dataset.rm]='';render();msg('Picture removed.')}
-  if(e.target.id==='posstog'){S.dshow=!S.dshow;if(S.dshow&&!S.dpfp)msg('Upload a demon picture to show it on your sheet.');render()}});
+  if(e.target.id==='posstog'){S.dshow=!S.dshow;if(S.dshow&&!S.dpfp)msg('Upload a demon form picture to show it on your sheet.');render()}});
 $('pfpfile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
   r.onload=()=>{const im=new Image();im.onload=()=>{const n=320,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');
     const m=Math.min(im.width,im.height);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,n,n);
-    S[picSlot]=c.toDataURL('image/jpeg',.86);render();msg(picSlot==='dpfp'?'Demon picture added. It shows when you take a pill or turn it on.':'Picture added.')};im.onerror=()=>msg('That file is not a picture.');im.src=r.result};
+    S[picSlot]=c.toDataURL('image/jpeg',.86);render();msg({dpfp:'Demon form added. It shows every time you take a pill.',dempic:'Demon picture added to your backstory.'}[picSlot]||'Picture added.')};im.onerror=()=>msg('That file is not a picture.');im.src=r.result};
   r.readAsDataURL(f);e.target.value=''};
 
 
