@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GM Tracker - Seraph of the End TTRPG</title>
+<style>
+
+:root{--bg:#0c0b0e;--panel:#16141a;--panel2:#1e1a20;--line:#2e2529;--text:#ecebef;--mute:#a39fab;--red:#c8102e;--red2:#ff5a70;--boost:#ffd27a;--acc:#c8102e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 "Helvetica Neue",Arial,sans-serif}
+a{color:inherit}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.15;margin:0 0 .5em}
+header.top{display:flex;align-items:center;gap:20px;padding:18px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header.top b{font-family:Georgia,serif;font-size:20px;letter-spacing:.1em;margin-right:auto}
+@media(max-width:640px){header.top b{font-size:16px}header.top{gap:12px;padding:12px 14px}}
+header.top a{color:var(--mute);text-decoration:none;font-size:15px}
+header.top a:hover{color:#fff}
+.sticky{position:sticky;top:0;z-index:20;background:rgba(12,11,14,.96);border-bottom:2px solid var(--acc);padding:8px 14px;font-size:13px;display:flex;gap:16px;flex-wrap:wrap}
+.sticky b{color:var(--acc2,#ff5a70)}
+.cols{display:grid;grid-template-columns:420px minmax(0,1fr);gap:26px;max-width:1180px;margin:24px auto;padding:0 20px}
+.panel{min-width:0;background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--acc);border-radius:8px;padding:18px 18px 16px;margin-bottom:22px}
+.panel h2{font-size:22px}
+label.l{display:block;font-size:12px;letter-spacing:.1em;color:var(--mute);text-transform:uppercase;margin:12px 0 5px}
+input[type=text],select{width:100%;background:#0f0e12;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-size:16px}
+.note{font-size:13px;color:var(--mute);margin-top:6px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.choices.armc{grid-template-columns:repeat(3,minmax(0,1fr))}
+.choices.armc .n{font-size:15px;white-space:nowrap}.choices.armc .s{white-space:nowrap;line-height:1.45}
+.choice{cursor:pointer;border:1px solid var(--line);border-left:5px solid #444;background:#121116;border-radius:6px;padding:8px 10px;position:relative;min-height:62px;filter:grayscale(1);opacity:.75}
+.choice:hover{opacity:1}
+.choice.on{filter:none;opacity:1;border-left-color:var(--c);background:var(--cbg)}
+.choice img{position:absolute;right:6px;top:8px;width:40px;height:40px}
+.choice .n{font-family:Georgia,serif;font-weight:700;font-size:16px;padding-right:40px}
+.choice .s{font-size:12px;color:var(--mute);padding-right:40px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tile{border:1px solid var(--line);background:#121116;border-radius:6px;padding:7px 9px;font-size:13px;display:flex;justify-content:space-between;gap:4px;cursor:default}
+.tile.pick{cursor:pointer}
+.tile.on{border-color:var(--acc);background:var(--cbg,#2a0d14)}
+.tile.locked{border-color:var(--c,#888);background:var(--cbg,#1d1d22)}
+.tile.dis{opacity:.35;cursor:not-allowed}
+.tile b{color:var(--acc2,#ff5a70)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.b{background:#121116;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:8px 12px;font-size:14px;cursor:pointer}
+.b.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.b:hover{filter:brightness(1.2)}
+.abil{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ab{border:1px solid var(--line);border-radius:6px;padding:8px 10px;background:#121116}
+.ab .h{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.ab .v{display:flex;align-items:center;gap:8px;margin-top:4px}
+.ab select{padding:6px 8px;font-size:15px}
+.ab .tot{font-family:Georgia,serif;font-size:20px;font-weight:700;margin-left:auto}
+.mark{color:var(--boost)}
+.pts{font-size:14px;margin:8px 0}
+.asi{display:grid;grid-template-columns:70px 1fr 1fr;gap:6px;align-items:center;margin:6px 0}
+.asi select{padding:6px 8px;font-size:14px}
+.sheet .name{font-size:34px;margin-bottom:4px}
+.sheet .sub{color:var(--mute);font-size:14px;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.stat{border:1px solid var(--line);border-radius:8px;background:#121116;padding:10px 12px;cursor:pointer}
+.stat:hover{border-color:var(--acc)}
+.stat .k{font-size:11px;letter-spacing:.1em;color:var(--mute);text-transform:uppercase}
+.stat .v{font-family:Georgia,serif;font-size:26px;font-weight:700;color:var(--acc2,#ff5a70)}
+.stat .x{font-size:12px;color:var(--mute)}
+.explain{margin-top:12px;background:var(--panel2);border-left:4px solid var(--acc);padding:10px 14px;border-radius:6px;font-size:14px}
+.saves{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sv{border:1px solid var(--line);border-radius:6px;padding:8px 10px;display:flex;justify-content:space-between;background:#121116;font-size:15px}
+.sv.p{border-color:var(--acc)}
+.feat{border-left:4px solid var(--c,#444);background:#121116;border-radius:6px;padding:9px 12px;margin:8px 0;font-size:15px}
+.feat .lv{font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--c2,#aaa)}
+.feat .nm{font-weight:700;display:block}
+.boost{display:block;margin-top:4px}.boost b.bl{color:var(--boost)}
+.feat{position:relative}.feat.hu{padding-right:78px}
+.cost{display:inline-block;margin-left:8px;font-size:11px;font-weight:800;letter-spacing:.05em;padding:1px 8px;border-radius:10px;background:var(--cbg,#2a0d14);border:1px solid var(--acc);color:var(--acc2,#ff5a70);vertical-align:2px;white-space:nowrap}
+.use{position:absolute;right:10px;top:10px;padding:5px 12px;font-size:13px;border-color:var(--acc)}
+.trkv{font-family:Georgia,serif;font-size:34px;font-weight:700;color:var(--acc2,#ff5a70)}
+.meter{position:relative;height:28px;background:#0f0e12;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:6px 0 4px}
+.meter .fill{position:absolute;top:0;bottom:0;left:0;background:linear-gradient(90deg,var(--acc),var(--acc2,#ff5a70));transition:width .25s,left .25s}
+.meter .fill.over{background:var(--boost)}
+.meter .mx{position:absolute;top:0;bottom:0;width:3px;background:#fff}
+.dots{margin:4px 0 8px}.dots span{display:inline-block;width:20px;height:20px;border-radius:50%;border:2px solid var(--acc2,#ff5a70);margin-right:6px;vertical-align:middle}
+.dots span.f{background:var(--acc2,#ff5a70)}
+.chip{display:inline-block;padding:4px 12px;border-radius:14px;background:var(--cbg,#2a0d14);border:1px solid var(--boost);color:var(--boost);font-size:14px;margin:6px 8px 6px 0}
+.trk .btns{margin:6px 0}.trk .b[disabled]{opacity:.35;cursor:not-allowed}
+.trk input[type=number]{width:90px;background:#0f0e12;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:16px}
+#trkpanel{scroll-margin-top:130px}
+#trkmsg{font-size:14px;color:var(--boost);min-height:20px;margin-top:6px}
+.sticky a{color:var(--boost);margin-left:auto}
+.stats.bases{grid-template-columns:repeat(3,1fr);gap:8px}.stat.base{padding:8px 10px}.stat.base .v{font-size:22px}.stat.base.on{border-color:var(--acc);background:var(--cbg,#2a0d14)}.stat.base.off{opacity:.3;cursor:not-allowed}
+.skywrap{position:relative;display:flex;align-items:center;gap:6px;min-width:0;width:100%}
+.sky{position:relative;flex:1 1 0;min-width:0;display:flex;gap:4px;overflow-x:auto;padding:28px 8px 14px;border-radius:8px;scrollbar-width:none;
+ background:radial-gradient(1px 1px at 12% 20%,#fff,transparent),radial-gradient(1px 1px at 70% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 40% 75%,#fff,transparent),radial-gradient(1px 1px at 88% 65%,#fff,transparent),radial-gradient(1px 1px at 25% 55%,#ddd,transparent),radial-gradient(1px 1px at 55% 12%,#ddd,transparent),
+ radial-gradient(ellipse at 30% 40%,rgba(90,140,110,.35),transparent 60%),radial-gradient(ellipse at 75% 60%,rgba(120,60,90,.3),transparent 55%),#07080b;border:1px solid var(--line)}
+.sky::-webkit-scrollbar{display:none}
+.star{flex:0 0 96px;text-align:center;cursor:pointer;opacity:.5;transform:scale(.82);transition:transform .25s,opacity .25s}
+.star img{width:60px;height:60px;filter:grayscale(1) brightness(1.8) drop-shadow(0 0 3px rgba(255,255,255,.6));pointer-events:none;-webkit-user-drag:none}
+.star .sn{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#ddd;margin-top:6px;line-height:1.2;min-height:26px}
+.star .sval{font-family:Georgia,serif;font-size:15px;color:#fff}
+.star .bar{height:4px;margin:5px 10px 0;border-radius:2px;background:linear-gradient(90deg,#666,#ccc,#666);opacity:.5}
+.star.on{opacity:1;transform:scale(1.12)}
+.star.on img{filter:drop-shadow(0 0 8px var(--c,var(--acc2))) drop-shadow(0 0 2px #fff)}
+.star.on .sn{color:#fff;font-size:12px}.star.on .bar{opacity:1;background:linear-gradient(90deg,transparent,var(--c,var(--acc2)),transparent)}
+.star.off{opacity:.15;cursor:not-allowed}
+.skyarr{padding:8px 6px;font-size:12px}
+.skyarr{padding:8px 6px;font-size:12px}
+.weap{background:#121116;border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-size:15px}
+#msg{font-size:13px;color:var(--boost);min-height:18px;margin-top:8px}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:1fr 1fr}.saves{grid-template-columns:1fr 1fr}}
+@media print{body{background:#fff;color:#000}header.top,.sticky,.controls,#msg,.explain,.use,.trk .btns,#trkmsg{display:none}.cols{display:block;margin:0}.panel{border:1px solid #999;background:#fff;color:#000}
+.stat,.sv,.tile,.feat,.weap,.ab{background:#fff;color:#000;border-color:#999}.stat .v{color:#000}.feat{break-inside:avoid}}
+
+/* ---------- polish ---------- */
+html{background:#09080b}
+body{min-height:100vh;background:radial-gradient(900px 500px at 85% -120px,rgba(200,16,46,.20),transparent 70%),radial-gradient(700px 600px at -10% 40%,rgba(80,20,40,.18),transparent 70%),#0b0a0d;background-attachment:fixed}
+header.top{background:linear-gradient(180deg,#120e12,#0b0a0d);border-bottom:1px solid #2a1e24}
+header.top b{display:flex;align-items:center;gap:12px}
+header.top b img{width:34px;height:34px;filter:drop-shadow(0 0 6px rgba(200,16,46,.6))}
+header.top a{padding:6px 12px;border:1px solid transparent;border-radius:20px}
+header.top a:hover{border-color:#3a2a30;background:#16121a}
+.sticky{backdrop-filter:blur(8px);background:rgba(11,10,13,.88);font-size:14px;align-items:center}
+.cols{gap:28px;margin-top:28px}
+.panel{background:linear-gradient(180deg,#17141b,#131116);border:1px solid #2a2329;border-top:3px solid var(--acc);border-radius:12px;padding:20px 20px 18px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.panel h2{font-size:21px;display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.panel h2::before{content:"";width:9px;height:9px;transform:rotate(45deg);background:var(--acc);box-shadow:0 0 8px var(--acc)}
+label.l{color:#8f8a98;font-size:11.5px}
+input[type=text],select,.trk input[type=number]{background:#0d0c10;border:1px solid #2c252c;border-radius:8px;transition:border-color .2s,box-shadow .2s}
+input[type=text]:focus,select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(200,16,46,.18)}
+.b{border-radius:8px;transition:background .15s,border-color .15s,transform .1s}
+.b:active{transform:translateY(1px)}
+.b.on{background:linear-gradient(180deg,var(--acc2,#ff5a70),var(--acc));border-color:var(--acc);box-shadow:0 0 12px -2px var(--acc)}
+.choice{border-radius:10px;transition:opacity .15s,filter .15s,transform .15s}
+.choice:hover{transform:translateY(-1px)}
+.choice.on{box-shadow:0 0 0 1px var(--c) inset,0 6px 18px -8px var(--c)}
+/* character banner */
+#hero{position:relative;overflow:hidden;background:radial-gradient(420px 260px at 92% 30%,var(--cbg,#2a0d14),transparent 70%),linear-gradient(120deg,#1a141b,#131116 60%)}
+#hero .rings{position:absolute;right:-60px;top:-70px;width:300px;height:300px;border-radius:50%;border:1px solid var(--acc);opacity:.18;box-shadow:0 0 0 30px rgba(255,255,255,.015),0 0 0 60px rgba(255,255,255,.01)}
+#sicon{position:absolute;right:22px;top:16px;width:96px;height:96px;filter:drop-shadow(0 0 14px var(--acc))}
+#sicon.pfp{width:86px;height:86px;top:14px;object-fit:cover;border-radius:14px;border:2px solid var(--acc);filter:none;box-shadow:0 0 18px -4px var(--acc)}
+#hero.possessed{box-shadow:0 0 0 1px #c8102e,0 0 40px -6px #c8102e}#sicon.poss{border-color:#ff2b47;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 10px -2px #ff2b47}50%{box-shadow:0 0 26px 2px #ff2b47}}
+.story{display:grid;grid-template-columns:200px 1fr;gap:16px;align-items:start}.stpic .pfpbox{width:100%;height:auto;aspect-ratio:1}.stpic .btns{margin-top:8px}
+#story{width:100%;box-sizing:border-box;min-height:200px;resize:vertical;background:#141116;color:#ecebef;border:1px solid #3a343f;border-radius:10px;padding:12px;font:inherit;font-size:16px;line-height:1.55}
+@media(max-width:640px){.story{grid-template-columns:1fr}.stpic{max-width:220px}}
+@media print{#story{border:none;resize:none}#stpicwrap .btns,#storypanel .note{display:none}}
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:14px}.pic .pfpbox{width:100%;height:auto;aspect-ratio:1}.pic .btns{margin-top:8px}
+
+.pfpbox{width:96px;height:96px;border-radius:12px;border:1px dashed #4a4450;display:flex;align-items:center;justify-content:center;color:#6f6a78;font-size:11px;text-align:center;overflow:hidden;background:#141116}
+.pfpbox img{width:100%;height:100%;object-fit:cover}
+.pfpbox.ph{border-style:solid;color:rgba(255,255,255,.55);font-size:12px;letter-spacing:.06em}
+.pfpbox.ph-me{background:linear-gradient(180deg,#b3132e 0%,#5a1220 55%,#1d1116 100%);border-color:#6b2131}
+.pfpbox.ph-demon{background:linear-gradient(180deg,#3a6fd8 0%,#22407c 55%,#111522 100%);border-color:#2e4b85}
+a.b{text-decoration:none;display:inline-block}
+.sheet .name{font-size:38px;padding-right:120px}
+.sheet .sub{padding-right:120px;font-size:15px;color:#b3aeb9}
+.stats{gap:12px}
+.stat{background:linear-gradient(180deg,#141217,#0f0e12);border:1px solid #2a2329;border-radius:10px;position:relative;transition:border-color .15s,transform .15s}
+.stat::before{content:"";position:absolute;left:12px;right:12px;top:0;height:2px;background:var(--acc);opacity:.6;border-radius:2px}
+.stat:hover{transform:translateY(-2px)}
+.stat .v{font-size:30px;text-shadow:0 0 18px rgba(255,90,112,.25)}
+.explain{border-radius:8px;background:#0f0d12}
+.sv,.tile,.ab,.weap{border-radius:8px;background:#0f0e12;border-color:#2a2329}
+.sv.p,.tile.on{background:var(--cbg,#2a0d14)}
+/* feature cards */
+.feat{display:block;border:1px solid #2a2329;border-left:4px solid var(--c,#444);background:linear-gradient(90deg,rgba(255,255,255,.025),transparent 40%),#0f0e12;border-radius:8px;padding:11px 14px;margin:10px 0;line-height:1.5}
+.feat .lv{display:inline-block;padding:1px 8px;border-radius:10px;background:rgba(255,255,255,.05);margin-bottom:4px}
+.feat .nm{font-size:16px;margin-bottom:2px}
+.boost{background:rgba(255,210,122,.06);border-radius:6px;padding:5px 8px;margin-top:6px}
+#feats .feat:hover{border-color:#3a3038}
+/* footer */
+.foot{max-width:1180px;margin:10px auto 40px;padding:18px 20px;color:#6f6a78;font-size:13px;border-top:1px solid #241e24;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.foot a{color:#a39fab}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#2a2329;border-radius:6px}::-webkit-scrollbar-track{background:#0b0a0d}
+@media(max-width:640px){.sheet .name{font-size:28px;padding-right:80px}.sheet .sub{padding-right:80px}#sicon{width:66px;height:66px;right:14px}#sicon.pfp{width:62px;height:62px;right:14px;top:14px}.panel{padding:16px 14px;border-radius:10px}.stat .v{font-size:22px}.stats{grid-template-columns:repeat(3,1fr);gap:8px}.stat{padding:8px 9px}.stat .k{font-size:10px}.cols{padding:0 12px;gap:18px}}
+@media print{body{background:#fff}#hero .rings,#sicon,.foot{display:none}#sicon.pfp{display:block!important}}
+
+/* keep the weapon rows perfectly still */
+.sky{height:196px;box-sizing:border-box;align-items:flex-start}
+.star .sn{height:30px;min-height:30px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.star.on .sn{font-size:11px}
+.skyarr{align-self:center;height:44px;width:30px;flex:0 0 30px;transform:none!important;transition:none}
+#basenote{min-height:64px}
+#custom .note{min-height:44px}
+
+.stat{min-height:104px}
+.stat .x{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
+.sheet .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#basenote{min-height:86px}
+#custom .note{min-height:64px}
+@media(max-width:640px){.stat{min-height:96px}#basenote{min-height:110px}#custom .note{min-height:84px}}
+
+.stat .v{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat .x{height:2.6em;min-height:0;line-height:1.3em}
+.stat .v.long{font-size:23px;line-height:36px}
+@media(max-width:640px){.stat .v.long{font-size:18px;line-height:29px}}
+.slot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin:6px 0;background:#0f0e12;font-size:14px}
+.slot.on{border-color:var(--acc)}.slot .b{padding:5px 10px;font-size:13px}
+#savestate{color:#9be59b}
+
+/* ---------- GM page ---------- */
+.gm{display:grid;grid-template-columns:360px minmax(0,1fr);gap:20px;max-width:1320px;margin:22px auto;padding:0 18px;align-items:start}
+.gm .panel{margin-bottom:16px;padding:14px 14px 12px}
+.gm .panel h2{font-size:18px;margin-bottom:10px}
+.elist .tier{font-size:11px;letter-spacing:.12em;color:var(--mute);text-transform:uppercase;margin:12px 0 4px}
+.erow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;border:1px solid var(--line);background:#121116;border-left:4px solid var(--c,#555);border-radius:8px;padding:6px 8px;margin:4px 0}
+.erow .n{font-weight:700;font-size:14px;cursor:pointer}.erow .n:hover{text-decoration:underline}
+.erow small{display:block;color:var(--mute);font-size:12px}
+.erow .b{padding:5px 10px;font-size:13px}
+.spoil{border:1px dashed #6b2131;border-radius:8px;padding:8px;margin-top:10px}
+.bud{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bud input{width:100%}
+.budout{margin-top:8px;font-size:14px}.budout b{color:var(--acc2,#ff5a70)}
+.tbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.round{font-family:Georgia,serif;font-size:22px;margin-right:auto}.round b{color:var(--acc2,#ff5a70)}
+.trow{display:grid;grid-template-columns:62px minmax(0,1.6fr) 54px minmax(0,1.8fr) minmax(0,1.2fr) 34px;gap:8px;align-items:center;border:1px solid var(--line);background:#121116;border-left:5px solid var(--c,#555);border-radius:10px;padding:8px 10px;margin:6px 0}
+.trow.cur{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 0 18px -6px var(--acc);background:linear-gradient(90deg,var(--cbg),#121116 60%)}
+.trow.down{opacity:.45}
+.trow input{width:100%;background:#0d0c10;color:var(--text);border:1px solid #2c252c;border-radius:6px;padding:5px 6px;font-size:15px}
+.trow .ini{font-family:Georgia,serif;font-size:20px;text-align:center}
+.trow .nm{font-weight:700;cursor:pointer}.trow .nm small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.trow .ac{text-align:center;font-size:12px;color:var(--mute)}.trow .ac b{display:block;font-family:Georgia,serif;font-size:19px;color:var(--text)}
+.hpc{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.hpc .v{font-family:Georgia,serif;font-size:19px;min-width:74px}.hpc .v b{color:var(--acc2,#ff5a70)}
+.hpc input{width:58px}.hpc .b{padding:4px 8px;font-size:12px}
+.hpbar{height:6px;background:#0d0c10;border-radius:3px;overflow:hidden;margin-top:4px;width:100%}.hpbar div{height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+.cg{font-size:12px;color:var(--mute);display:flex;align-items:center;gap:5px;margin-top:4px}
+.rm{background:none;border:none;color:var(--mute);font-size:20px;cursor:pointer}
+.sb{font-size:14.5px}.sb h3{font-size:22px;margin:0}.sb .ty{color:var(--mute);font-style:italic;margin-bottom:8px}
+.sb .line{border-top:2px solid var(--acc);margin:8px 0}
+.sb .ab6{display:grid;grid-template-columns:repeat(6,1fr);text-align:center;font-size:13px}.sb .ab6 b{display:block;font-size:11px;color:var(--mute)}
+.sb .sec{font-family:Georgia,serif;font-size:16px;color:var(--acc2,#ff5a70);border-bottom:1px solid var(--line);margin:10px 0 4px}
+.sb p{margin:4px 0}
+#toast{position:fixed;right:18px;bottom:18px;z-index:50;background:linear-gradient(180deg,#1d1418,#140f13);border:1px solid var(--acc);border-left:5px solid var(--acc);border-radius:12px;padding:12px 16px;min-width:230px;max-width:360px;box-shadow:0 10px 30px rgba(0,0,0,.6);display:none;font-size:14px}
+.empty2{color:var(--mute);text-align:center;padding:24px;border:1px dashed var(--line);border-radius:10px}
+@media(max-width:900px){.gm{grid-template-columns:minmax(0,1fr)}.gm .right{order:-1}.trow{grid-template-columns:52px minmax(0,1fr) 46px 30px}.trow .hpcell,.trow .notes{grid-column:1/-1}.trow{position:relative;padding-right:34px}.trow .rm{position:absolute;top:6px;right:6px}}
+</style>
+</head>
+<body>
+<header class="top"><b><img src="icons/logo.svg" alt="">SERAPH OF THE END · GM TRACKER</b><a href="index.html">Home</a><a href="Seraph_of_the_End_GM_Guide.pdf">GM Guide (PDF)</a><a href="#" id="camplink">Campaign (PDF)</a></header>
+<div class="gm">
+  <div>
+    <div class="panel"><h2>Fight budget</h2>
+      <div class="bud"><div><label class="l" style="margin-top:0">Squad level</label><input type="text" id="blvl" inputmode="numeric"></div><div><label class="l" style="margin-top:0">Players</label><input type="text" id="bpl" inputmode="numeric"></div></div>
+      <div class="budout" id="budout"></div></div>
+    <div class="panel"><h2>Add to the fight</h2>
+      <label class="l" style="margin-top:0">Player or NPC</label>
+      <div class="btns"><input type="text" id="pname" placeholder="Name" style="flex:1 1 120px"><input type="text" id="pinit" placeholder="Initiative" inputmode="numeric" style="width:96px"><button class="b on" id="padd">Add</button></div>
+      <div class="elist" id="elist"></div></div>
+  </div>
+  <div class="right">
+    <div class="panel"><div class="tbar"><div class="round">Round <b id="rnd">1</b></div>
+      <button class="b" id="rollall">Roll enemy initiative</button><button class="b" id="sort">Sort</button><button class="b on" id="next">Next turn ▶</button><button class="b" id="clear">End fight</button></div>
+      <div id="trk"></div>
+      <div class="note">Tap a name to see its stats. Vampires regenerate at the start of their turn unless you tick <b>"Hit by Cursed Gear"</b>; the tick clears when their turn starts.</div></div>
+    <div class="panel sb" id="sb"><div class="note" style="margin:0">Tap any enemy name to see its stat block here.</div></div>
+  </div>
+</div>
+<div id="toast"></div>
+<script>
+const ENEMIES = [{"key": "e_cultist", "name": "Hyakuya Sect Cultist", "type": "Medium human", "threat": "1/4", "tier": 1, "color": "#7a7f8c", "icon": "chain", "ac": 12, "hp": 13, "speed": "30 ft", "abil": {"STR": 10, "DEX": 12, "CON": 11, "INT": 10, "WIS": 10, "CHA": 12}, "extra": "Skills: Deception +3", "traits": [], "actions": [["Knife or Pistol", "<b>+3</b> to hit, reach 5 ft or range 60 ft. <b>1d6 + 1</b> piercing."], ["Curse Talisman (once a day)", "One creature within 30 feet makes a DEX save (DC 11): <b>2d6 necrotic</b> on a fail, half on a success."]], "note": "Humans from a secret sect that experiments on children. They run when a fight goes badly."}, {"key": "e_vsoldier", "name": "Vampire Soldier", "type": "Medium vampire", "threat": "1/2", "tier": 1, "color": "#c8102e", "icon": "fang", "ac": 14, "hp": 22, "speed": "40 ft", "abil": {"STR": 14, "DEX": 14, "CON": 14, "INT": 10, "WIS": 10, "CHA": 10}, "extra": "Senses: darkvision 120 ft", "traits": [["Vampire Body", "Takes <b>half damage</b> from weapons that are not Cursed Gear. Cursed Gear and demon powers deal full damage."], ["Sunlight", "Without a protective ring or cloak, it has <b>disadvantage</b> on attacks and checks in sunlight."]], "actions": [["Vampire Sword", "<b>+4</b> to hit, reach 5 ft. <b>1d8 + 2</b> slashing."]], "bonus": [["Quick Step", "Moves 15 feet without opportunity attacks."]], "note": "The lowest rank of vampire. Fast, proud and sure that humans are only livestock."}, {"key": "e_horse_s", "name": "Horseman of John", "type": "Medium monster", "threat": "1/2", "tier": 1, "color": "#9a8a5c", "icon": "claw", "ac": 12, "hp": 26, "speed": "35 ft", "abil": {"STR": 15, "DEX": 12, "CON": 14, "INT": 2, "WIS": 10, "CHA": 3}, "extra": "Immune: charmed, frightened", "traits": [["Pack Hunter", "Has <b>advantage</b> on attacks against a creature if another Horseman is within 5 feet of it."], ["Drawn to Humans", "Always attacks humans first, and it can smell them up to 300 feet away."]], "actions": [["Claws", "<b>+4</b> to hit, reach 5 ft. <b>2d6 + 2</b> slashing."]], "note": "Skeletal monsters that appeared at the end of the world. They hunt in packs and never stop."}, {"key": "e_officer", "name": "Vampire Officer", "type": "Medium vampire", "threat": "2", "tier": 1, "color": "#e0405a", "icon": "crown", "ac": 15, "hp": 45, "speed": "40 ft", "abil": {"STR": 16, "DEX": 16, "CON": 14, "INT": 12, "WIS": 12, "CHA": 14}, "extra": "Saves: DEX +5 · Senses: darkvision 120 ft", "traits": [["Vampire Body", "Takes <b>half damage</b> from weapons that are not Cursed Gear. Cursed Gear and demon powers deal full damage."], ["Sunlight", "Without a protective ring or cloak, it has <b>disadvantage</b> on attacks and checks in sunlight."], ["Regeneration", "Regains <b>5 HP</b> at the start of its turn, unless it was hit by Cursed Gear since its last turn."]], "actions": [["Multiattack", "Two Vampire Sword attacks."], ["Vampire Sword", "<b>+5</b> to hit, reach 5 ft. <b>1d8 + 3</b> slashing."]], "bonus": [["Quick Step", "Moves 15 feet without opportunity attacks."]], "note": "Leads a squad of vampire soldiers. A good boss for level 1 to 2."}, {"key": "e_sorcerer", "name": "Hyakuya Sect Sorcerer", "type": "Medium human", "threat": "3", "tier": 2, "color": "#6f6a95", "icon": "chain", "ac": 13, "hp": 55, "speed": "30 ft", "abil": {"STR": 9, "DEX": 14, "CON": 12, "INT": 17, "WIS": 13, "CHA": 14}, "extra": "Saves: INT +6, WIS +4 · Skills: Demon Lore +6", "traits": [], "actions": [["Cursed Talisman", "<b>+6</b> to hit, range 90 ft. <b>3d6</b> necrotic."], ["Binding Seal (recharge 5-6)", "Up to three creatures in a 15-foot cube within 60 feet make a STR save (DC 14): <b>restrained</b> for 1 minute on a fail. They can repeat the save at the end of each turn."]], "reactions": [["Paper Shield", "+3 AC against one attack that would hit it."]], "note": "A spellcaster of the Sect. It hides behind cultists and tries to capture, not kill."}, {"key": "e_possessed", "name": "Possessed Soldier", "type": "Medium human (Lost to the Demon)", "threat": "4", "tier": 2, "color": "#8f0d22", "icon": "pill", "ac": 15, "hp": 75, "speed": "40 ft", "abil": {"STR": 17, "DEX": 14, "CON": 16, "INT": 8, "WIS": 8, "CHA": 10}, "extra": "Immune: frightened", "traits": [["Demon Fury", "Below half HP, its attacks deal <b>+1d6</b> damage."], ["Still Human", "At 0 HP it falls <b>unconscious</b> instead of dying, unless the attacker wants it dead. A creature next to it can use an action to make a Persuasion check (DC 15): on a success it has <b>disadvantage</b> on attacks until its next turn."]], "actions": [["Multiattack", "Two Cursed Weapon attacks."], ["Cursed Weapon", "<b>+6</b> to hit, reach 5 ft. <b>1d10 + 3</b> slashing plus <b>1d6</b> necrotic."]], "note": "A Demon Army soldier who took too many pills. Saving them is often better than killing them."}, {"key": "e_aristo", "name": "Vampire Aristocrat", "type": "Medium vampire", "threat": "5", "tier": 2, "color": "#b01b3f", "icon": "crown", "ac": 16, "hp": 90, "speed": "40 ft", "abil": {"STR": 18, "DEX": 18, "CON": 16, "INT": 14, "WIS": 13, "CHA": 16}, "extra": "Saves: DEX +7, CON +6 · Senses: darkvision 120 ft", "traits": [["Vampire Body", "Takes <b>half damage</b> from weapons that are not Cursed Gear. Cursed Gear and demon powers deal full damage."], ["Sunlight", "Without a protective ring or cloak, it has <b>disadvantage</b> on attacks and checks in sunlight."], ["Regeneration", "Regains <b>10 HP</b> at the start of its turn, unless it was hit by Cursed Gear since its last turn."]], "actions": [["Multiattack", "Two Vampire Sword attacks."], ["Vampire Sword", "<b>+7</b> to hit, reach 5 ft. <b>2d8 + 4</b> slashing."]], "bonus": [["Blood Leap", "Leaps up to 30 feet without opportunity attacks."]], "reactions": [["Parry", "+3 AC against one melee attack that would hit it."]], "note": "A low noble. It plays with its food and only gets serious when it is hurt."}, {"key": "e_horse_l", "name": "Great Horseman", "type": "Large monster", "threat": "6", "tier": 2, "color": "#a08c4a", "icon": "claw", "ac": 14, "hp": 115, "speed": "40 ft", "abil": {"STR": 20, "DEX": 10, "CON": 18, "INT": 2, "WIS": 10, "CHA": 3}, "extra": "Immune: charmed, frightened", "traits": [["Drawn to Humans", "Always attacks humans first, and it can smell them up to 1 mile away."]], "actions": [["Multiattack", "One Bite and one Claw."], ["Bite", "<b>+8</b> to hit, reach 10 ft. <b>2d10 + 5</b> piercing."], ["Claw", "<b>+8</b> to hit, reach 10 ft. <b>2d6 + 5</b> slashing."], ["Stomp (recharge 5-6)", "Each creature within 15 feet makes a DEX save (DC 15): <b>4d10 bludgeoning</b> and prone on a fail, half on a success."]], "note": "A Horseman the size of a truck. It leads smaller Horsemen like a pack leader."}, {"key": "e_noble", "name": "Vampire Noble", "type": "Medium vampire", "threat": "11", "tier": 3, "color": "#9b0f30", "icon": "crown", "ac": 18, "hp": 180, "speed": "50 ft", "abil": {"STR": 22, "DEX": 20, "CON": 20, "INT": 16, "WIS": 15, "CHA": 20}, "extra": "Saves: STR +10, DEX +9, CON +9, WIS +6 · Senses: darkvision 120 ft", "traits": [["Vampire Body", "Takes <b>half damage</b> from weapons that are not Cursed Gear. Cursed Gear and demon powers deal full damage."], ["Sunlight", "Without a protective ring or cloak, it has <b>disadvantage</b> on attacks and checks in sunlight."], ["Regeneration", "Regains <b>20 HP</b> at the start of its turn, unless it was hit by Cursed Gear since its last turn."]], "actions": [["Multiattack", "Three Vampire Sword attacks."], ["Vampire Sword", "<b>+10</b> to hit, reach 5 ft. <b>2d10 + 6</b> slashing."], ["Blood Burst (recharge 5-6)", "Each creature within 30 feet makes a CON save (DC 18): <b>8d8 necrotic</b> on a fail, half on a success."]], "legendary": ["The noble can take 2 legendary actions, one at the end of another creature's turn. It gets them back at the start of its turn.", [["Strike", "One Vampire Sword attack."], ["Blur", "Moves up to its speed without opportunity attacks."]]], "note": "A Progenitor in the low teens, like Crowley Eusford. One of them can wipe out a whole squad."}, {"key": "e_colossus", "name": "Horseman Colossus", "type": "Huge monster", "threat": "12", "tier": 3, "color": "#8c7a3a", "icon": "claw", "ac": 16, "hp": 230, "speed": "50 ft", "abil": {"STR": 24, "DEX": 8, "CON": 22, "INT": 2, "WIS": 10, "CHA": 3}, "extra": "Immune: charmed, frightened, prone", "traits": [["Siege Monster", "Deals double damage to buildings and walls."]], "actions": [["Multiattack", "Two Crush attacks."], ["Crush", "<b>+11</b> to hit, reach 15 ft. <b>3d12 + 7</b> bludgeoning."], ["Howl (recharge 5-6)", "Each creature within 60 feet makes a WIS save (DC 17): <b>frightened</b> for 1 minute on a fail. Every Horseman within 60 feet can make one attack."]], "note": "A walking disaster. The Demon Army plans whole operations just to bring one down."}, {"key": "e_progenitor", "name": "Progenitor", "type": "Medium vampire (boss)", "threat": "17", "tier": 4, "color": "#6e0a24", "icon": "crown", "ac": 20, "hp": 330, "speed": "60 ft", "abil": {"STR": 26, "DEX": 24, "CON": 24, "INT": 20, "WIS": 18, "CHA": 24}, "extra": "Saves: all +13 · Senses: truesight 60 ft, darkvision 120 ft", "traits": [["Vampire Body", "Takes <b>half damage</b> from weapons that are not Cursed Gear. Cursed Gear and demon powers deal full damage."], ["Regeneration", "Regains <b>30 HP</b> at the start of its turn, unless it was hit by Cursed Gear since its last turn."], ["Ancient Will (3 a day)", "When it fails a save, it can succeed instead."], ["Second Face", "The first time it drops below half HP, it stops playing: it gets an extra action on each of its turns until the end of the fight."]], "actions": [["Multiattack", "Three Blood Blade attacks."], ["Blood Blade", "<b>+13</b> to hit, reach 10 ft. <b>3d10 + 8</b> slashing."], ["Blood Storm (recharge 5-6)", "Each creature within 60 feet makes a CON save (DC 21): <b>12d8 necrotic</b> on a fail, half on a success."]], "legendary": ["The Progenitor can take 3 legendary actions, one at the end of another creature's turn. It gets them back at the start of its turn.", [["Strike", "One Blood Blade attack."], ["Blur", "Moves up to its speed without opportunity attacks."], ["Command (costs 2)", "One creature within 60 feet makes a WIS save (DC 21) or uses its reaction to attack a creature the Progenitor chooses."]]], "note": "One of the oldest vampires, like Ferid Bathory or Krul Tepes. Use it as the last boss of a campaign."}, {"key": "c_deserter", "name": "Demon Army Deserter", "type": "Medium human", "threat": "1", "tier": 1, "color": "#5a6b7d", "icon": "chain", "ac": 15, "hp": 32, "speed": "30 ft", "abil": {"STR": 14, "DEX": 14, "CON": 14, "INT": 10, "WIS": 10, "CHA": 10}, "extra": "Skills: Athletics +4, Stealth +4", "traits": [["One Pill Left", "The first time it drops below half HP, it swallows a Demon Pill: it regains <b>10 HP</b> and its attacks deal <b>+2</b> damage until the end of the fight."]], "actions": [["Cursed Blade", "<b>+4</b> to hit, reach 5 ft. <b>1d8 + 2</b> slashing plus <b>1d4</b> necrotic."], ["Pistol", "<b>+4</b> to hit, range 60 ft. <b>1d6 + 2</b> piercing."]], "note": "Soldiers who left the army and now work for Sagara. They know the players' tricks, because they were trained the same way.", "camp": true}, {"key": "c_sagara", "name": "First Lieutenant Kaito Sagara", "type": "Medium human (Cursed User, boss)", "threat": "9", "tier": 1, "color": "#6f6a95", "icon": "chain", "ac": 16, "hp": 120, "speed": "30 ft", "abil": {"STR": 12, "DEX": 16, "CON": 14, "INT": 14, "WIS": 12, "CHA": 18}, "extra": "Saves: DEX +6, WIS +4, CHA +7 · Skills: Deception +10, Insight +4 · Charge: 60", "traits": [["Cursed Gear: Kagero", "A katana with the curse <b>Smoke Dream</b>. Its demon is a white fox that wants to be believed. Sagara pays Charge for the powers below. When he is out of Charge, he can only use Kagero Blade."], ["Two Pills (Possession)", "The first time Sagara drops below half HP, he swallows two pills at once: his Charge goes back to <b>60</b>, he regains <b>30 HP</b>, and he is <b>Possessed</b>. While Possessed, his Kagero Blade deals <b>+1d6 necrotic</b>, and at the start of each of his turns he rolls a d6. On a <b>1</b>, the fox takes over and he attacks the nearest creature, even his own men."], ["Talk Him Down", "While Possessed, a creature within 30 feet can use its action to shout the truth at him (Persuasion or Intimidation DC 15). On a success, he has <b>disadvantage</b> on attacks until his next turn. Three successes and he drops his sword."]], "actions": [["Multiattack", "Two Kagero Blade attacks."], ["Kagero Blade", "<b>+7</b> to hit, reach 5 ft. <b>1d8 + 4</b> slashing plus <b>1d6</b> psychic."], ["False World (10 Charge)", "One creature within 60 feet makes a WIS save (DC 15). On a fail: <b>2d6 psychic</b> and <b>disadvantage</b> on attacks until the end of its next turn. He can use this instead of one Kagero Blade attack."], ["Smoke Maze (20 Charge, once per fight)", "White smoke fills a 20-foot radius around him for 1 minute. Creatures inside can't take reactions, and everything inside is lightly obscured."]], "bonus": [["Fox Step (10 Charge)", "He turns into smoke and appears up to 30 feet away. He is <b>invisible</b> until the start of his next turn or until he attacks."]], "reactions": [["Who's Real? (10 Charge)", "When a creature hits him, it makes a WIS save (DC 15). On a fail, the attack hits another creature of Sagara's choice within 5 feet of him instead: it was an illusion all along."]], "note": "The friendly quartermaster who gives the squad their pills and radios. He sold army secrets to a vampire because he believes his little sister is still alive.", "camp": true}, {"key": "c_mirela", "name": "Mirela Vasko, Returned", "type": "Medium vampire (elite)", "threat": "4", "tier": 2, "color": "#e0405a", "icon": "fang", "ac": 16, "hp": 85, "speed": "40 ft", "abil": {"STR": 16, "DEX": 18, "CON": 16, "INT": 12, "WIS": 12, "CHA": 16}, "extra": "Saves: DEX +7 · Senses: darkvision 120 ft", "traits": [["Vampire Body", "Takes <b>half damage</b> from weapons that are not Cursed Gear. Cursed Gear and demon powers deal full damage."], ["Sunlight", "Without a protective ring or cloak, it has <b>disadvantage</b> on attacks and checks in sunlight."], ["Regeneration", "Regains <b>5 HP</b> at the start of its turn, unless it was hit by Cursed Gear since its last turn."], ["Grudge", "She has <b>advantage</b> on attacks against the creature that hurt her most at the Crossing (you choose)."]], "actions": [["Multiattack", "Two Vampire Sword attacks."], ["Vampire Sword", "<b>+7</b> to hit, reach 5 ft. <b>1d8 + 4</b> slashing plus <b>1d6</b> necrotic."]], "bonus": [["Quick Step", "Moves 15 feet without opportunity attacks."]], "reactions": [["Cruel Smile", "When a creature within 30 feet misses her, she can move 10 feet and make one Vampire Sword attack against it."]], "note": "The officer from Night at the Crossing, back with a new sword and a grudge. Ilse promised her a promotion if she cleans up the mess.", "camp": true}, {"key": "c_ilse", "name": "Lady Ilse Valdenberg", "type": "Medium vampire (aristocrat, final boss)", "threat": "11", "tier": 2, "color": "#9b0f30", "icon": "crown", "ac": 17, "hp": 160, "speed": "40 ft", "abil": {"STR": 18, "DEX": 20, "CON": 18, "INT": 18, "WIS": 14, "CHA": 20}, "extra": "Saves: DEX +8, CON +7, WIS +5 · Senses: darkvision 120 ft", "traits": [["Vampire Body", "Takes <b>half damage</b> from weapons that are not Cursed Gear. Cursed Gear and demon powers deal full damage."], ["Sunlight", "Without a protective ring or cloak, it has <b>disadvantage</b> on attacks and checks in sunlight."], ["Regeneration", "Regains <b>10 HP</b> at the start of its turn, unless it was hit by Cursed Gear since its last turn."], ["Collector of Secrets", "At the start of the fight, she names one secret about each player character (ask the players for one, or use their wish). A player whose secret she says out loud has <b>disadvantage</b> on their first attack."], ["Blood Wings", "The first time she drops below half HP, she grows wings of blood: she gains a <b>flying speed of 40 feet</b> and her Blood Thorns recharge at once."]], "actions": [["Multiattack", "Two Blood Rapier attacks."], ["Blood Rapier", "<b>+8</b> to hit, reach 10 ft. <b>2d8 + 5</b> piercing."], ["Blood Thorns (recharge 5-6)", "Each creature of her choice within 20 feet makes a CON save (DC 15): <b>6d6 necrotic</b> on a fail, half on a success. She regains HP equal to half the damage dealt."]], "reactions": [["Parry", "+3 AC against one melee attack that would hit her."]], "legendary": ["Ilse can take 2 legendary actions, one at the end of another creature's turn. She gets them back at the start of her turn.", [["Strike", "One Blood Rapier attack."], ["Whisper", "One creature within 60 feet makes a WIS save (DC 15) or is <b>frightened</b> of her until the end of its next turn."]]], "note": "A vampire noble who collects secrets like jewels. She bought Sagara with a single truth about his sister, and she plans to take the whole Shibuya base with what he sold her.", "camp": true}];
+const $=id=>document.getElementById(id);
+const sg=n=>(n>=0?'+':'')+n;
+const mod=s=>Math.floor((s-10)/2);
+const d=n=>1+Math.floor(Math.random()*n);
+const thr=t=>t.includes('/')?(+t.split('/')[0])/(+t.split('/')[1]):+t;
+const KEY='seraph_gm';
+let G=(()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}})()||{rows:[],cur:0,round:1,lvl:1,pl:4};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}};
+const E=k=>ENEMIES.find(e=>e.key===k);
+const regenOf=e=>{const t=(e.traits||[]).find(x=>x[0]==='Regeneration');if(!t)return 0;const m=/(\d+)\s*HP/.exec(t[1].replace(/<[^>]+>/g,''));return m?+m[1]:0};
+let toastT;function toast(h){const t=$('toast');t.innerHTML=h;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>{t.style.display='none'},4500)}
+
+function renderList(){
+  const groups=[['Levels 1-4',1],['Levels 5-10',2],['Levels 11-16',3],['Levels 17-20',4]];
+  const row=e=>`<div class="erow" style="--c:${e.color}"><div><span class="n" data-sb="${e.key}">${e.name}</span><small>Threat ${e.threat} · AC ${e.ac} · ${e.hp} HP${regenOf(e)?' · regen '+regenOf(e):''}</small></div><button class="b" data-add="${e.key}">+ Add</button></div>`;
+  $('elist').innerHTML=groups.map(([n,t])=>{const L=ENEMIES.filter(e=>!e.camp&&e.tier===t);return L.length?`<div class="tier">${n}</div>`+L.map(row).join(''):''}).join('')
+    +`<div class="spoil"><div class="tier" style="margin-top:0">The Price of Secrets (spoilers!)</div><div id="campl" style="display:none">${ENEMIES.filter(e=>e.camp).map(row).join('')}</div><button class="b" id="showcamp">Show campaign enemies</button></div>`}
+function renderBudget(){$('blvl').value=G.lvl;$('bpl').value=G.pl;
+  const base=G.lvl*2*(G.pl/4),cur=G.rows.filter(r=>r.key&&r.hp>0).reduce((a,r)=>a+thr(E(r.key).threat),0);
+  const f=x=>Math.round(x*10)/10;let tag='easy';if(cur>=base*.75)tag='normal';if(cur>=base*1.3)tag='hard';if(cur>=base*1.8)tag='boss';if(cur>base*2.3)tag='deadly';
+  $('budout').innerHTML=`Easy <b>${f(base*.5)}</b> · Normal <b>${f(base)}</b> · Hard <b>${f(base*1.5)}</b> · Boss <b>${f(base*2)}</b><br>This fight: <b>${f(cur)}</b> Threat${cur?` (about <b>${tag}</b>)`:''}`}
+function renderTrk(){
+  if(!G.rows.length){$('trk').innerHTML='<div class="empty2">No one in the fight yet. Add enemies on the left, and your players by name.</div>';$('rnd').textContent=G.round;return}
+  G.cur=Math.min(G.cur,G.rows.length-1);
+  $('trk').innerHTML=G.rows.map((r,i)=>{const e=r.key?E(r.key):null,c=e?e.color:'#5b93bd';
+    return `<div class="trow ${i===G.cur?'cur':''} ${r.key&&r.hp<=0?'down':''}" style="--c:${c}">
+      <input class="ini" data-ini="${i}" value="${r.init??''}" inputmode="numeric" aria-label="Initiative">
+      <div class="nm" ${e?`data-sb="${r.key}"`:''}>${r.name}<small>${e?`${e.type} · Threat ${e.threat}`:'Player'}</small></div>
+      <div class="ac">${e?`AC<b>${e.ac}</b>`:''}</div>
+      <div class="hpcell">${e?`<div class="hpc"><span class="v"><b>${r.hp}</b> / ${r.max}</span><input data-amt="${i}" placeholder="0" inputmode="numeric" aria-label="Amount"><button class="b" data-dmg="${i}">Hit</button><button class="b" data-heal="${i}">Heal</button></div>
+        <div class="hpbar"><div style="width:${Math.max(0,r.hp/r.max*100)}%"></div></div>
+        ${r.regen?`<label class="cg"><input type="checkbox" data-cg="${i}" ${r.cg?'checked':''} style="width:auto"> Hit by Cursed Gear (no regen +${r.regen})</label>`:''}`:'<span class="note" style="margin:0">Players track their own HP</span>'}</div>
+      <div class="notes"><input data-note="${i}" value="${(r.note||'').replace(/"/g,'&quot;')}" placeholder="Conditions, notes"></div>
+      <button class="rm" data-rm="${i}" title="Remove">×</button></div>`}).join('');
+  $('rnd').textContent=G.round}
+function render(){renderTrk();renderBudget();save()}
+function showSB(k){const e=E(k);if(!e)return;const sec=(n,L)=>L&&L.length?`<div class="sec">${n}</div>`+L.map(x=>`<p><b><i>${x[0]}.</i></b> ${x[1]}</p>`).join(''):'';
+  $('sb').style.setProperty('--acc',e.color);
+  $('sb').innerHTML=`<h3>${e.name}</h3><div class="ty">${e.type} · Threat ${e.threat}</div><div class="line"></div>
+    <p><b>Armor Class</b> ${e.ac} · <b>Hit Points</b> ${e.hp} · <b>Speed</b> ${e.speed}</p><div class="line"></div>
+    <div class="ab6">${Object.entries(e.abil).map(([a,v])=>`<div><b>${a}</b>${v} (${sg(mod(v))})</div>`).join('')}</div><div class="line"></div>
+    ${e.extra?`<p>${e.extra}</p>`:''}${sec('Traits',e.traits)}${sec('Actions',e.actions)}${sec('Bonus actions',e.bonus)}${sec('Reactions',e.reactions)}
+    ${e.legendary?`<div class="sec">Legendary actions</div><p>${e.legendary[0]}</p>`+e.legendary[1].map(x=>`<p><b><i>${x[0]}.</i></b> ${x[1]}</p>`).join(''):''}
+    ${e.note?`<p class="note" style="font-size:14px">${e.note}</p>`:''}`;
+  if(innerWidth<900)$('sb').scrollIntoView({behavior:'smooth'})}
+function startTurn(){const r=G.rows[G.cur];if(!r)return;
+  if(r.regen&&r.hp>0){if(r.cg){toast(`<b>${r.name}</b> was hit by Cursed Gear: <b>no regeneration</b> this turn.`)}else if(r.hp<r.max){const b=r.hp;r.hp=Math.min(r.max,r.hp+r.regen);toast(`<b>${r.name}</b> regenerates <b>+${r.hp-b} HP</b> (${r.hp}/${r.max}).`)}r.cg=false}}
+
+document.addEventListener('click',e=>{const t=e.target;
+  const a=t.closest('[data-add]');if(a){const en=E(a.dataset.add),n=G.rows.filter(r=>r.key===en.key).length+1;
+    G.rows.push({key:en.key,name:en.name+(n>1?' '+n:''),hp:en.hp,max:en.hp,regen:regenOf(en),init:null});
+    if(n===2){const f=G.rows.find(r=>r.key===en.key&&r.name===en.name);if(f)f.name=en.name+' 1'}
+    render();toast(`Added <b>${en.name}</b>.`);return}
+  const sb=t.closest('[data-sb]');if(sb){showSB(sb.dataset.sb);return}
+  if(t.id==='showcamp'){$('campl').style.display='';t.remove();return}
+  if(t.id==='padd'){const n=$('pname').value.trim();if(!n)return;G.rows.push({name:n,init:$('pinit').value===''?null:+$('pinit').value});$('pname').value='';$('pinit').value='';render();return}
+  if(t.id==='rollall'){G.rows.forEach(r=>{if(r.key){const e=E(r.key);r.init=d(20)+mod(e.abil.DEX)}});G.rows.sort((x,y)=>(y.init??-99)-(x.init??-99));G.cur=0;render();toast('Enemy initiative rolled and sorted.');return}
+  if(t.id==='sort'){const cur=G.rows[G.cur];G.rows.sort((x,y)=>(y.init??-99)-(x.init??-99));G.cur=Math.max(0,G.rows.indexOf(cur));render();return}
+  if(t.id==='next'){if(!G.rows.length)return;let guard=0;do{G.cur++;if(G.cur>=G.rows.length){G.cur=0;G.round++}guard++}while(G.rows[G.cur].key&&G.rows[G.cur].hp<=0&&guard<=G.rows.length);startTurn();render();return}
+  if(t.id==='clear'){if(confirm('End the fight and clear the tracker?')){G.rows=[];G.cur=0;G.round=1;render()}return}
+  const dm=t.closest('[data-dmg]'),hl=t.closest('[data-heal]');
+  if(dm||hl){const i=+(dm||hl).dataset[dm?'dmg':'heal'],r=G.rows[i],n=Math.max(0,+document.querySelector(`[data-amt="${i}"]`).value||0);if(!n)return;
+    r.hp=dm?Math.max(0,r.hp-n):Math.min(r.max,r.hp+n);if(dm&&r.hp===0)toast(`<b>${r.name}</b> is down!`);render();return}
+  const rm=t.closest('[data-rm]');if(rm){const i=+rm.dataset.rm;G.rows.splice(i,1);if(G.cur>i)G.cur--;render();return}
+  if(t.id==='camplink'){e.preventDefault();if(confirm('GM only! The campaign book has all the spoilers. Open it?'))location.href='Seraph_of_the_End_The_Price_of_Secrets.pdf';return}
+});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.ini!=null){G.rows[+t.dataset.ini].init=t.value===''?null:+t.value;save();return}
+  if(t.dataset.note!=null){G.rows[+t.dataset.note].note=t.value;save();return}
+  if(t.dataset.cg!=null){G.rows[+t.dataset.cg].cg=t.checked;save();return}
+  if(t.id==='blvl'){G.lvl=Math.max(1,Math.min(20,+t.value||1));render()}
+  if(t.id==='bpl'){G.pl=Math.max(1,Math.min(8,+t.value||4));render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.amt!=null){document.querySelector(`[data-dmg="${e.target.dataset.amt}"]`).click()}
+  if(e.key==='Enter'&&(e.target.id==='pname'||e.target.id==='pinit'))$('padd').click()});
+renderList();render();
+</script>
+</body>
+</html>
