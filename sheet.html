@@ -632,7 +632,8 @@ function render(){
     mac.push([cu?'Demon DC':'Blood DC',`${T_}{{name=${who}: ${cu?'Demon':'Blood'} DC}} {{DC=${dc}}}`]);
     if(cu)mac.push(['Control save',`${T_}{{name=${who}: Control save}} {{Roll=[[1d20+${mod(sc.WIS)+(saveP.includes('WIS')?pb:0)}]]}} {{DC=?{Control DC|10}}}`]);
     powers.forEach(f=>{const c=costOf(f),txt=clean(f.text);let dm=/(\d+d\d+)/.exec(txt);for(const m of txt.matchAll(/(\d+d\d+) at (\d+)(?:st|nd|rd|th)/g))if(S.lvl>=+m[2])dm=m;
-      mac.push([f.name,`${T_}{{name=${who}: ${clean(f.name)}}} {{Cost=${c.hp?c.hp+' HP':c.n+(c.each?'+':'')+' Charge'}}}${dm?` {{Roll=[[${dm[1]}]]}}`:''} {{Effect=${txt}}}`+(f.boost?` {{Boosted=${clean(f.boost)}}}`:'')])});
+      const am=/\d+d\d+\s*\+\s*your (STR|DEX|CON|INT|WIS|CHA) modifier/.exec(txt),amod=am?sg(mod(sc[am[1]])):'';
+      mac.push([f.name,`${T_}{{name=${who}: ${clean(f.name)}}} {{Cost=${c.hp?c.hp+' HP':c.n+(c.each?'+':'')+' Charge'}}}${dm?` {{Roll=[[${dm[1]}${amod}]]}}`:''} {{Effect=${txt}}}`+(f.boost?` {{Boosted=${clean(f.boost)}}}`:'')])});
     window._MAC=mac;
     body=`<div class="feat" style="--c:var(--acc)"><b>How to use in Roll20:</b> open the <b>Collection</b> tab (the 3 lines icon), go to <b>Macros</b>, press <b>+ Add</b>, give it a name, and paste one of these. Tick <b>Show in Macro Bar</b> to get a button. Your numbers are already filled in. If you level up, copy them again.</div>
       ${mac.map((m,i)=>`<div class="mac"><div class="mh"><b>${m[0]}</b><button class="b" data-mac="${i}">Copy</button></div><textarea readonly rows="2" id="mac${i}"></textarea></div>`).join('')}`}
