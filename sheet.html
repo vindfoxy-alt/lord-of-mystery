@@ -201,9 +201,9 @@ a.b{text-decoration:none;display:inline-block}
 .phead{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 18px;margin-bottom:16px}
 .phead .pic{width:86px;height:86px;border-radius:14px;object-fit:cover;border:2px solid var(--acc);background:#0d0c10;flex:0 0 auto;box-shadow:0 0 18px -6px var(--acc)}
 .phead .pic.icon{object-fit:contain;padding:8px;filter:drop-shadow(0 0 10px var(--acc))}
-.phead .pic.poss{border-color:#ff2b47;animation:pulse 1.6s ease-in-out infinite}
-@keyframes pulse{0%,100%{box-shadow:0 0 10px -2px #ff2b47}50%{box-shadow:0 0 26px 2px #ff2b47}}
-.phead.possessed{box-shadow:0 0 0 1px #c8102e,0 0 40px -6px #c8102e}
+.phead .pic.poss{border-color:var(--acc);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 10px -2px var(--acc)}50%{box-shadow:0 0 26px 2px var(--acc)}}
+.phead.possessed{box-shadow:0 0 0 1px var(--acc),0 0 40px -6px var(--acc)}
 .phead .who{flex:1 1 260px;min-width:0}
 .phead .who h1{font-size:30px;margin:0 0 2px}
 .phead .who .sub{color:var(--mute);font-size:14px}
@@ -215,7 +215,7 @@ a.b{text-decoration:none;display:inline-block}
 .box .big{font-family:Georgia,serif;font-size:30px;font-weight:700;color:var(--acc2,#ff5a70);line-height:1.2}
 .box .sm{display:inline-block;margin-top:4px;min-width:40px;padding:1px 10px;border:1px solid #3a2f36;border-radius:12px;font-size:15px;background:#0d0c10}
 .box.roll{cursor:pointer}.box.roll:hover{border-color:var(--acc)}
-.box.tog{cursor:pointer}.box.tog .big{font-size:18px;margin-top:8px}.box.tog.on{background:linear-gradient(180deg,#3a0d18,#1c0d12);border-color:#ff2b47}
+.box.tog{cursor:pointer}.box.tog .big{font-size:18px;margin-top:8px}.box.tog.on{background:linear-gradient(180deg,var(--cbg),#141116);border-color:var(--acc)}
 .hpbox{display:grid;grid-template-columns:auto 1fr;gap:10px;text-align:left;padding:10px 12px}
 .hpbox .ctl{display:flex;flex-direction:column;gap:5px;width:84px}
 .hpbox .ctl .b{padding:4px 6px;font-size:12px;letter-spacing:.08em}
@@ -502,7 +502,12 @@ function featHTML(f,g,withUse){const c=costOf(f);let bd='',bt='';
 
 function render(){
   const cu=S.cls==='cu',g=sub(),p=pers(),sc=scores(),pb=prof(),hs=hitStat(sc),ds=g.demon,t=T();
-  const col=S.theme==='red'?'#c8102e':g.color,rs_=document.documentElement.style;
+  const PILLC={g_asura:'#ff1f3d',g_kiseki:'#ff4fa8',g_mahiru:'#7d88ff',g_raimei:'#ffd21f',g_shikama:'#b77cff',g_tenji:'#ff8a3d',g_gekko:'#3fd18a',g_byakko:'#8fd3ff',
+    g_kakuze:'#e0c08f',g_kagu:'#ffa23d',g_kukuri:'#3fe0db',g_kuro:'#a9acd6',g_myoo:'#ff5cc8'};
+  const pform=cu?!!(S.dshow||t.pill):!!t.fr;
+  const baseC=S.theme==='red'?'#c8102e':(g.key==='g_asura'?'#8e0a24':g.color);
+  const pillC=S.theme==='red'?'#ff2b47':(PILLC[g.key]||light(g.color,.3));
+  const col=pform?pillC:baseC,rs_=document.documentElement.style;
   rs_.setProperty('--acc',col);rs_.setProperty('--acc2',light(col,.45));rs_.setProperty('--cbg',dark(col,.28));
   const hd=cu?10:12,avg=cu?6:7,con=mod(sc.CON),hp=hd+con+(S.lvl-1)*(avg+con);
   const foc=(cu&&/spell focus/.test(g.stats))?1:0,atk=pb+mod(sc[hs]),dc=8+pb+mod(sc[ds])+foc;
@@ -630,7 +635,7 @@ document.addEventListener('click',e=>{
     render();return}
   if(e.target.closest('#tmp')){const v=prompt('Temporary hit points:',t.tmp||'');if(v!==null){t.tmp=Math.max(0,+v||0);render()}return}
   if(e.target.closest('#dform')){S.dshow=!S.dshow;render();return}
-  if(e.target.closest('#theme')){S.theme=S.theme==='red'?'':'red';render();toast('Sheet colour',S.theme==='red'?'Red':'Demon colour',S.theme==='red'?'The classic red for everyone.':'Matches your demon, like the creator.');return}
+  if(e.target.closest('#theme')){S.theme=S.theme==='red'?'':'red';render();toast('Sheet colour',S.theme==='red'?'Red':'Demon colour',S.theme==='red'?'Classic red. It gets brighter in pill form.':'Your demon\'s colour. It gets brighter in pill form.');return}
   if(e.target.closest('#frbox')){trkAction(t.fr?'endf':'fr');return}
   const c=e.target.closest('[data-cond]');if(c){const L=S.cond||(S.cond=[]),i=L.indexOf(c.dataset.cond);i<0?L.push(c.dataset.cond):L.splice(i,1);render();return}
   const rs=e.target.closest('[data-rest]');if(rs){
